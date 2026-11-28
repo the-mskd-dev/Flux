@@ -93,15 +93,13 @@ Flux matches your files against TMDB using their file names (and folder structur
 
 ### Movies
 
-Include the title and, optionally, the release year (`(YYYY)`, `[YYYY]`, or `YYYY`) or a TMDB ID:
+Include the title and, optionally, the release year (`(YYYY)`, `[YYYY]`, or `YYYY`):
 
 ```
 Inception.mp4
 Spider-Man (2002).mkv
 Spider-Man.No.Way.Home.2021.1080p.WEB-DL.x265.mkv
 [Group] Dune [2021] [1080p].mkv
-Dune {tmdb-438631} (2021).mkv
-Dune {tmdb-438631}/Dune.mkv
 ```
 
 ### TV Shows
@@ -124,15 +122,30 @@ Black Clover s2[animeify] e06[fhd].mkv
 Show Name/S01E02.mkv
 Show Name/Season 1/02.mkv
 Show Name (2011)/S1/ep02.mkv
-
-# Exact TMDB ID (file name or show folder)
-Game of Thrones {tmdb-1399} S01E02.mkv
-Game of Thrones {tmdb-1399}/1/02.mkv
 ```
+
+### Exact Matching with TMDB ID
+
+If a movie or show is matched to the wrong entry (remakes, ambiguous or localized titles…), you can pin its exact TMDB page using the `{tmdb-ID}` tag (case-insensitive). You can find the ID in the TMDB URL (e.g. `themoviedb.org/movie/438631-dune` → `{tmdb-438631}`, `themoviedb.org/tv/1399-game-of-thrones` → `{tmdb-1399}`).
+
+```
+# Movies (in the file name or parent folder)
+Dune {tmdb-438631} (2021).mkv
+Dune {tmdb-438631}/Dune.mkv
+{tmdb-438631}/Dune.mkv
+
+# TV Shows (in the file name or show folder — season & episode are still required)
+Game of Thrones {tmdb-1399} S01E02.mkv
+{tmdb-1399} S01E02.mkv
+Game of Thrones {tmdb-1399}/Season 1/02.mkv
+```
+
+- **Exact syntax**: Only `{tmdb-ID}` is recognized (plain numbers or `{438631}` are ignored).
+- **Priority & grouping**: A TMDB ID in the file name overrides one in the folder name. Files sharing the same TMDB ID are grouped together even if their titles differ.
+- **Fallback**: If the ID cannot be found on TMDB, Flux automatically falls back to searching by title.
 
 ### Tips
 
-- **TMDB ID (`{tmdb-ID}`)**: Works anywhere in the file name or title folder (file name takes priority over folder).
 - **Square brackets `[...]`**: Automatically stripped in file and folder names (even inline), while 4-digit years like `[2002]` and bracket-only titles like `[REC].mkv` are preserved.
 - **Release tags**: Common tags (`MULTI`, `VOSTFR`, `VF`, `1080p`, `4K`, `WEB-DL`, `BluRay`, `x264`/`x265`, `HEVC`, `AAC`, `DTS`…) are ignored automatically.
 - **Folder fallback**: Generic folders (`movies`, `downloads`, `flux`) are never used as titles; numeric movie titles (e.g. `1917.mkv`) work as long as they are not inside a season folder.

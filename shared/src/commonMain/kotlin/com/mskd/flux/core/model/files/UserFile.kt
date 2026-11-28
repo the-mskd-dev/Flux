@@ -152,9 +152,9 @@ data class FileProperties(
             // Try for show
             val match = findSeasonEpisodeWithRange(nameWithoutExt)
             if (match != null) {
-                val (matchResult, seasonEpisode) = match
+                val [matchResult, seasonEpisode] = match
                 val prefix = nameWithoutExt.substring(0, matchResult.range.first)
-                val (title, year) = extractTitleAndYear(prefix)
+                val [title, year] = extractTitleAndYear(prefix)
                 if (title.isBlank()) return null
                 return FileProperties(title, year, seasonEpisode.first, seasonEpisode.second, tmdbId)
             }
@@ -163,7 +163,7 @@ data class FileProperties(
             if (NUMERIC_ONLY.matches(nameWithoutExt)) return null
 
             // Try for movie
-            val (title, year) = extractTitleAndYear(nameWithoutExt)
+            val [title, year] = extractTitleAndYear(nameWithoutExt)
             return if (title.isNotBlank()) FileProperties(title, year, null, null, tmdbId) else null
         }
 
@@ -200,11 +200,11 @@ data class FileProperties(
             val tmdbId = extractTmdbIdFromPath(path)
 
             // 1. Season + episode in the filename
-            findSeasonEpisode(filename)?.let { (season, episode) ->
+            findSeasonEpisode(filename)?.let { [season, episode] ->
                 val titleSegment = segments.getOrNull(segments.size - 2)
                     ?.takeUnless { it.lowercase() in NON_TITLE_FOLDERS }
                     ?: return null // no title folder
-                val (title, year) = extractTitleAndYear(removeTmdbId(titleSegment))
+                val [title, year] = extractTitleAndYear(removeTmdbId(titleSegment))
                 return FileProperties(title, year, season, episode, tmdbId)
             }
 
@@ -220,7 +220,7 @@ data class FileProperties(
                 if (season == null) break // no season -> no need to continue here
 
                 val titleSegment = segments.getOrNull(segments.size - 3) ?: return null
-                val (title, year) = extractTitleAndYear(removeTmdbId(titleSegment))
+                val [title, year] = extractTitleAndYear(removeTmdbId(titleSegment))
                 return FileProperties(title, year, season, episode, tmdbId)
             }
 
@@ -231,10 +231,10 @@ data class FileProperties(
             }
 
             val parentFolder = segments.getOrNull(segments.size - 2) ?: return null
-            val (title, year) = extractTitleAndYear(removeTmdbId(parentFolder))
+            val [title, year] = extractTitleAndYear(removeTmdbId(parentFolder))
             // A folder made only of the TMDB ID has no title: use the file name
             if (title.isBlank()) {
-                val (fileTitle, fileYear) = extractTitleAndYear(filename)
+                val [fileTitle, fileYear] = extractTitleAndYear(filename)
                 return FileProperties(fileTitle, fileYear, null, null, tmdbId)
             }
             return FileProperties(title, year, null, null, tmdbId)

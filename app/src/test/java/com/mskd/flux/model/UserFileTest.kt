@@ -574,10 +574,12 @@ class UserFileTest : FunSpec ({
 
     test("quick test") {
 
+        val filename = "Spider.man.brand.new.day.mp4"
+
         val userFile = UserFile(
-            name = "Spider.man.brand.new.day.mp4",
+            name = filename,
             path = "",
-            realPath = "La légende de Korra/Season 1/Avatar.La.legende.de.Korra.S01E01.MULTi.1080p.BluRay.x265-FERVEX.mkv"
+            realPath = "La légende de Korra/Season 1/$filename"
         )
 
         val properties = userFile.nameProperties

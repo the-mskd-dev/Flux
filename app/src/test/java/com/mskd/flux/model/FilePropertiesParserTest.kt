@@ -60,6 +60,13 @@ class FilePropertiesParserTest : FunSpec({
                 ),
                 expectedTitle = "captain america the winter soldier",
                 expectedYear = 2014
+            ),
+            UserFileTestCases.FileProperties(
+                file = UserFile(
+                    name = "the dark[480p][faselhd] knight rises [blu ray].mp4",
+                    path = "",
+                ),
+                expectedTitle = "the dark knight rises",
             )
         ) { testCase ->
 
@@ -298,6 +305,15 @@ class FilePropertiesParserTest : FunSpec({
                 expectedTitle = "dexter resurrection",
                 expectedSeason = 2,
                 expectedEpisode = 1
+            ),
+            UserFileTestCases.FileProperties(
+                file = UserFile(
+                    name = "silo[1080p][faselhd] (season 3 - episode 7).mkv",
+                    path = "",
+                ),
+                expectedTitle = "silo",
+                expectedSeason = 3,
+                expectedEpisode = 7
             ),
         ) { testCase ->
 

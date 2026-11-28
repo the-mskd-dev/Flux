@@ -5,10 +5,10 @@ import okio.Path.Companion.toPath
 object FilePropertiesParser {
 
     private val SEASON_EPISODE_PATTERNS = listOf(
-        Regex("s(\\d{1,2})[ .]*e(\\d{1,4})", RegexOption.IGNORE_CASE),
+        Regex("s(\\d{1,2})[ ._-]*e(\\d{1,4})", RegexOption.IGNORE_CASE),
         Regex("(\\d{1,2})x(\\d{1,4})", RegexOption.IGNORE_CASE),
-        Regex("se(\\d{1,2})[ .]*ep(\\d{1,4})", RegexOption.IGNORE_CASE),
-        Regex("season[ .]*(\\d{1,2})[ .]*episode[ .]*(\\d{1,4})", RegexOption.IGNORE_CASE),
+        Regex("se(\\d{1,2})[ ._-]*ep(\\d{1,4})", RegexOption.IGNORE_CASE),
+        Regex("season[ ._-]*(\\d{1,2})[ ._-]*episode[ ._-]*(\\d{1,4})", RegexOption.IGNORE_CASE),
     )
 
     private val EPISODE_ONLY_PATTERNS = listOf(
@@ -120,7 +120,7 @@ object FilePropertiesParser {
         val match = findSeasonEpisodeWithRange(cleaned)
         if (match != null) {
             val [matchResult, seasonEpisode] = match
-            val prefix = cleaned.substring(0, matchResult.range.first)
+            val prefix = cleaned.substring(0, matchResult.range.first).trimEnd(' ', '.', '_', '-', '(')
             val [title, year] = extractTitleAndYear(prefix)
             if (title.isBlank()) return null
             return FileProperties(title, year, seasonEpisode.first, seasonEpisode.second)

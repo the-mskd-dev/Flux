@@ -89,97 +89,53 @@ The `foss` flavor automatically disables all Google Services and Firebase tasks 
 
 ## File Naming Conventions
 
-Flux uses your file names (and folder structure as a fallback) to identify and match content against TMDB. Follow the conventions below for best results.
+Flux matches your files against TMDB using their file names (and folder structure as a fallback). Spaces, `.`, `_`, and `-` are interchangeable, and matching is case-insensitive.
 
 ### Movies
 
-Include the title and, optionally, the release year:
+Include the title and, optionally, the release year (`(YYYY)`, `[YYYY]`, or `YYYY`) or a TMDB ID:
 
 ```
-# Title only (spaces, dots, underscores, or hyphens)
 Inception.mp4
-Your Name.avi
-Spider_Man.mkv
-
-# With release year: (YYYY), [YYYY], or bare YYYY
 Spider-Man (2002).mkv
-Spider-Man [2002].mkv
-Spider-Man.2002.mkv
-Captain-America-The-Winter-Soldier-(2014).mp4
-
-# Release tags and square brackets are stripped automatically
-INCEPTION.MULTI.VF2.1080P.WEB.X264-FW.mkv
-[Group] Dune (2021) [1080p].mkv
-[REC].mkv
-
-# Numeric movie titles (when not inside a season folder)
-1917.mkv
-
-# Folder-based fallback (when the file name is only tags/ID or generic)
-Spider-Man (2002)/SPIDER-MAN.2002.MULTI.1080P.WEB-DL.mkv
-Dune {tmdb-438631}/Dune.mkv
-{tmdb-438631}/Dune.mkv
-
-# Exact TMDB ID in the file name
+Spider-Man.No.Way.Home.2021.1080p.WEB-DL.x265.mkv
+[Group] Dune [2021] [1080p].mkv
 Dune {tmdb-438631} (2021).mkv
+Dune {tmdb-438631}/Dune.mkv
 ```
 
 ### TV Shows
 
-Include the season and episode numbers in any of the supported formats (case-insensitive, 1–2 digit season, 1–4 digit episode):
+Include the season and episode numbers (1–2 digit season, 1–4 digit episode) in the file name or via folders:
 
 ```
-# SxxExx / sxx.exx / Sxx Exx (supports 4-digit episode numbers for long-running shows)
+# Standard formats (SxxExx, NxNN, SExxEPxx, full words, optional year)
 Naruto S01E01.mp4
-Naruto S01E1033.mp4
-Detective Conan_s01.e02.mkv
-Detective-Conan_s1e2.mkv
-Show Name S01 E02.mkv
-
-# NxNN format
 Detective Conan_1x02.mkv
-
-# SExxEPxx format
 Detective Conan_se1.ep2.mkv
-
-# Full words
-Detective-Conan-season1.episode2.mkv
-
-# Optional release year (useful to disambiguate remakes)
 Hunter-X-Hunter (2011) season1.episode2.mkv
-Hunter-X-Hunter (1999)_s01e02.mkv
+Silo (season 3 - episode 7).mkv
 
-# Anime / scene releases with square brackets and tags
-[SubsPlease] Naruto - S01E01 [1080p].mkv
-NARUTO.S04E1045.MULTi.1080p.BluRay.x265-FERVEX.mkv
+# Scene / anime releases with tags and square brackets
+[SubsPlease] Naruto - S01E1033 [1080p].mkv
+Black Clover s2[animeify] e06[fhd].mkv
 
-# Folder-based naming (Show folder + SxxExx file)
+# Folder-based naming (season folders: Season 1, S01, 1 · episode files: 02, e02, ep02, episode 02)
 Show Name/S01E02.mkv
-Show Name (2011)/s05.e01.mkv
-
-# Folder-based naming (Show folder + Season folder + episode-only file)
-# Supported season folders: "Season 1", "Season 01", "Season1", "Season.1", "S1", "S01", "S 1", "1"
-# Supported episode files: "02", "2", "e02", "ep02", "episode 02" (with optional [...] tags)
 Show Name/Season 1/02.mkv
-Show Name/Season 01/ep02.mkv
-Show Name/S1/episode 02.mkv
-Show Name/1/02.mkv
-[SubsPlease] Naruto/Season 1/[SubsPlease] 01 [1080p].mkv
+Show Name (2011)/S1/ep02.mkv
 
-# Exact TMDB ID (in the file name or show folder)
+# Exact TMDB ID (file name or show folder)
 Game of Thrones {tmdb-1399} S01E02.mkv
-{tmdb-1399} S01E02.mkv
 Game of Thrones {tmdb-1399}/1/02.mkv
 ```
 
-> **Note:** Generic parent folders (`movies`, `movie`, `download`, `downloads`, `flux`) are ignored when resolving a show title from its folder path.
+### Tips
 
-### Shared Rules & Tips
-
-- **Separators & case**: Spaces, `.`, `_`, and `-` are treated interchangeably, and matching is case-insensitive.
-- **TMDB ID override (`{tmdb-ID}`)**: Case-insensitive (`{tmdb-438631}` or `{TMDB-438631}`), can appear anywhere in the file name or title folder. When present in both, the file name's ID takes priority over the folder's ID.
-- **Square brackets `[...]`**: Bracketed release info (fansub groups, resolution, codecs…) is automatically ignored in both file names and folder names. 4-digit years like `[2002]` are still recognized as release years, and bracket-only movie titles like `[REC].mkv` remain supported.
-- **Release tags**: Common scene tags (`MULTI`, `VOSTFR`, `TRUEFRENCH`, `VF`/`VFF`/`VF2`, `FRENCH`, `720p`/`1080p`/`2160p`/`4K`, `WEB-DL`/`WEBRip`/`BluRay`/`BDRip`/`DVDRip`/`HDTV`/`HDLight`, `x264`/`x265`/`H264`/`H265`/`HEVC`, `AAC`/`DTS`/`AC3`) and everything following them are stripped automatically.
+- **TMDB ID (`{tmdb-ID}`)**: Works anywhere in the file name or title folder (file name takes priority over folder).
+- **Square brackets `[...]`**: Automatically stripped in file and folder names (even inline), while 4-digit years like `[2002]` and bracket-only titles like `[REC].mkv` are preserved.
+- **Release tags**: Common tags (`MULTI`, `VOSTFR`, `VF`, `1080p`, `4K`, `WEB-DL`, `BluRay`, `x264`/`x265`, `HEVC`, `AAC`, `DTS`…) are ignored automatically.
+- **Folder fallback**: Generic folders (`movies`, `downloads`, `flux`) are never used as titles; numeric movie titles (e.g. `1917.mkv`) work as long as they are not inside a season folder.
 
 
 

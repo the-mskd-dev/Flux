@@ -82,6 +82,8 @@ data class FileProperties(
                     "x264|x265|h26[45]|hevc|aac\\d?|dts|ac3)\\b"
         )
 
+        private val SQUARE_BRACKETS = Regex("\\[[^]]*]")
+
         private val NON_TITLE_FOLDERS = setOf("movies", "movie", "download", "downloads", "flux")
 
         private val TMDB_ID_PATTERN = Regex("\\{tmdb-(\\d+)\\}", RegexOption.IGNORE_CASE)
@@ -146,8 +148,9 @@ data class FileProperties(
         }
 
         fun extractFromName(filename: String): FileProperties? {
-            val tmdbId = findTmdbId(filename)
-            val nameWithoutExt = removeTmdbId(filename.substringBeforeLast('.', filename))
+            val cleanedName = filename.replace(SQUARE_BRACKETS, "")
+            val tmdbId = findTmdbId(cleanedName)
+            val nameWithoutExt = removeTmdbId(cleanedName.substringBeforeLast('.', cleanedName))
 
             // Try for show
             val match = findSeasonEpisodeWithRange(nameWithoutExt)
@@ -172,13 +175,14 @@ data class FileProperties(
          * the season and the episode are kept, otherwise an episode would be taken for a movie.
          */
         fun extractFallback(filename: String): FileProperties {
-            val nameWithoutExt = removeTmdbId(filename.substringBeforeLast('.', filename))
+            val cleanedName = filename.replace(SQUARE_BRACKETS, "")
+            val nameWithoutExt = removeTmdbId(cleanedName.substringBeforeLast('.', cleanedName))
             val seasonEpisode = findSeasonEpisode(nameWithoutExt)
             if (seasonEpisode != null) {
                 return FileProperties(title = "", season = seasonEpisode.first, episode = seasonEpisode.second)
             }
             return FileProperties(
-                title = removeTmdbId(filename).ifBlank { filename }.replace("-", " ").trim().lowercase()
+                title = removeTmdbId(cleanedName).ifBlank { cleanedName }.replace("-", " ").trim().lowercase()
             )
         }
 

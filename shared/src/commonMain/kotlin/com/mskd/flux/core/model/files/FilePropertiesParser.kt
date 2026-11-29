@@ -24,10 +24,10 @@ object FilePropertiesParser {
     )
 
     private val YEAR_PATTERN = Regex(
-        "\\((\\d{4})\\)|\\[((?:19|20)\\d{2})]|(?:^|[ ._-])(\\d{4})(?=[ ._-]|$)"
+        "\\((\\d{4})\\)|\\[((?:19|20)\\d{2})\\]|(?:^|[ ._-])(\\d{4})(?=[ ._-]|$)"
     )
 
-    private val SQUARE_BRACKETS = Regex("^\\s*\\[[^]]*]|\\[(?!(?:19|20)\\d{2}])[^]]*]")
+    private val SQUARE_BRACKETS = Regex("^\\s*\\[[^\\]]*\\]|\\[(?!(?:19|20)\\d{2}\\])[^\\]]*\\]")
 
     private val BRACKET_CHARS = Regex("[\\[\\]]")
 
@@ -41,7 +41,7 @@ object FilePropertiesParser {
 
     private val NON_TITLE_FOLDERS = setOf("movies", "movie", "download", "downloads", "flux")
 
-    private val TMDB_ID_PATTERN = Regex("\\{tmdb-(\\d+)}", RegexOption.IGNORE_CASE)
+    private val TMDB_ID_PATTERN = Regex("\\{tmdb-(\\d+)\\}", RegexOption.IGNORE_CASE)
 
     private val MULTI_SPACE = Regex(" +")
 

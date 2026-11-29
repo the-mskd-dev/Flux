@@ -25,6 +25,12 @@ Default five-role vocabulary (needs-triage, needs-info, ready-for-agent, ready-f
 
 Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
+### Specialist agents & delivery
+
+- Role blueprints live in `.agents/agents/` (`scoper`, `kmp-architect`, `compose-designer`, `reviewer`, `cleaner`, `doc-writer`), mirrored in `.claude/agents/`.
+- For classic spec delivery or `/swarm` role/model-tier guidance, use `.agents/skills/spec-delivery/SKILL.md`.
+- `/swarm` keeps its native dynamic parallel workflow and treats `.agents/agents/*.md` as optional role blueprints referenced in worker briefs.
+
 ## 3. ANDROID CLI & TERMINAL TOOLING
 
 You are allowed to execute terminal commands to interact with the Android environment, run builds, and inspect tests.

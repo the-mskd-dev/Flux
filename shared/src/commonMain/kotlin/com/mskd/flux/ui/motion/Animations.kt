@@ -1,9 +1,8 @@
-package com.mskd.flux.ui.global
+package com.mskd.flux.ui.motion
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import com.mskd.flux.ui.motion.Motion
 
 @Composable
 fun animateAlphaState(

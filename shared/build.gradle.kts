@@ -78,6 +78,7 @@ kotlin {
                 api(libs.bundles.android.player)
                 api(libs.bundles.android.acra)
                 api(libs.bundles.android.accompanist)
+                api(libs.compose.ui.tooling)
             }
         }
         

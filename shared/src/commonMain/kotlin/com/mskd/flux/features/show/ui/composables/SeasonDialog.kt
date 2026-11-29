@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.mskd.flux.core.model.artwork.Season
@@ -14,6 +12,7 @@ import com.mskd.flux.features.show.presentation.ShowIntent
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
@@ -31,13 +30,15 @@ fun SeasonDialog(
 
     FluxDialog(
         onDismiss = { sendIntent(ShowIntent.CloseDialog) },
-        onDismissLabel = stringResource(Res.string.close),
+        cancel = ButtonEntry(
+            text = stringResource(Res.string.close),
+            action = { sendIntent(ShowIntent.CloseDialog) }
+        ),
         title = season.title.ifEmpty { stringResource(Res.string.season, season.season) }
     ) {
 
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
                 .padding(all = Design.Space.medium),
             verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
         ) {

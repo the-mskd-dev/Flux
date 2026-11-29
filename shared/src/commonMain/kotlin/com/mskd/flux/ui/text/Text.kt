@@ -47,9 +47,13 @@ object Text {
         @Composable
         fun listSection() = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
         @Composable
-        fun listTitle() = MaterialTheme.typography.bodyLarge
+        fun listTitle() = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.W500)
         @Composable
         fun listBody() = MaterialTheme.typography.bodyMedium
+        @Composable
+        fun dialogTitle() = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.W500)
+        @Composable
+        fun dialogBody() = MaterialTheme.typography.bodyMedium
         @Composable
         fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
         @Composable
@@ -476,6 +480,77 @@ object Text {
                 return
 
             val style = Style.listBody()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                text = text.orEmpty(),
+                color = textColor,
+                modifier = modifier,
+                autoSize = autoSize,
+                fontStyle = fontStyle,
+                textDecoration = textDecoration,
+                textAlign = textAlign,
+                overflow = overflow,
+                maxLines = maxLines,
+                minLines = minLines,
+                style = style,
+            )
+
+        }
+
+    }
+
+    object Dialog {
+
+        @Composable
+        fun Title(
+            text: String?,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+            textAlign: TextAlign? = null,
+            overflow: TextOverflow = TextOverflow.Clip,
+            maxLines: Int = Int.MAX_VALUE,
+            minLines: Int = 1,
+        ) {
+
+            if (text.isNullOrBlank())
+                return
+
+            val style = Style.dialogTitle()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                text = text,
+                color = textColor,
+                modifier = modifier,
+                textAlign = textAlign,
+                overflow = overflow,
+                maxLines = maxLines,
+                minLines = minLines,
+                style = style,
+            )
+
+        }
+
+        @Composable
+        fun Body(
+            text: String?,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+            autoSize: TextAutoSize? = null,
+            fontStyle: FontStyle? = null,
+            textDecoration: TextDecoration? = null,
+            textAlign: TextAlign? = null,
+            overflow: TextOverflow = TextOverflow.Clip,
+            maxLines: Int = Int.MAX_VALUE,
+            minLines: Int = 1,
+            allowEmpty: Boolean = false
+        ) {
+
+            if (text.isNullOrBlank() && !allowEmpty)
+                return
+
+            val style = Style.dialogBody()
             val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
 
             Text(

@@ -232,7 +232,6 @@ shared-ui = [
     "compose-ui-text",
     "compose-ui-graphics",
     "components-resources",
-    "compose-ui-tooling",
     "compose-ui-tooling-preview",
     "compose-constraintlayout",
     "compose-material-icons",

@@ -4,6 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.customization.domain.model.NavigationStyle
@@ -41,6 +42,15 @@ object Design {
     object Elevation {
         val itemShadow = 1.dp
         val navigationBar = 2.dp
+    }
+
+    object Dialog {
+
+        @Composable
+        fun background(): Color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .5f)
+
+        val shape: RoundedCornerShape = RoundedCornerShape(28.dp)
+
     }
 
     object Button {

@@ -8,7 +8,7 @@ import com.mskd.flux.features.catalog.domain.model.CatalogSortingMode
 import com.mskd.flux.features.catalog.presentation.CatalogIntent
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.modal.bottomSheet.BottomSheetRadioItem
+import com.mskd.flux.ui.components.items.RadioListItem
 import com.mskd.flux.ui.modal.bottomSheet.FluxBottomSheet
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.sort_by
@@ -28,8 +28,8 @@ fun CatalogSortingSheet(
         content = {
 
             CatalogSortingMode.entries.forEach { option ->
-                BottomSheetRadioItem(
-                    isSelected = option == selectedMode,
+                RadioListItem(
+                    selected = option == selectedMode,
                     text = option.description.resolve(),
                     onClick = { sendIntent(CatalogIntent.SelectSortingMode(option)) }
                 )

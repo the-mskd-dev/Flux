@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.mskd.flux.ui.blur.ProgressiveBlur
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeProgressive
@@ -55,19 +56,30 @@ fun Modifier.blurForeground(
     radius: Dp = HazeBlurDefaults.blurRadius,
     performanceMode: HazePerformanceMode? = null,
     expandLayerBounds: Boolean = true,
-    progressive: Boolean = false
+    progressive: ProgressiveBlur? = null
 ) = this.hazeBlur(
     input = HazeInput.Sources(state),
     style = HazeBlurStyle.Material3 {
         alpha(alpha)
         blurRadius(radius)
-        if (progressive) {
-            progressive(
-                HazeProgressive.verticalGradient(
-                    startIntensity = 1f,
-                    endIntensity = 0f,
-                ),
-            )
+        when (progressive) {
+            ProgressiveBlur.TO_TOP -> {
+                progressive(
+                    HazeProgressive.verticalGradient(
+                        startIntensity = 0f,
+                        endIntensity = 1f,
+                    )
+                )
+            }
+            ProgressiveBlur.TO_BOTTOM -> {
+                progressive(
+                    HazeProgressive.verticalGradient(
+                        startIntensity = 1f,
+                        endIntensity = 0f,
+                    )
+                )
+            }
+            null -> {}
         }
     },
     performanceMode = performanceMode,

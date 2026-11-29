@@ -32,9 +32,10 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.blur.ProgressiveBlur
 import com.mskd.flux.ui.blurBackground
 import com.mskd.flux.ui.blurForeground
-import com.mskd.flux.ui.global.animateAlphaState
+import com.mskd.flux.ui.motion.animateAlphaState
 import com.mskd.flux.ui.text.Text
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -77,7 +78,7 @@ fun FluxScaffold(
                 modifier = Modifier.blurForeground(
                     state = hazeState,
                     alpha = animatedAlpha,
-                    progressive = true
+                    progressive = ProgressiveBlur.TO_BOTTOM
                 ),
                 title = title,
                 titleGraphicsLayer = { alpha = if (animatedTitle) animatedAlpha else 1f },

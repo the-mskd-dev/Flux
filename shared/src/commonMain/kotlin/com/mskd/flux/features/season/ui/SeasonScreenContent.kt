@@ -18,6 +18,7 @@ import com.mskd.flux.features.season.presentation.SeasonPageDialog
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.ResetProgressDialog
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
@@ -29,6 +30,7 @@ import flux.shared.generated.resources.ic_eraser
 import flux.shared.generated.resources.mark_previous_episodes_as_watched
 import flux.shared.generated.resources.more_info
 import flux.shared.generated.resources.reset_progress
+import flux.shared.generated.resources.validate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,7 +84,10 @@ fun SeasonScreenContent(
             Text.Content.Body(text = stringResource(Res.string.mark_previous_episodes_as_watched))
         },
         onDismiss = { sendIntent(SeasonIntent.CloseDialog) },
-        onValidate = { sendIntent(SeasonIntent.MarkPreviousEpisodesAsWatched) }
+        validate = ButtonEntry(
+            text = stringResource(Res.string.validate),
+            action = { sendIntent(SeasonIntent.MarkPreviousEpisodesAsWatched) }
+        ),
     )
 
     if (content.dialog is SeasonPageDialog.ResetProgressConfirmation) {

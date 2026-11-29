@@ -71,6 +71,7 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalBottomBarPadding
+import com.mskd.flux.ui.blur.ProgressiveBlur
 import com.mskd.flux.ui.blurBackground
 import com.mskd.flux.ui.blurForeground
 import com.mskd.flux.ui.components.LoadingScreen
@@ -316,7 +317,7 @@ fun CatalogContent(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
-                    .blurForeground(state = hazeState, progressive = true)
+                    .blurForeground(state = hazeState, progressive = ProgressiveBlur.TO_BOTTOM)
                     .padding(
                         top = paddingValues.calculateTopPadding(),
                         start = paddingValues.calculateStartPadding(layoutDirection),

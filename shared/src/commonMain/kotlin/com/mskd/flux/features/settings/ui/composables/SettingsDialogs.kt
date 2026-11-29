@@ -3,11 +3,13 @@ package com.mskd.flux.features.settings.ui.composables
 import androidx.compose.runtime.Composable
 import com.mskd.flux.features.settings.domain.model.SettingsDialog
 import com.mskd.flux.features.settings.presentation.SettingsIntent
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.sync_library
 import flux.shared.generated.resources.sync_library_dialog
+import flux.shared.generated.resources.validate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -36,7 +38,10 @@ fun SettingsFullSyncDialog(
 
     FluxDialog(
         onDismiss = onDismiss,
-        onValidate = { sendIntent(SettingsIntent.ProceedFullSync) },
+        validate = ButtonEntry(
+            text = stringResource(Res.string.validate),
+            action = { sendIntent(SettingsIntent.ProceedFullSync) }
+        ),
         title = stringResource(Res.string.sync_library),
         content = {
             Text.Content.Body(text = stringResource(Res.string.sync_library_dialog))

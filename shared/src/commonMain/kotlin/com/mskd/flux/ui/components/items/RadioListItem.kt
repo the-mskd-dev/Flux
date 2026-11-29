@@ -33,11 +33,12 @@ fun RadioListItem(
     modifier: Modifier = Modifier,
     text: String,
     selected: Boolean,
+    leading: @Composable (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
 
     val containerColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .3f) else Color.Transparent,
+        targetValue = if (selected) MaterialTheme.colorScheme.tertiary.copy(alpha = .3f) else Color.Transparent,
         animationSpec = Motion.slowEffects(),
         label = "RadioListItemContainerColor"
     )
@@ -50,8 +51,9 @@ fun RadioListItem(
         onClick = onClick,
         containerColor = containerColor,
         textStyle = Text.Style.listBody().copy(
-            fontWeight = if (selected) FontWeight.W500 else FontWeight.Normal,
+            fontWeight = if (selected) FontWeight.W600 else FontWeight.Normal,
         ),
+        leading = leading,
     ) { indicatorModifier ->
         RadioChip(
             modifier = indicatorModifier,
@@ -68,7 +70,7 @@ fun RadioChip(
 ) {
 
     val circleAnim by animateDpAsState(
-        targetValue = if (selected) 8.dp else .5.dp,
+        targetValue = if (selected) 6.dp else 2.dp,
         animationSpec = Motion.fastEffects(),
         label = "RadioChipAnimation"
     )
@@ -76,8 +78,7 @@ fun RadioChip(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .size(24.dp)
-            .background(Color.White),
+            .size(20.dp),
         contentAlignment = Alignment.Center
     ) {
 

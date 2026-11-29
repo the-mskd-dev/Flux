@@ -1,23 +1,17 @@
 package com.mskd.flux.screens.search.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.core.model.artwork.Genre
 import com.mskd.flux.features.search.presentation.SearchIntent
 import com.mskd.flux.mockups.DetailsMockup
-import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.modal.bottomSheet.BottomSheetCheckBoxItem
+import com.mskd.flux.ui.components.items.CheckListItem
 import com.mskd.flux.ui.modal.bottomSheet.FluxBottomSheet
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -37,33 +31,21 @@ fun SearchGenresSheet(
 
     FluxBottomSheet(
         isVisible = isVisible,
-        onDismiss = { sendIntent(SearchIntent.ShowGenresSelection(show = false)) },
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Design.Space.medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-
-            Text.List.Title(
-                text = stringResource(Res.string.genres)
-            )
-
+        title = stringResource(Res.string.genres),
+        top = {
             TextButton(
                 modifier = Modifier.alpha(clearButtonAlpha),
                 onClick = { if (selectedGenreIds.isNotEmpty()) sendIntent(SearchIntent.ClearGenres) }
             ) {
                 Text.Button.Default(text = stringResource(Res.string.clear))
             }
-
-        }
+        },
+        onDismiss = { sendIntent(SearchIntent.ShowGenresSelection(show = false)) },
+    ) {
 
         genres.forEach { genre ->
-            BottomSheetCheckBoxItem(
-                isSelected = selectedGenreIds.contains(genre.id),
+            CheckListItem(
+                selected = selectedGenreIds.contains(genre.id),
                 text = genre.name,
                 onClick = { sendIntent(SearchIntent.SelectGenre(genre = genre)) }
             )

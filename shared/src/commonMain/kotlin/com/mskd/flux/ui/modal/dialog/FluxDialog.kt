@@ -16,19 +16,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.components.buttons.ButtonEntry
+import com.mskd.flux.ui.components.buttons.FluxTextButton
 import com.mskd.flux.ui.fillMaxWidthWithLimit
 import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.modal.LocalModalHost
@@ -36,6 +44,7 @@ import com.mskd.flux.ui.modal.ModalEntry
 import com.mskd.flux.ui.modal.ModalHostState
 import com.mskd.flux.ui.modal.scrim.ScrimBackground
 import com.mskd.flux.ui.motion.Motion
+import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
 import dev.chrisbanes.haze.HazeState
 import flux.shared.generated.resources.Res
@@ -82,49 +91,85 @@ fun FluxDialogHost(
                 fadeOut(animationSpec = Motion.fastEffects())
         ) {
 
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidthWithLimit()
-                    .heightIn(max = 700.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ) {
+            FluxDialogContent(
+                entry = entry
+            )
 
-                Column(
+        }
+
+    }
+
+}
+
+@Composable
+internal fun FluxDialogContent(
+    entry: ModalEntry.Dialog?
+) {
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidthWithLimit()
+            .heightIn(max = 700.dp),
+        shape = Design.Dialog.shape,
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+        ) {
+
+            Text.Dialog.Title(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Design.Space.medium)
+                    .padding(horizontal = Design.Space.medium),
+                text = entry?.title,
+                textAlign = TextAlign.Center
+            )
+
+            Column(modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(all = Design.Space.medium)
+                .clip(Design.Dialog.shape)
+                .background(Design.Dialog.background())
+                .then(if (entry?.scrollable ?: true) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(all = Design.Space.medium)
+            ) {
+                entry?.content(this)
+            }
+
+            if (entry?.cancel != null || entry?.validate != null) {
+
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(horizontal = Design.Space.large),
+                        .padding(horizontal = Design.Space.medium)
+                        .padding(bottom = Design.Space.medium),
+                    horizontalArrangement = Arrangement.spacedBy(Design.Space.small, Alignment.End),
                 ) {
 
-                    Text.Content.Title(
-                        modifier = Modifier.padding(
-                            top = Design.Space.large,
-                            bottom = Design.Space.medium
-                        ),
-                        text = entry?.title,
-                    )
-
-                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                        entry?.content(this)
+                    entry.cancel?.let {
+                        FluxTextButton(
+                            text = it.text,
+                            onClick = it.action,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
                     }
 
-                    Row(
-                        modifier = Modifier
-                            .padding(vertical = Design.Space.large)
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(Design.Space.small, Alignment.End),
-                    ) {
-
-                        entry?.let {
-                            TextButton(onClick = it.onDismiss) { Text.Button.Default(text = it.onDismissLabel) }
-                        }
-
-                        entry?.onValidate?.let {
-                            TextButton(onClick = it) { Text.Button.Default(text = entry.onValidateLabel) }
-                        }
-
+                    entry.validate?.let {
+                        Button(
+                            modifier = Modifier.expressivePress(),
+                            onClick = it.action,
+                            content = {
+                                Text.Button.Default(
+                                    text = it.text
+                                )
+                            },
+                            shape = CircleShape
+                        )
                     }
 
                 }
@@ -142,12 +187,15 @@ fun FluxDialogHost(
  */
 @Composable
 fun FluxDialog(
-    isVisible: Boolean = true,
-    onDismiss: () -> Unit,
-    onDismissLabel: String = stringResource(Res.string.cancel),
-    onValidate: (() -> Unit)? = null,
-    onValidateLabel: String = stringResource(Res.string.validate),
     title: String? = null,
+    onDismiss: () -> Unit,
+    cancel: ButtonEntry? = ButtonEntry(
+        text = stringResource(Res.string.cancel),
+        action = onDismiss
+    ),
+    validate: ButtonEntry? = null,
+    isVisible: Boolean = true,
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
 
@@ -158,11 +206,11 @@ fun FluxDialog(
         if (isVisible) {
             host.owner = owner
             host.entry = ModalEntry.Dialog(
-                title = title,
                 onDismiss = onDismiss,
-                onDismissLabel = onDismissLabel,
-                onValidate = onValidate,
-                onValidateLabel = onValidateLabel,
+                cancel = cancel,
+                validate = validate,
+                title = title,
+                scrollable = scrollable,
                 content = content
             )
             host.visible = true
@@ -175,4 +223,43 @@ fun FluxDialog(
         onDispose { if (host.owner === owner) host.visible = false }
     }
 
+}
+
+@Preview
+@Composable
+fun FluxDialogContent_Preview() {
+    FluxThemePreview {
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = Design.Space.large, vertical = Design.Space.medium),
+            contentAlignment = Alignment.Center
+        ) {
+
+            FluxDialogContent(
+                entry = ModalEntry.Dialog(
+                    title = "FluxDialog",
+                    validate = ButtonEntry(
+                        text = stringResource(Res.string.validate),
+                        action = {}
+                    ),
+                    cancel = ButtonEntry(
+                        text = stringResource(Res.string.cancel),
+                        action = {}
+                    ),
+                    onDismiss = {},
+                    content = {
+
+                        Text.Content.Body(
+                            text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                        )
+                    },
+                )
+            )
+
+        }
+
+    }
 }

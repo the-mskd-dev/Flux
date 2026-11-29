@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 
 @Stable
 class ModalHostState {
@@ -19,20 +20,42 @@ class ModalHostState {
 internal sealed class ModalEntry(
     val title: String?,
     val onDismiss: () -> Unit,
+    val scrollable: Boolean,
     val content: @Composable ColumnScope.() -> Unit,
 ) {
 
-    class BottomSheet(title: String?, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) : ModalEntry(title, onDismiss, content)
+    class BottomSheet(
+        title: String?,
+        onDismiss: () -> Unit,
+        scrollable: Boolean = true,
+        val top: @Composable (() -> Unit)? = null,
+        content: @Composable ColumnScope.() -> Unit
+    ) : ModalEntry(
+        title = title,
+        onDismiss = onDismiss,
+        scrollable = scrollable,
+        content = content
+    )
     class Dialog(
         title: String?,
         onDismiss: () -> Unit,
+        val cancel: ButtonEntry? = null,
+        val validate: ButtonEntry? = null,
+        scrollable: Boolean = true,
         content: @Composable ColumnScope.() -> Unit,
-        val onDismissLabel: String,
-        val onValidate: (() -> Unit)? = null,
-        val onValidateLabel: String,
-    ) : ModalEntry(title, onDismiss, content)
+    ) : ModalEntry(
+        title = title,
+        onDismiss = onDismiss,
+        scrollable = scrollable,
+        content = content
+    )
 
-    class Scrim(onDismiss: () -> Unit) : ModalEntry(null, onDismiss, {})
+    class Scrim(onDismiss: () -> Unit) : ModalEntry(
+        title = null,
+        onDismiss = onDismiss,
+        scrollable = false,
+        content = {}
+    )
 
 }
 

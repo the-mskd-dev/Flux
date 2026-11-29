@@ -24,6 +24,7 @@ import androidx.fragment.app.FragmentActivity
 import com.mskd.flux.R
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
@@ -86,10 +87,15 @@ fun CrashDialogContent(
 
         FluxDialog(
             onDismiss = onDismiss,
-            onValidate = { onSend(comment) },
+            cancel = ButtonEntry(
+                text = stringResource(R.string.acra_dialog_dismiss),
+                action = onDismiss
+            ),
+            validate = ButtonEntry(
+                text = stringResource(R.string.acra_dialog_send),
+                action = { onSend(comment) }
+            ),
             title = stringResource(R.string.acra_dialog_title),
-            onDismissLabel = stringResource(R.string.acra_dialog_dismiss),
-            onValidateLabel = stringResource(R.string.acra_dialog_send)
         ) {
 
             Column(

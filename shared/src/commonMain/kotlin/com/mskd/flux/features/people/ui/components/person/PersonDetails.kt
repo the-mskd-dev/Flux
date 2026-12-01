@@ -40,7 +40,8 @@ fun PersonDetails(
 
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     val age = details.birthday?.parseTMDBDate()?.let {
-        stringResource(Res.string.age, it.yearsUntil(today))
+        val lastDate = details.deathday?.parseTMDBDate() ?: today
+        stringResource(Res.string.age, it.yearsUntil(lastDate))
     }
 
     Column(
@@ -78,32 +79,6 @@ fun PersonDetails(
             )
 
         }
-
-    }
-
-}
-
-@Composable
-fun PersonDetailsItem(
-    text: String,
-) {
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
-        verticalAlignment = Alignment.Top
-    ) {
-
-        Text.Content.Body(
-            text = "•",
-            color = MaterialTheme.colorScheme.onSecondaryContainer
-        )
-
-        Text.Content.Body(
-            modifier = Modifier.weight(1f),
-            text = text,
-            color = MaterialTheme.colorScheme.onSecondaryContainer
-        )
 
     }
 

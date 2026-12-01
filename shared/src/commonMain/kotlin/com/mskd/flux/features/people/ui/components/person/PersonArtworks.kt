@@ -1,6 +1,7 @@
 package com.mskd.flux.features.people.ui.components.person
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,11 +21,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.core.model.artwork.Artwork
 import com.mskd.flux.features.people.presentation.PeopleIntent
+import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
 import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.dimensions.itemWidthFor
 import com.mskd.flux.ui.media.MediaItem
 import com.mskd.flux.ui.text.Text
@@ -41,15 +46,9 @@ fun PersonArtworks(
     var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
     val density = LocalDensity.current
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = LocalUiShapes.current.corners,
-        shadowElevation = Design.Elevation.itemShadow,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-    ) {
+    FluxBox(modifier = Modifier.fillMaxWidth()) {
 
         Column(
-            modifier = Modifier.padding(all = Design.Space.medium),
             verticalArrangement = Arrangement.spacedBy(Design.Space.small),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -96,4 +95,17 @@ fun PersonArtworks(
 
     }
 
+}
+
+@Preview
+@Composable
+fun PersonArtworks_Preview() {
+    FluxThemePreview {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            PersonArtworks(
+                artworks = MediaMockups.artworks,
+                sendIntent = {}
+            )
+        }
+    }
 }

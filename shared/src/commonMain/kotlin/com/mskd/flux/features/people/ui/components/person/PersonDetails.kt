@@ -15,6 +15,7 @@ import com.mskd.flux.features.people.domain.model.PersonDetails
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.LocalUiShapes
+import com.mskd.flux.ui.components.InfoChip
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.extensions.formattedText
@@ -42,62 +43,39 @@ fun PersonDetails(
         stringResource(Res.string.age, it.yearsUntil(today))
     }
 
-    Surface(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = LocalUiShapes.current.corners,
-        shadowElevation = Design.Elevation.itemShadow,
-        color = MaterialTheme.colorScheme.secondaryContainer
+        verticalArrangement = Arrangement.spacedBy(Design.Space.small),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = Design.Space.medium),
-        ) {
-
-            if (details.originalName != null && details.originalName != details.name) {
-                PersonDetailsItem(
-                    text = stringResource(Res.string.original_name, details.originalName),
-                )
+        details.birthday?.parseTMDBDate()?.let { date ->
+            val ageText = when {
+                details.deathday?.parseTMDBDate() == null && age != null -> " ($age)"
+                else -> ""
             }
 
+            date.formattedText?.let {
+                InfoChip(text = stringResource(Res.string.born, it) + ageText)
+            }
+        }
 
-            details.birthday?.parseTMDBDate()?.let { date ->
-                val ageText = when {
-                    details.deathday?.parseTMDBDate() == null && age != null -> " ($age)"
-                    else -> ""
-                }
+        details.placeOfBirth?.let { placeOfBirth ->
+            InfoChip(text = placeOfBirth)
+        }
 
-                date.formattedText?.let {
-                    PersonDetailsItem(
-                        text = stringResource(Res.string.born, it) + ageText,
-                    )
-                }
+        details.deathday?.parseTMDBDate()?.formattedText?.let { date ->
+
+            val text = when {
+                age != null -> "$date ($age)"
+                else -> date
             }
 
-            details.deathday?.parseTMDBDate()?.formattedText?.let { date ->
-
-                val text = when {
-                    age != null -> "$date ($age)"
-                    else -> date
-                }
-
-                PersonDetailsItem(
-                    text = stringResource(Res.string.died, text),
-                )
-            }
-
-            details.placeOfBirth?.let { placeOfBirth ->
-                PersonDetailsItem(
-                    text = stringResource(Res.string.place_of_birth, placeOfBirth),
-                )
-            }
-
-            details.knownForDepartment?.let { department ->
-                PersonDetailsItem(
-                    text = stringResource(Res.string.known_for_department, department),
-                )
-            }
+            InfoChip(
+                text = stringResource(Res.string.died, text),
+                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor =  MaterialTheme.colorScheme.onSecondaryContainer
+            )
 
         }
 

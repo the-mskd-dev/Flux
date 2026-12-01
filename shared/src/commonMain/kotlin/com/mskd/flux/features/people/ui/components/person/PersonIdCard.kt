@@ -1,13 +1,17 @@
 package com.mskd.flux.features.people.ui.components.person
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
@@ -30,6 +34,7 @@ import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.image.FluxImage
 import com.mskd.flux.ui.image.rememberIconPlaceholderPainter
+import com.mskd.flux.ui.text.Text
 import com.mskd.flux.utils.extensions.tmdbImage
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_person
@@ -85,7 +90,16 @@ fun PersonIdCard(
                 contentDescription = details.name
             )
 
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
 
+                Text.MainTitle(text = details.name)
+                Text.TopBar.Title(text = details.originalName)
+
+            }
+
+            PersonDetails(details = details)
 
         }
 

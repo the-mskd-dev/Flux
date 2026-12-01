@@ -231,8 +231,8 @@
 
     <string name="cast">Équipe</string>
     <string name="biography">Biographie</string>
-    <string name="born">Naissance : %1$s</string>
-    <string name="died">Décès : %1$s</string>
+    <string name="born">Né(e) le %1$s</string>
+    <string name="died">Décès le %1$s</string>
     <string name="age">%1$d ans</string>
     <string name="place_of_birth">Lieu de naissance : %1$s</string>
     <string name="known_for_department">Connu(e) pour : %1$s</string>

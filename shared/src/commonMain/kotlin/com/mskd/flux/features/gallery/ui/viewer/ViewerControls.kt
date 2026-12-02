@@ -3,6 +3,7 @@ package com.mskd.flux.features.gallery.ui.viewer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.gallery.domain.model.GalleryImageType
 import com.mskd.flux.features.gallery.presentation.ArtworkImageButton
+import com.mskd.flux.ui.components.containers.ExpressiveRow
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.gallery_current_backdrop
 import flux.shared.generated.resources.gallery_current_logo
@@ -94,6 +96,40 @@ private fun UseImageSplitButton(
     onUseImage: () -> Unit,
     onDownload: () -> Unit,
 ) {
+    ExpressiveRow(
+        horizontalArrangement = Arrangement.spacedBy(SplitButtonDefaults.Spacing)
+    ) {
+
+        val [leading, trailing] = createRefs()
+
+        SplitButtonDefaults.TonalLeadingButton(
+            modifier = Modifier.expressiveSideBounce(
+                ref = leading,
+                right = trailing
+            ),
+            colors = viewerButtonColors(),
+            enabled = artworkImageButton == ArtworkImageButton.AVAILABLE,
+            onClick = onUseImage,
+        ) {
+            Text(text = stringResource(useImageLabel(imageType, artworkImageButton)))
+        }
+
+        val downloadDescription = stringResource(Res.string.gallery_image_download)
+        SplitButtonDefaults.TrailingButton(
+            modifier = Modifier
+                .semantics { contentDescription = downloadDescription }
+                .expressiveSideBounce(
+                    ref = trailing,
+                    left = leading
+                ),
+            enabled = !imageDownloadRunning,
+            colors = viewerButtonColors(),
+            elevation = ButtonDefaults.filledTonalButtonElevation(),
+            onClick = onDownload,
+        ) {
+            ImageDownloadIcon(imageDownloadRunning = imageDownloadRunning)
+        }
+    }
     SplitButtonLayout(
         leadingButton = {
             SplitButtonDefaults.TonalLeadingButton(

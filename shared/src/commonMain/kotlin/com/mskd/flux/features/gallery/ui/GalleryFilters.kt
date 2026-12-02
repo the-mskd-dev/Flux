@@ -2,11 +2,10 @@ package com.mskd.flux.features.gallery.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.mskd.flux.features.gallery.presentation.GalleryIntent
+import com.mskd.flux.ui.components.buttons.FilterButton
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.filters
 import flux.shared.generated.resources.ic_filter
@@ -25,12 +24,11 @@ fun GalleryFilters(
         horizontalArrangement = Arrangement.End
     ) {
 
-        FilledTonalButton(onClick = { sendIntent(GalleryIntent.OnFilterTap) }) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_filter),
-                contentDescription = stringResource(Res.string.filters)
-            )
-        }
+        FilterButton(
+            onClick = { sendIntent(GalleryIntent.OnFilterTap) },
+            painter = painterResource(Res.drawable.ic_filter),
+            contentDescription = stringResource(Res.string.filters)
+        )
 
     }
 

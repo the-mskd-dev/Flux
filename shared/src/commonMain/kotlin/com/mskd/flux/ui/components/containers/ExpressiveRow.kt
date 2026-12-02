@@ -372,7 +372,7 @@ private class ExpressiveRowScopeInstance(
 fun ExpressiveRow(
     modifier: Modifier = Modifier,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
-    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     content: @Composable ExpressiveRowScope.() -> Unit
 ) {
     val scope = rememberCoroutineScope()

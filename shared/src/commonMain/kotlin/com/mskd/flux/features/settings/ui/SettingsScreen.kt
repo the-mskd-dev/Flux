@@ -35,8 +35,8 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.LocalBottomBarPadding
 import com.mskd.flux.ui.LocalUiGlobal
-import com.mskd.flux.ui.modal.dialog.FluxOptionsDialog
 import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.modal.dialog.FluxOptionsDialog
 import com.mskd.flux.ui.scaffoldPadding
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res

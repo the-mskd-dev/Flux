@@ -58,13 +58,16 @@ fun PersonIdCard(
                 SmallButton(
                     onClick = onBack,
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     contentDescription = "back button"
                 )
 
                 details.knownForDepartment?.let {
                     InfoTag(
                         text = it,
-                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
 
@@ -86,8 +89,17 @@ fun PersonIdCard(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                Text.MainTitle(text = details.name)
-                Text.TopBar.Title(text = details.originalName)
+                Text.MainTitle(
+                    text = details.name,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                if (details.originalName?.equals(details.name) == false) {
+                    Text.TopBar.Title(
+                        text = details.originalName,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
 
             }
 

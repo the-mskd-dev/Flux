@@ -1,6 +1,8 @@
 package com.mskd.flux.features.gallery.ui.viewer
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
@@ -10,29 +12,24 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.SplitButtonDefaults
-import androidx.compose.material3.SplitButtonLayout
-import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.gallery.domain.model.GalleryImageType
 import com.mskd.flux.features.gallery.presentation.ArtworkImageButton
+import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.buttons.ExpressiveButton
+import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.components.containers.ExpressiveRow
+import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.gallery_current_backdrop
 import flux.shared.generated.resources.gallery_current_logo
@@ -45,9 +42,6 @@ import flux.shared.generated.resources.ic_download
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-private val DISABLED_CONTAINER_COLOR = Color.White.copy(alpha = .12f)
-private val DISABLED_CONTENT_COLOR = Color.White.copy(alpha = .6f)
 
 /**
  * The viewer controls, centred at the bottom of the screen above the navigation bar, fading in and out with
@@ -75,7 +69,10 @@ fun BoxScope.ViewerControls(
         // Keeps the content empty if the image vanishes mid fade-out
         if (imageType == null) return@AnimatedVisibility
         if (artworkImageButton == ArtworkImageButton.HIDDEN) {
-            ImageDownloadButton(imageDownloadRunning = imageDownloadRunning, onClick = onDownload)
+            DownloadButton(
+                imageDownloadRunning = imageDownloadRunning,
+                onClick = onDownload,
+            )
         } else {
             UseImageSplitButton(
                 imageType = imageType,
@@ -96,71 +93,54 @@ private fun UseImageSplitButton(
     onUseImage: () -> Unit,
     onDownload: () -> Unit,
 ) {
+
+    val isEnabled = artworkImageButton == ArtworkImageButton.AVAILABLE
+    val containerColor by animateColorAsState(
+        targetValue = if (isEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    )
+    val downloadDescription = stringResource(Res.string.gallery_image_download)
+
     ExpressiveRow(
-        horizontalArrangement = Arrangement.spacedBy(SplitButtonDefaults.Spacing)
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
     ) {
 
         val [leading, trailing] = createRefs()
 
-        SplitButtonDefaults.TonalLeadingButton(
+        ExpressiveButton(
             modifier = Modifier.expressiveSideBounce(
                 ref = leading,
                 right = trailing
             ),
-            colors = viewerButtonColors(),
-            enabled = artworkImageButton == ArtworkImageButton.AVAILABLE,
             onClick = onUseImage,
-        ) {
-            Text(text = stringResource(useImageLabel(imageType, artworkImageButton)))
-        }
+            containerColor = containerColor,
+            contentColor = contentColor,
+            enabled = artworkImageButton == ArtworkImageButton.AVAILABLE,
+            content = {
+                AnimatedContent(
+                    targetState = useImageLabel(imageType, artworkImageButton)
+                ) { resId ->
+                    Text.Button.Default(text = stringResource(resId))
+                }
+            }
+        )
 
-        val downloadDescription = stringResource(Res.string.gallery_image_download)
-        SplitButtonDefaults.TrailingButton(
+        DownloadButton(
             modifier = Modifier
                 .semantics { contentDescription = downloadDescription }
                 .expressiveSideBounce(
                     ref = trailing,
                     left = leading
                 ),
-            enabled = !imageDownloadRunning,
-            colors = viewerButtonColors(),
-            elevation = ButtonDefaults.filledTonalButtonElevation(),
+            imageDownloadRunning = imageDownloadRunning,
             onClick = onDownload,
-        ) {
-            ImageDownloadIcon(imageDownloadRunning = imageDownloadRunning)
-        }
-    }
-    SplitButtonLayout(
-        leadingButton = {
-            SplitButtonDefaults.TonalLeadingButton(
-                colors = viewerButtonColors(),
-                enabled = artworkImageButton == ArtworkImageButton.AVAILABLE,
-                onClick = onUseImage,
-            ) {
-                Text(text = stringResource(useImageLabel(imageType, artworkImageButton)))
-            }
-        },
-        trailingButton = {
-            val downloadDescription = stringResource(Res.string.gallery_image_download)
-            SplitButtonDefaults.TrailingButton(
-                modifier = Modifier.semantics { contentDescription = downloadDescription },
-                enabled = !imageDownloadRunning,
-                colors = viewerButtonColors(),
-                elevation = ButtonDefaults.filledTonalButtonElevation(),
-                onClick = onDownload,
-            ) {
-                ImageDownloadIcon(imageDownloadRunning = imageDownloadRunning)
-            }
-        },
-    )
-}
+        )
 
-/** Tonal colours whose disabled state stays readable on the black viewer background, whatever the theme. */
-@Composable
-private fun viewerButtonColors() = ButtonDefaults.filledTonalButtonColors(
-    disabledContainerColor = DISABLED_CONTAINER_COLOR,
-    disabledContentColor = DISABLED_CONTENT_COLOR,
-)
+    }
+
+}
 
 private fun useImageLabel(type: GalleryImageType, state: ArtworkImageButton): StringResource {
     val current = state == ArtworkImageButton.CURRENT
@@ -173,31 +153,21 @@ private fun useImageLabel(type: GalleryImageType, state: ArtworkImageButton): St
 
 /** Standalone Image Download button, shown in place of the split button when Use as Poster/Backdrop/Logo is hidden. */
 @Composable
-private fun ImageDownloadButton(imageDownloadRunning: Boolean, onClick: () -> Unit) {
-    val downloadDescription = stringResource(Res.string.gallery_image_download)
-    FilledTonalIconButton(
-        colors = IconButtonDefaults.filledTonalIconButtonColors(
-            disabledContainerColor = DISABLED_CONTAINER_COLOR,
-            disabledContentColor = DISABLED_CONTENT_COLOR,
-        ),
-        modifier = Modifier.semantics { contentDescription = downloadDescription },
-        enabled = !imageDownloadRunning,
-        onClick = onClick,
-    ) {
-        ImageDownloadIcon(imageDownloadRunning = imageDownloadRunning)
-    }
-}
+private fun DownloadButton(
+    modifier: Modifier = Modifier,
+    imageDownloadRunning: Boolean, onClick: () -> Unit
+) {
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun ImageDownloadIcon(imageDownloadRunning: Boolean) {
-    if (imageDownloadRunning) {
-        LoadingIndicator(modifier = Modifier.size(SplitButtonDefaults.TrailingIconSize))
-    } else {
-        Icon(
-            modifier = Modifier.size(SplitButtonDefaults.TrailingIconSize),
-            painter = painterResource(Res.drawable.ic_download),
-            contentDescription = null,
-        )
-    }
+    val downloadDescription = stringResource(Res.string.gallery_image_download)
+
+    SmallButton(
+        modifier = modifier.semantics { contentDescription = downloadDescription },
+        onClick = onClick,
+        painter = painterResource(Res.drawable.ic_download),
+        enabled = !imageDownloadRunning,
+        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        contentDescription = downloadDescription
+    )
+
 }

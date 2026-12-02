@@ -1,20 +1,14 @@
 package com.mskd.flux.features.people.ui.components.person
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,13 +17,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mskd.flux.core.model.artwork.Person
 import com.mskd.flux.features.people.domain.model.PersonDetails
-import com.mskd.flux.features.people.ui.PersonScreenContent
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.components.InfoChip
+import com.mskd.flux.ui.components.InfoTag
 import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.image.FluxImage
@@ -70,7 +62,7 @@ fun PersonIdCard(
                 )
 
                 details.knownForDepartment?.let {
-                    InfoChip(
+                    InfoTag(
                         text = it,
                         backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
                     )

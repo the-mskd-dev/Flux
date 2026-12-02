@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,7 +29,7 @@ import flux.shared.generated.resources.ic_location
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun InfoChip(
+fun InfoTag(
     text: String,
     painter: Painter? = null,
     textStyle: TextStyle = Text.Style.buttonChip(),
@@ -74,7 +73,7 @@ fun InfoChip(
 
 @Preview
 @Composable
-fun InfoChip_Preview() {
+fun InfoTag_Preview() {
     MaterialTheme {
         Box(modifier = Modifier.width(400.dp)) {
             FlowRow(
@@ -87,8 +86,8 @@ fun InfoChip_Preview() {
                     "Animation",
                     "Drama",
                     "Sci-Fi & Fantasy"
-                ).forEach { InfoChip(text = it) }
-                InfoChip(
+                ).forEach { InfoTag(text = it) }
+                InfoTag(
                     text = "Place",
                     painter = painterResource(Res.drawable.ic_location)
                 )

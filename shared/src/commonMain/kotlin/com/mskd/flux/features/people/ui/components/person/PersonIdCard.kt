@@ -77,7 +77,7 @@ fun PersonIdCard(
             FluxImage(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .width(180.dp)
+                    .width(200.dp)
                     .aspectRatio(1f),
                 path = details.profilePath?.tmdbImage.orEmpty(),
                 placeholder = placeholder,

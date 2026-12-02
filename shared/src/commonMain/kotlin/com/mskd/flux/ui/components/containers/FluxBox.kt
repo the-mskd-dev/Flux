@@ -22,7 +22,7 @@ import com.mskd.flux.ui.text.Text
 fun FluxBox(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    background: Color = MaterialTheme.colorScheme.primaryContainer,
+    background: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: @Composable BoxScope.() -> Unit
 ) {
 

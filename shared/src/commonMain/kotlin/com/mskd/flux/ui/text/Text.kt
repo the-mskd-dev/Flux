@@ -60,6 +60,8 @@ object Text {
         fun buttonNavigationBarItem() = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.W500)
         @Composable
         fun buttonChip() = MaterialTheme.typography.bodyMedium
+        @Composable
+        fun buttonChipSmall() = MaterialTheme.typography.bodySmall
 
     }
 

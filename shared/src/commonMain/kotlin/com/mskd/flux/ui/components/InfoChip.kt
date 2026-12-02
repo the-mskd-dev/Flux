@@ -4,29 +4,41 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.text.Text
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.ic_location
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun InfoChip(
     text: String,
+    painter: Painter? = null,
+    textStyle: TextStyle = Text.Style.buttonChip(),
     backgroundColor: Color = MaterialTheme.colorScheme.tertiary,
     contentColor: Color = MaterialTheme.colorScheme.onTertiary,
 ) {
 
-    Box(
+    Row(
         modifier = Modifier
             .clip(CircleShape)
             .background(backgroundColor)
@@ -34,20 +46,37 @@ fun InfoChip(
                 vertical = Design.Space.small,
                 horizontal = Design.Space.medium
             ),
-        contentAlignment = Alignment.Center
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
     ) {
-        Text.Button.Chip(
+
+        painter?.let {
+
+            val density = LocalDensity.current
+            val size = with(density) { textStyle.fontSize.toDp() }
+
+            Icon(
+                modifier = Modifier.size(size),
+                painter = painter,
+                tint = contentColor,
+                contentDescription = text
+            )
+        }
+
+        Text.Adaptive(
             text = text,
-            color = contentColor
+            color = contentColor,
+            style = textStyle
         )
     }
+
 }
 
 @Preview
 @Composable
 fun InfoChip_Preview() {
     MaterialTheme {
-        Box(modifier = Modifier.width(200.dp)) {
+        Box(modifier = Modifier.width(400.dp)) {
             FlowRow(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
@@ -59,6 +88,10 @@ fun InfoChip_Preview() {
                     "Drama",
                     "Sci-Fi & Fantasy"
                 ).forEach { InfoChip(text = it) }
+                InfoChip(
+                    text = "Place",
+                    painter = painterResource(Res.drawable.ic_location)
+                )
             }
         }
     }

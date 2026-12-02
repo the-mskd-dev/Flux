@@ -24,12 +24,15 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.age
 import flux.shared.generated.resources.born
 import flux.shared.generated.resources.died
+import flux.shared.generated.resources.ic_cake
+import flux.shared.generated.resources.ic_location
 import flux.shared.generated.resources.known_for_department
 import flux.shared.generated.resources.original_name
 import flux.shared.generated.resources.place_of_birth
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import kotlinx.datetime.yearsUntil
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
@@ -57,12 +60,18 @@ fun PersonDetails(
             }
 
             date.formattedText?.let {
-                InfoChip(text = stringResource(Res.string.born, it) + ageText)
+                InfoChip(
+                    text = stringResource(Res.string.born, it) + ageText,
+                    painter = painterResource(Res.drawable.ic_cake)
+                )
             }
         }
 
         details.placeOfBirth?.let { placeOfBirth ->
-            InfoChip(text = placeOfBirth)
+            InfoChip(
+                text = placeOfBirth,
+                painter = painterResource(Res.drawable.ic_location)
+            )
         }
 
         details.deathday?.parseTMDBDate()?.formattedText?.let { date ->
@@ -74,6 +83,7 @@ fun PersonDetails(
 
             InfoChip(
                 text = stringResource(Res.string.died, text),
+                painter = painterResource(Res.drawable.ic_location),
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor =  MaterialTheme.colorScheme.onSecondaryContainer
             )

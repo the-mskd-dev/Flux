@@ -1,15 +1,10 @@
 package com.mskd.flux.ui.media
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,10 +18,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.LocalUiShapes
 import com.mskd.flux.ui.blurText
 import com.mskd.flux.ui.components.buttons.ReadMoreButton
+import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.media.episode.spoilerToggle
+import com.mskd.flux.ui.motion.expressiveContentSize
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
@@ -52,28 +48,14 @@ fun OverviewItem(
 
     var expanded by remember { mutableStateOf(fixedSize) }
     var isOverflowing by remember { mutableStateOf(false) }
-    var hasLaidOut by remember { mutableStateOf(false) }
     val isHidden = isBlurred && !expanded
 
-    Surface(
+    FluxBox(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = LocalUiShapes.current.corners,
-        shadowElevation = Design.Elevation.itemShadow,
     ) {
 
         Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .then(
-                    if (hasLaidOut) Modifier.animateContentSize(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessHigh
-                        )
-                    ) else Modifier
-                )
-                .padding(all = Design.Space.medium),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Design.Space.small)
         ) {
 
@@ -89,7 +71,7 @@ fun OverviewItem(
                         .fillMaxWidth()
                         .blurText(blurred = isTitleSpoiler && isHidden),
                     text = title,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
 
                 subtitle()
@@ -105,17 +87,19 @@ fun OverviewItem(
                         isBlurred = isHidden,
                         onToggle = onToggleSpoiler
                     )
-                    .animateContentSize()
-                    .blurText(blurred = isHidden),
+                    .blurText(blurred = isHidden)
+                    .expressiveContentSize(
+                        alignment = Alignment.TopStart,
+                        clip = true,
+                    ),
                 text = description,
                 textAlign = TextAlign.Left,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 maxLines = if (expanded) Int.MAX_VALUE else 4,
                 overflow = if (expanded) TextOverflow.Clip else TextOverflow.Ellipsis,
                 onTextLayout = { result ->
                     if (!expanded) {
                         isOverflowing = result.hasVisualOverflow
-                        hasLaidOut = true
                     }
                 }
             )

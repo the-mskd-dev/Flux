@@ -1,8 +1,6 @@
 package com.mskd.flux.ui.components
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -13,12 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.mskd.flux.ui.motion.Motion
+import com.mskd.flux.ui.motion.expressivePress
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.enter_search
 import org.jetbrains.compose.resources.stringResource
@@ -31,20 +28,13 @@ fun FluxSearchField(
 ) {
 
     val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-
-    val cornerSize by animateDpAsState(
-        targetValue = if (isFocused) 32.dp else 16.dp,
-        animationSpec = Motion.contentSize.toSpec(),
-        label = "TextFieldShapeAnimation"
-    )
 
     TextField(
-        modifier = modifier,
+        modifier = modifier.expressivePress(pressedScale = .9f),
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        shape = RoundedCornerShape(cornerSize),
+        shape = RoundedCornerShape(16.dp),
         colors = TextFieldDefaults.colors(
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,

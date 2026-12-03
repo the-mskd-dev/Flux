@@ -158,15 +158,12 @@ fun TokenScreenContent(
 
             TokenDescription()
 
-            TokenTutorial()
+            TokenTutorial(
+                state = state,
+                sendIntent = sendIntent
+            )
 
             Column {
-
-                TokenInput(
-                    token = state.token,
-                    isLoading = state.isLoading,
-                    sendIntent = sendIntent
-                )
 
                 AnimatedVisibility(
                     modifier = Modifier.padding(start = Design.Space.extraSmall, top = Design.Space.small),

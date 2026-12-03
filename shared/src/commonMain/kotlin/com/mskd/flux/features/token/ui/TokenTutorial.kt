@@ -17,6 +17,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mskd.flux.features.token.domain.model.TokenMessage
+import com.mskd.flux.features.token.presentation.TokenIntent
+import com.mskd.flux.features.token.presentation.TokenUiState
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.text.Text
@@ -31,7 +34,10 @@ import flux.shared.generated.resources.token_tutorial_step_2
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun TokenTutorial() {
+fun TokenTutorial(
+    state: TokenUiState,
+    sendIntent: (TokenIntent) -> Unit
+) {
 
     val density = LocalDensity.current
     val style = Text.Style.contentBody()
@@ -91,6 +97,12 @@ fun TokenTutorial() {
 
             }
 
+            TokenInput(
+                token = state.token,
+                isLoading = state.isLoading,
+                sendIntent = sendIntent
+            )
+
 
         }
 
@@ -108,7 +120,15 @@ fun TokenTutorial_Preview() {
                 .padding(Design.Space.medium),
             contentAlignment = Alignment.Center
         ) {
-            TokenTutorial()
+            TokenTutorial(
+                state = TokenUiState(
+                    token = "azERTyuiOQSdfghJKLmwxCvbn",
+                    showBackButton = false,
+                    isLoading = false,
+                    message = TokenMessage.Success
+                ),
+                sendIntent = {}
+            )
         }
     }
 }

@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -64,48 +66,61 @@ fun PlayerMediaInfoSheet(
         onBack = onBack
     ) {
 
-        Column(modifier = Modifier.fillMaxWidth()) {
+        MediaInfoRow(
+            label = stringResource(Res.string.container),
+            value = mediaInfo?.container
+        )
 
-            MediaInfoRow(
-                label = stringResource(Res.string.container),
-                value = mediaInfo?.container
-            )
+        HorizontalDivider()
 
-            MediaInfoRow(
-                label = stringResource(Res.string.video_codec),
-                value = mediaInfo?.videoCodec
-            )
-            
-            MediaInfoRow(
-                label = stringResource(Res.string.resolution),
-                value = if (mediaInfo?.width != null && mediaInfo.height != null) "${mediaInfo.width}x${mediaInfo.height}" else null
-            )
-            MediaInfoRow(
-                label = stringResource(Res.string.frame_rate),
-                value = mediaInfo?.frameRate?.let { "${it.toDouble().trimmed(decimals = 3)} fps" }
-            )
-            MediaInfoRow(
-                label = stringResource(Res.string.bitrate),
-                value = mediaInfo?.bitrate?.let {
-                    // Below 1 Mb/s, kb/s keeps the value from rounding down to 0
-                    if (it >= 1_000_000) "${(it / 1_000_000.0).trimmed(decimals = 1)} Mb/s"
-                    else "${(it / 1_000.0).trimmed(decimals = 1)} kb/s"
-                }
-            )
-            MediaInfoRow(
-                label = stringResource(Res.string.audio_codec),
-                value = mediaInfo?.audioCodec
-            )
-            MediaInfoRow(
-                label = stringResource(Res.string.channels),
-                value = mediaInfo?.channels?.toString()
-            )
-            MediaInfoRow(
-                label = stringResource(Res.string.sampling_rate),
-                value = mediaInfo?.sampleRate?.let { "${(it / 1_000.0).trimmed(decimals = 1)} kHz" }
-            )
+        MediaInfoRow(
+            label = stringResource(Res.string.video_codec),
+            value = mediaInfo?.videoCodec
+        )
 
-        }
+        HorizontalDivider()
+
+        MediaInfoRow(
+            label = stringResource(Res.string.resolution),
+            value = if (mediaInfo?.width != null && mediaInfo.height != null) "${mediaInfo.width}x${mediaInfo.height}" else null
+        )
+
+        HorizontalDivider()
+        MediaInfoRow(
+            label = stringResource(Res.string.frame_rate),
+            value = mediaInfo?.frameRate?.let { "${it.toDouble().trimmed(decimals = 3)} fps" }
+        )
+
+        HorizontalDivider()
+        MediaInfoRow(
+            label = stringResource(Res.string.bitrate),
+            value = mediaInfo?.bitrate?.let {
+                // Below 1 Mb/s, kb/s keeps the value from rounding down to 0
+                if (it >= 1_000_000) "${(it / 1_000_000.0).trimmed(decimals = 1)} Mb/s"
+                else "${(it / 1_000.0).trimmed(decimals = 1)} kb/s"
+            }
+        )
+
+        HorizontalDivider()
+
+        MediaInfoRow(
+            label = stringResource(Res.string.audio_codec),
+            value = mediaInfo?.audioCodec
+        )
+
+        HorizontalDivider()
+
+        MediaInfoRow(
+            label = stringResource(Res.string.channels),
+            value = mediaInfo?.channels?.toString()
+        )
+
+        HorizontalDivider()
+
+        MediaInfoRow(
+            label = stringResource(Res.string.sampling_rate),
+            value = mediaInfo?.sampleRate?.let { "${(it / 1_000.0).trimmed(decimals = 1)} kHz" }
+        )
 
     }
 
@@ -128,9 +143,9 @@ private fun MediaInfoRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        Text.List.Title(text = label)
+        Text.List.Body(text = label)
 
-        Text.List.Body(
+        Text.List.Title(
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.End,
             maxLines = 1,

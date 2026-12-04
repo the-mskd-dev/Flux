@@ -138,6 +138,8 @@ internal fun FluxDialogContent(
                         SmallButton(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             onClick = it,
+                            containerColor = Design.Dialog.background(),
+                            contentColor = Design.Dialog.content(),
                             contentDescription = "back button"
                         )
                     }

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,10 +35,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.components.buttons.FluxTextButton
+import com.mskd.flux.ui.components.buttons.SmallButton
+import com.mskd.flux.ui.components.containers.CenteredRow
 import com.mskd.flux.ui.fillMaxWidthWithLimit
 import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.modal.LocalModalHost
@@ -121,13 +127,30 @@ internal fun FluxDialogContent(
                 .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
 
-            Text.Dialog.Title(
+            CenteredRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Design.Space.medium)
                     .padding(horizontal = Design.Space.medium),
-                text = entry?.title,
-                textAlign = TextAlign.Center
+                start = entry?.onBack?.let {
+
+                    {
+                        SmallButton(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            onClick = it,
+                            contentDescription = "back button"
+                        )
+                    }
+
+                },
+                center = {
+
+                    Text.Dialog.Title(
+                        text = entry?.title,
+                        textAlign = TextAlign.Center
+                    )
+
+                }
             )
 
             Column(modifier = Modifier
@@ -189,6 +212,7 @@ internal fun FluxDialogContent(
 fun FluxDialog(
     title: String? = null,
     onDismiss: () -> Unit,
+    onBack: (() -> Unit)? = null,
     cancel: ButtonEntry? = ButtonEntry(
         text = stringResource(Res.string.cancel),
         action = onDismiss
@@ -211,6 +235,7 @@ fun FluxDialog(
                 validate = validate,
                 title = title,
                 scrollable = scrollable,
+                onBack = onBack,
                 content = content
             )
             host.visible = true
@@ -241,6 +266,7 @@ fun FluxDialogContent_Preview() {
             FluxDialogContent(
                 entry = ModalEntry.Dialog(
                     title = "FluxDialog",
+                    onBack = {},
                     validate = ButtonEntry(
                         text = stringResource(Res.string.validate),
                         action = {}

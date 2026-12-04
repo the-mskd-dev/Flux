@@ -39,6 +39,7 @@ internal sealed class ModalEntry(
     class Dialog(
         title: String?,
         onDismiss: () -> Unit,
+        val onBack: (() -> Unit)? = null,
         val cancel: ButtonEntry? = null,
         val validate: ButtonEntry? = null,
         scrollable: Boolean = true,

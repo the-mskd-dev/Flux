@@ -8,20 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.player.domain.model.VideoChapter
 import com.mskd.flux.features.player.presentation.PlayerIntent
@@ -37,7 +30,6 @@ import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.modal.dialog.FluxDialog
-import com.mskd.flux.ui.modal.edgeToEdgeDialogProperties
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
@@ -67,7 +59,8 @@ fun PlayerSettingsSheet(
     ) {
 
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.clip(Design.shapes.corners),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.listItem)
         ) {
 
             PlayerSettingsItem(
@@ -79,8 +72,6 @@ fun PlayerSettingsSheet(
                 }
             )
 
-            HorizontalDivider(modifier = Modifier.padding(horizontal = Design.Space.medium))
-
             PlayerSettingsItem(
                 label = "Subtitles",
                 value = selectedSubtitles?.label.orEmpty().ifBlank {
@@ -91,25 +82,19 @@ fun PlayerSettingsSheet(
                     sendIntent(PlayerIntent.ShowSettings(sheet = intent)) }
             )
 
-            HorizontalDivider(modifier = Modifier.padding(horizontal = Design.Space.medium))
-
             PlayerSettingsItem(
                 label = stringResource(Res.string.playback_speed),
                 value = playbackSpeed.formatSpeed(),
-                overrided = playbackSpeed != 1f,
+                modified = playbackSpeed != 1f,
                 onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.PlaybackSpeed)) }
             )
-
-            HorizontalDivider(modifier = Modifier.padding(horizontal = Design.Space.medium))
 
             PlayerSettingsItem(
                 label = stringResource(Res.string.subtitle_delay),
                 value = subtitleDelayMs.formatDelay(),
-                overrided = subtitleDelayMs != 0L,
+                modified = subtitleDelayMs != 0L,
                 onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.SubtitleDelay)) }
             )
-
-            HorizontalDivider(modifier = Modifier.padding(horizontal = Design.Space.medium))
 
             PlayerSettingsItem(
                 label = stringResource(Res.string.media_info),
@@ -119,8 +104,6 @@ fun PlayerSettingsSheet(
 
             // Only offered when the Media has at least 2 Chapters
             if (chapters != null) {
-
-                HorizontalDivider(modifier = Modifier.padding(horizontal = Design.Space.medium))
 
                 PlayerSettingsItem(
                     label = stringResource(Res.string.chapters),
@@ -140,24 +123,26 @@ fun PlayerSettingsSheet(
 fun PlayerSettingsItem(
     label: String,
     value: String,
-    overrided: Boolean = false,
+    modified: Boolean = false,
     onClick: () -> Unit
 ) {
 
     val backgroundColor = when {
         value.isEmpty() -> Color.Transparent
-        overrided -> MaterialTheme.colorScheme.tertiaryContainer
+        modified -> MaterialTheme.colorScheme.tertiaryContainer
         else -> MaterialTheme.colorScheme.secondaryContainer
     }
 
     val textColor = when {
         value.isEmpty() -> Color.Unspecified
-        overrided -> MaterialTheme.colorScheme.onTertiaryContainer
+        modified -> MaterialTheme.colorScheme.onTertiaryContainer
         else -> MaterialTheme.colorScheme.onSecondaryContainer
     }
 
     Row(
         modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable { onClick() }
             .fillMaxWidth()
             .padding(all = Design.Space.medium),

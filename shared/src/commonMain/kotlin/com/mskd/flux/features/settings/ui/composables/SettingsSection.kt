@@ -93,7 +93,7 @@ fun SettingsSection(
             .padding(horizontal = Design.Space.medium)
             .clip(Design.shapes.corners),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(Design.Space.listItem)
     ) { content(iconColor, iconBackgroundColor) }
 }
 

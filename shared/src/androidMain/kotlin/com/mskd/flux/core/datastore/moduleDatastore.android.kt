@@ -32,6 +32,10 @@ val moduleDatastoreAndroid = module {
         get<Context>().snackbarDataStore
     }
 
+    single<DataStore<Preferences>>(Qualifiers.SUBTITLES_DATASTORE) {
+        get<Context>().subtitlesDataStore
+    }
+
     single<DataStore<Preferences>>(Qualifiers.TOKEN_DATASTORE) {
         get<Context>().tokenDatastore
     }

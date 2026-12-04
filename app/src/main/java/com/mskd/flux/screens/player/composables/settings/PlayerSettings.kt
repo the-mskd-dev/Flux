@@ -9,6 +9,7 @@ import com.mskd.flux.features.player.presentation.PlayerOverlays
 import com.mskd.flux.features.player.presentation.PlayerSession
 import com.mskd.flux.features.player.presentation.SettingsSheet
 import com.mskd.flux.features.player.ui.PlayerMediaInfoSheet
+import com.mskd.flux.features.player.ui.PlayerSubtitleStyleSheet
 import com.mskd.flux.screens.player.composables.collectSelectedAsState
 import kotlinx.coroutines.flow.StateFlow
 
@@ -34,6 +35,7 @@ fun PlayerSettings(
                     currentChapter = currentChapter,
                     playbackSpeed = session.playbackSpeed,
                     subtitleDelayMs = session.subtitleDelayMs,
+                    subtitleStyle = session.subtitleStyle,
                     sendIntent = sendIntent
                 )
             }
@@ -63,6 +65,16 @@ fun PlayerSettings(
                 PlayerSubtitleDelaySheet(
                     delayMs = session.subtitleDelayMs,
                     sendIntent = sendIntent
+                )
+            }
+            SettingsSheet.SubtitleStyle -> {
+                PlayerSubtitleStyleSheet(
+                    style = session.subtitleStyle,
+                    onSizeChange = { sendIntent(PlayerIntent.SetSubtitleSize(it)) },
+                    onBackgroundOpacityChange = { sendIntent(PlayerIntent.SetSubtitleBackgroundOpacity(it)) },
+                    onReset = { sendIntent(PlayerIntent.ResetSubtitleStyle) },
+                    onBack = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings)) },
+                    onDismiss = { sendIntent(PlayerIntent.ShowSettings(sheet = null)) },
                 )
             }
             SettingsSheet.MediaInfo -> {

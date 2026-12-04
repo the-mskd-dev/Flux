@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.player.PlayerTrack
+import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.features.player.domain.model.VideoChapter
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.SettingsSheet
@@ -37,6 +38,7 @@ import flux.shared.generated.resources.by_default
 import flux.shared.generated.resources.chapters
 import flux.shared.generated.resources.media_info
 import flux.shared.generated.resources.playback_speed
+import flux.shared.generated.resources.subtitle_appearance
 import flux.shared.generated.resources.subtitle_delay
 import flux.shared.generated.resources.subtitles_disabled
 import org.jetbrains.compose.resources.stringResource
@@ -49,6 +51,7 @@ fun PlayerSettingsSheet(
     currentChapter: VideoChapter?,
     playbackSpeed: Float,
     subtitleDelayMs: Long,
+    subtitleStyle: SubtitleStyle,
     sendIntent: (PlayerIntent) -> Unit
 ) {
 
@@ -94,6 +97,13 @@ fun PlayerSettingsSheet(
                 value = subtitleDelayMs.formatDelay(),
                 modified = subtitleDelayMs != 0L,
                 onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.SubtitleDelay)) }
+            )
+
+            PlayerSettingsItem(
+                label = stringResource(Res.string.subtitle_appearance),
+                value = "",
+                modified = !subtitleStyle.isDefault,
+                onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.SubtitleStyle)) }
             )
 
             PlayerSettingsItem(
@@ -195,6 +205,7 @@ fun PlayerSettingsSheet_Preview() {
             currentChapter = PlayerMockups.chapters[1],
             playbackSpeed = 2f,
             subtitleDelayMs = 200L,
+            subtitleStyle = SubtitleStyle(),
             sendIntent = {}
         )
     }

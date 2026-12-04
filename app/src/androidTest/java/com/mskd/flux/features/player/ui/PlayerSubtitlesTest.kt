@@ -4,11 +4,13 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -19,6 +21,7 @@ import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.SubtitleBitmap
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleImage
+import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.features.player.domain.model.SubtitleTextSpan
 import com.mskd.flux.ui.theme.FluxTheme
 import org.junit.Rule
@@ -60,13 +63,18 @@ class PlayerSubtitlesTest {
         spans = listOf(SubtitleTextSpan(start = 0, end = 6, italic = true, color = 0xFFFFFF00.toInt())),
     )
 
-    private fun setSubtitles(cues: List<SubtitleCue>) {
+    private fun setSubtitles(
+        cues: List<SubtitleCue>,
+        width: Dp = 400.dp,
+        height: Dp = 300.dp,
+        subtitleStyle: SubtitleStyle = SubtitleStyle(),
+    ) {
         composeRule.setContent {
             FluxTheme {
-                Box(modifier = Modifier.size(width = 400.dp, height = 300.dp)) {
+                Box(modifier = Modifier.size(width = width, height = height)) {
                     PlayerSubtitles(
                         cues = { cues },
-                        smallText = false,
+                        subtitleStyle = subtitleStyle,
                         bitmapScale = { zoom.floatValue },
                     )
                 }
@@ -128,6 +136,56 @@ class PlayerSubtitlesTest {
         assertThat(stacked[0].bottom).isAtMost(stacked[1].top)
         assertThat(stacked[0].height).isGreaterThan(0f)
         assertThat(stacked[1].height).isGreaterThan(0f)
+    }
+
+    @Test
+    fun textCueScalesProportionallyWithContainerSize() {
+        val containerWidth = mutableStateOf(400.dp)
+        val containerHeight = mutableStateOf(300.dp)
+        composeRule.setContent {
+            FluxTheme {
+                Box(modifier = Modifier.size(width = containerWidth.value, height = containerHeight.value)) {
+                    PlayerSubtitles(
+                        cues = { listOf(plainCue) },
+                        subtitleStyle = SubtitleStyle(),
+                    )
+                }
+            }
+        }
+
+        val initialBounds = boundsOf(PlayerSubtitlesTags.BOTTOM_TEXT_CUE)
+
+        containerWidth.value = 800.dp
+        containerHeight.value = 600.dp
+        composeRule.waitForIdle()
+
+        val doubledBounds = boundsOf(PlayerSubtitlesTags.BOTTOM_TEXT_CUE)
+        assertThat(doubledBounds.height.value).isGreaterThan(initialBounds.height.value * 1.5f)
+        assertThat(doubledBounds.width.value).isGreaterThan(initialBounds.width.value * 1.5f)
+    }
+
+    @Test
+    fun textCueGrowsWhenSizePercentIncreases() {
+        val style = mutableStateOf(SubtitleStyle(sizePercent = 100))
+        composeRule.setContent {
+            FluxTheme {
+                Box(modifier = Modifier.size(width = 400.dp, height = 300.dp)) {
+                    PlayerSubtitles(
+                        cues = { listOf(plainCue) },
+                        subtitleStyle = style.value,
+                    )
+                }
+            }
+        }
+
+        val normalBounds = boundsOf(PlayerSubtitlesTags.BOTTOM_TEXT_CUE)
+
+        style.value = SubtitleStyle(sizePercent = 200)
+        composeRule.waitForIdle()
+
+        val enlargedBounds = boundsOf(PlayerSubtitlesTags.BOTTOM_TEXT_CUE)
+        assertThat(enlargedBounds.height.value).isGreaterThan(normalBounds.height.value)
+        assertThat(enlargedBounds.width.value).isGreaterThan(normalBounds.width.value)
     }
 
     private val DpRect.centerX: Float get() = (left.value + right.value) / 2f

@@ -14,7 +14,7 @@ class ModalHostState {
     var visible by mutableStateOf(false)
         internal set
     internal var entry by mutableStateOf<ModalEntry?>(null)
-    internal var owner: Any? = null
+    internal var owner by mutableStateOf<Any?>(null)
 }
 
 internal sealed class ModalEntry(

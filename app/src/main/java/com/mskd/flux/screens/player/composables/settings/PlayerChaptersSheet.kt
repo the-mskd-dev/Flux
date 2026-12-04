@@ -39,7 +39,6 @@ import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.player.domain.model.VideoChapter
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.SettingsSheet
-import com.mskd.flux.features.player.ui.PlayerSheetTopBar
 import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview

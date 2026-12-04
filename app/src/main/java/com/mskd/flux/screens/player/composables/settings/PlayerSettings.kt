@@ -1,8 +1,8 @@
 package com.mskd.flux.screens.player.composables.settings
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.PlayerInterfaceState
 import com.mskd.flux.features.player.presentation.PlayerOverlays
@@ -10,7 +10,6 @@ import com.mskd.flux.features.player.presentation.PlayerSession
 import com.mskd.flux.features.player.presentation.SettingsSheet
 import com.mskd.flux.features.player.ui.PlayerMediaInfoSheet
 import com.mskd.flux.screens.player.composables.collectSelectedAsState
-import com.mskd.flux.ui.motion.Motion
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -24,11 +23,9 @@ fun PlayerSettings(
     val settingsSheet by interfaceState.collectSelectedAsState { it.settingsSheet }
     val currentChapter by overlays.collectSelectedAsState { it.currentChapter }
 
-    AnimatedContent(
-        targetState = settingsSheet,
-    ) { sheet ->
+    key(settingsSheet) {
 
-        when (sheet) {
+        when (val sheet = settingsSheet) {
             SettingsSheet.Settings -> {
                 PlayerSettingsSheet(
                     selectedAudio = session.selectedAudio,

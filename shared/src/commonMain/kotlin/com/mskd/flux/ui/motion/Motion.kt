@@ -1,7 +1,9 @@
 package com.mskd.flux.ui.motion
 
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
@@ -16,6 +18,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.IntSize
 
 @Immutable
 data class FluxSpring(
@@ -116,6 +119,36 @@ object Motion {
             fadeIn(animationSpec = fadeSpec) + scaleIn(
                 initialScale = 0.6f,
                 animationSpec = scaleSpring.toSpec()
+            )
+        }
+    }
+
+    @Composable
+    fun dialogEnter(): EnterTransition =
+        fadeIn(animationSpec = defaultEffects()) + scaleIn(animationSpec = defaultSpatial())
+
+    @Composable
+    fun dialogExit(): ExitTransition =
+        fadeOut(animationSpec = fastEffects()) + scaleOut(animationSpec = fastSpatial())
+
+    /** Fade + lightly bouncy scale transition when switching between dialogs. */
+    @Composable
+    fun dialogContentTransform(): ContentTransform {
+        val enterFadeSpec = defaultEffects<Float>()
+        val enterScaleSpec = fastSpatial<Float>()
+        val exitSpec = fastEffects<Float>()
+        val sizeSpec = defaultSpatial<IntSize>()
+        return remember(enterFadeSpec, enterScaleSpec, exitSpec, sizeSpec) {
+            ContentTransform(
+                targetContentEnter = fadeIn(animationSpec = enterFadeSpec) + scaleIn(
+                    initialScale = 0.85f,
+                    animationSpec = enterScaleSpec
+                ),
+                initialContentExit = fadeOut(animationSpec = exitSpec) + scaleOut(
+                    targetScale = 0.92f,
+                    animationSpec = exitSpec
+                ),
+                sizeTransform = SizeTransform(clip = false) { _, _ -> sizeSpec }
             )
         }
     }

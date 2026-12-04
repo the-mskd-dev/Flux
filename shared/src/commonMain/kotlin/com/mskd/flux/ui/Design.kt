@@ -49,6 +49,9 @@ object Design {
         @Composable
         fun background(): Color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .5f)
 
+        @Composable
+        fun content(): Color = MaterialTheme.colorScheme.onSecondaryContainer
+
         val shape: RoundedCornerShape = RoundedCornerShape(28.dp)
 
     }

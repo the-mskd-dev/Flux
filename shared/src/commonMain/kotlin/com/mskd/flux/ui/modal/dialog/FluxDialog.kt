@@ -1,10 +1,7 @@
 package com.mskd.flux.ui.modal.dialog
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +16,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +36,8 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.components.buttons.FluxTextButton
+import com.mskd.flux.ui.components.buttons.SmallButton
+import com.mskd.flux.ui.components.containers.CenteredRow
 import com.mskd.flux.ui.fillMaxWidthWithLimit
 import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.modal.LocalModalHost
@@ -63,6 +64,11 @@ fun FluxDialogHost(
     if (current != null) holder[0] = current
     val entry = current ?: holder[0]
 
+    val currentOwner = if (current != null) host.owner else null
+    val ownerHolder = remember { arrayOfNulls<Any>(1) }
+    if (currentOwner != null) ownerHolder[0] = currentOwner
+    val dialogOwner = currentOwner ?: ownerHolder[0]
+
     val visible = host.visible && current != null
 
     if (visible) {
@@ -77,23 +83,36 @@ fun FluxDialogHost(
             entry = entry
         )
 
+        val dialogTransition = Motion.dialogContentTransform()
+
         // Sheet
         AnimatedVisibility(
             visible = visible,
             modifier = Modifier
                 .align(Alignment.Center)
                 .safeDrawingPadding()
-                .padding(horizontal = Design.Space.large, vertical = Design.Space.medium)
-            ,
-            enter = scaleIn(animationSpec = Motion.defaultSpatial()) +
-                fadeIn(animationSpec = Motion.defaultEffects()),
-            exit = scaleOut(animationSpec = Motion.fastSpatial()) +
-                fadeOut(animationSpec = Motion.fastEffects())
+                .padding(horizontal = Design.Space.large, vertical = Design.Space.medium),
+            enter = Motion.dialogEnter(),
+            exit = Motion.dialogExit()
         ) {
 
-            FluxDialogContent(
-                entry = entry
-            )
+            AnimatedContent(
+                targetState = dialogOwner,
+                contentAlignment = Alignment.Center,
+                transitionSpec = { dialogTransition },
+                label = "FluxDialogContentTransition"
+            ) { activeOwner ->
+
+                val slotEntry = remember { arrayOfNulls<ModalEntry.Dialog>(1) }
+                if (activeOwner === host.owner && current != null) {
+                    slotEntry[0] = current
+                }
+
+                FluxDialogContent(
+                    entry = slotEntry[0]
+                )
+
+            }
 
         }
 
@@ -121,13 +140,32 @@ internal fun FluxDialogContent(
                 .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
 
-            Text.Dialog.Title(
+            CenteredRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Design.Space.medium)
                     .padding(horizontal = Design.Space.medium),
-                text = entry?.title,
-                textAlign = TextAlign.Center
+                start = entry?.onBack?.let {
+
+                    {
+                        SmallButton(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            onClick = it,
+                            containerColor = Design.Dialog.background(),
+                            contentColor = Design.Dialog.content(),
+                            contentDescription = "back button"
+                        )
+                    }
+
+                },
+                center = {
+
+                    Text.Dialog.Title(
+                        text = entry?.title,
+                        textAlign = TextAlign.Center
+                    )
+
+                }
             )
 
             Column(modifier = Modifier
@@ -189,6 +227,7 @@ internal fun FluxDialogContent(
 fun FluxDialog(
     title: String? = null,
     onDismiss: () -> Unit,
+    onBack: (() -> Unit)? = null,
     cancel: ButtonEntry? = ButtonEntry(
         text = stringResource(Res.string.cancel),
         action = onDismiss
@@ -211,6 +250,7 @@ fun FluxDialog(
                 validate = validate,
                 title = title,
                 scrollable = scrollable,
+                onBack = onBack,
                 content = content
             )
             host.visible = true
@@ -241,6 +281,7 @@ fun FluxDialogContent_Preview() {
             FluxDialogContent(
                 entry = ModalEntry.Dialog(
                     title = "FluxDialog",
+                    onBack = {},
                     validate = ButtonEntry(
                         text = stringResource(Res.string.validate),
                         action = {}

@@ -1,9 +1,12 @@
 package com.mskd.flux.features.player.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -12,16 +15,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.player.domain.model.MediaInfo
+import com.mskd.flux.features.player.presentation.PlayerIntent
+import com.mskd.flux.features.player.presentation.SettingsSheet
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.edgeToEdgeDialogProperties
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
@@ -32,6 +41,7 @@ import flux.shared.generated.resources.channels
 import flux.shared.generated.resources.container
 import flux.shared.generated.resources.frame_rate
 import flux.shared.generated.resources.media_info
+import flux.shared.generated.resources.playback_speed
 import flux.shared.generated.resources.resolution
 import flux.shared.generated.resources.sampling_rate
 import flux.shared.generated.resources.video_codec
@@ -46,71 +56,54 @@ fun PlayerMediaInfoSheet(
     onBack: () -> Unit,
 ) {
 
-    BasicAlertDialog(
-        modifier = Modifier
-            .safeDrawingPadding()
-            .padding(vertical = Design.Space.large)
-            .clip(AlertDialogDefaults.shape),
-        properties = edgeToEdgeDialogProperties(),
-        onDismissRequest = onBack,
+    FluxDialog(
+        title = stringResource(Res.string.media_info),
+        onDismiss = onBack,
+        cancel = null,
+        validate = null,
+        onBack = onBack
     ) {
 
-        Surface(
-            modifier = Modifier.wrapContentWidth().wrapContentHeight(),
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
 
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
-            ) {
+            MediaInfoRow(
+                label = stringResource(Res.string.container),
+                value = mediaInfo?.container
+            )
 
-                PlayerSheetTopBar(
-                    title = stringResource(Res.string.media_info),
-                    onBack = onBack,
-                )
-
-                MediaInfoRow(
-                    label = stringResource(Res.string.container),
-                    value = mediaInfo?.container
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.video_codec),
-                    value = mediaInfo?.videoCodec
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.resolution),
-                    value = if (mediaInfo?.width != null && mediaInfo.height != null) "${mediaInfo.width}x${mediaInfo.height}" else null
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.frame_rate),
-                    value = mediaInfo?.frameRate?.let { "${it.toDouble().trimmed(decimals = 3)} fps" }
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.bitrate),
-                    value = mediaInfo?.bitrate?.let {
-                        // Below 1 Mb/s, kb/s keeps the value from rounding down to 0
-                        if (it >= 1_000_000) "${(it / 1_000_000.0).trimmed(decimals = 1)} Mb/s"
-                        else "${(it / 1_000.0).trimmed(decimals = 1)} kb/s"
-                    }
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.audio_codec),
-                    value = mediaInfo?.audioCodec
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.channels),
-                    value = mediaInfo?.channels?.toString()
-                )
-                MediaInfoRow(
-                    label = stringResource(Res.string.sampling_rate),
-                    value = mediaInfo?.sampleRate?.let { "${(it / 1_000.0).trimmed(decimals = 1)} kHz" }
-                )
-
-            }
+            MediaInfoRow(
+                label = stringResource(Res.string.video_codec),
+                value = mediaInfo?.videoCodec
+            )
+            
+            MediaInfoRow(
+                label = stringResource(Res.string.resolution),
+                value = if (mediaInfo?.width != null && mediaInfo.height != null) "${mediaInfo.width}x${mediaInfo.height}" else null
+            )
+            MediaInfoRow(
+                label = stringResource(Res.string.frame_rate),
+                value = mediaInfo?.frameRate?.let { "${it.toDouble().trimmed(decimals = 3)} fps" }
+            )
+            MediaInfoRow(
+                label = stringResource(Res.string.bitrate),
+                value = mediaInfo?.bitrate?.let {
+                    // Below 1 Mb/s, kb/s keeps the value from rounding down to 0
+                    if (it >= 1_000_000) "${(it / 1_000_000.0).trimmed(decimals = 1)} Mb/s"
+                    else "${(it / 1_000.0).trimmed(decimals = 1)} kb/s"
+                }
+            )
+            MediaInfoRow(
+                label = stringResource(Res.string.audio_codec),
+                value = mediaInfo?.audioCodec
+            )
+            MediaInfoRow(
+                label = stringResource(Res.string.channels),
+                value = mediaInfo?.channels?.toString()
+            )
+            MediaInfoRow(
+                label = stringResource(Res.string.sampling_rate),
+                value = mediaInfo?.sampleRate?.let { "${(it / 1_000.0).trimmed(decimals = 1)} kHz" }
+            )
 
         }
 

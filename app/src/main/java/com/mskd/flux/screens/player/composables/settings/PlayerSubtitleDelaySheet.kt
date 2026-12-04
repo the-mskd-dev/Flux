@@ -38,6 +38,7 @@ import com.mskd.flux.features.player.ui.PlayerSheetTopBar
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.global.BackGesture
+import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.edgeToEdgeDialogProperties
 import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
@@ -46,6 +47,7 @@ import com.mskd.flux.utils.Constants
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_add
 import flux.shared.generated.resources.ic_remove
+import flux.shared.generated.resources.playback_speed
 import flux.shared.generated.resources.subtitle_delay
 import flux.shared.generated.resources.subtitle_delay_decrease
 import flux.shared.generated.resources.subtitle_delay_increase
@@ -61,60 +63,41 @@ fun PlayerSubtitleDelaySheet(
 
     val step = Constants.PLAYER.SUBTITLE_DELAY_STEP_MS
 
-    BasicAlertDialog(
-        modifier = Modifier
-            .safeDrawingPadding()
-            .padding(vertical = Design.Space.large)
-            .clip(AlertDialogDefaults.shape),
-        properties = edgeToEdgeDialogProperties(),
-        onDismissRequest = { sendIntent(PlayerIntent.ShowSettings(sheet = null)) },
+    FluxDialog(
+        title = stringResource(Res.string.subtitle_delay),
+        onDismiss = { sendIntent(PlayerIntent.ShowSettings(sheet = null)) },
+        cancel = null,
+        validate = null,
+        onBack = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings)) }
     ) {
 
         BackGesture {
             sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings))
         }
 
-        Surface(
-            modifier = Modifier.wrapContentWidth().wrapContentHeight(),
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Design.Space.large),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Design.Space.medium, Alignment.CenterHorizontally)
         ) {
 
-            Column {
+            StepButton(
+                icon = painterResource(Res.drawable.ic_remove),
+                contentDescription = stringResource(Res.string.subtitle_delay_decrease),
+                onClick = { sendIntent(PlayerIntent.ChangeSubtitleDelay(deltaMs = -step)) }
+            )
 
-                PlayerSheetTopBar(
-                    title = stringResource(Res.string.subtitle_delay),
-                    onBack = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings)) },
-                )
+            AnimatedDelay(
+                delayMs = delayMs,
+            )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Design.Space.large),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Design.Space.medium, Alignment.CenterHorizontally)
-                ) {
-
-                    StepButton(
-                        icon = painterResource(Res.drawable.ic_remove),
-                        contentDescription = stringResource(Res.string.subtitle_delay_decrease),
-                        onClick = { sendIntent(PlayerIntent.ChangeSubtitleDelay(deltaMs = -step)) }
-                    )
-
-                    AnimatedDelay(
-                        delayMs = delayMs,
-                    )
-
-                    StepButton(
-                        icon = painterResource(Res.drawable.ic_add),
-                        contentDescription = stringResource(Res.string.subtitle_delay_increase),
-                        onClick = { sendIntent(PlayerIntent.ChangeSubtitleDelay(deltaMs = step)) }
-                    )
-
-                }
-
-            }
+            StepButton(
+                icon = painterResource(Res.drawable.ic_add),
+                contentDescription = stringResource(Res.string.subtitle_delay_increase),
+                onClick = { sendIntent(PlayerIntent.ChangeSubtitleDelay(deltaMs = step)) }
+            )
 
         }
 
@@ -134,12 +117,12 @@ private fun StepButton(
 ) {
 
     FilledIconButton(
-        onClick = onClick,
-        shapes = IconButtonDefaults.shapes(),
         modifier = Modifier
             // requiredSize: the Row must not squeeze one button into an oval when the dialog is narrow
             .requiredSize(64.dp)
-            .expressivePress()
+            .expressivePress(),
+        shapes = IconButtonDefaults.shapes(),
+        onClick = onClick,
     ) {
         Icon(
             painter = icon,

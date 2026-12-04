@@ -284,4 +284,9 @@
     <string name="play_store_promo_support">앱 개발을 응원하고 싶으신 분들을 위해 Play 스토어 링크를 알려드립니다:</string>
     <string name="play_store_promo_outro">Flux를 즐겨 주세요!</string>
     <string name="play_store_promo_title">Flux, Play 스토어 출시</string>
+    <string name="subtitle_appearance">자막 모양</string>
+    <string name="subtitle_size">크기</string>
+    <string name="subtitle_background_opacity">배경 불투명도</string>
+    <string name="subtitle_preview_sample">자막이 이렇게 표시됩니다</string>
+    <string name="subtitle_appearance_text_only_note">이 설정은 텍스트 자막에만 적용됩니다. 이미지 형태로 포함된 자막은 원래 모양을 유지합니다.</string>
 </resources>

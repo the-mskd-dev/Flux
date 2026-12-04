@@ -47,6 +47,13 @@ val Context.snackbarDataStore by preferencesDataStore(
     )
 )
 
+val Context.subtitlesDataStore by preferencesDataStore(
+    name = "SubtitlesDataStore",
+    corruptionHandler = ReplaceFileCorruptionHandler(
+        produceNewData = { emptyPreferences() }
+    )
+)
+
 val Context.tokenDatastore by preferencesDataStore(
     name = "TokenDataStore",
     corruptionHandler = ReplaceFileCorruptionHandler(

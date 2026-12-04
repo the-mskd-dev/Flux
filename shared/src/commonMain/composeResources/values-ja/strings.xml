@@ -284,4 +284,9 @@
     <string name="play_store_promo_support">アプリの開発を応援してくださる方は、こちらから Play ストアをご覧ください：</string>
     <string name="play_store_promo_outro">Fluxをお楽しみください！</string>
     <string name="play_store_promo_title">FluxがPlayストアに登場</string>
+    <string name="subtitle_appearance">字幕の外観</string>
+    <string name="subtitle_size">サイズ</string>
+    <string name="subtitle_background_opacity">背景の不透明度</string>
+    <string name="subtitle_preview_sample">字幕はこのように表示されます</string>
+    <string name="subtitle_appearance_text_only_note">これらの設定はテキスト字幕にのみ適用されます。画像として埋め込まれた字幕は元の表示のままになります。</string>
 </resources>

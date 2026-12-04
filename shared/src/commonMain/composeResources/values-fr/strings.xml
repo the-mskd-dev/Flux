@@ -257,6 +257,11 @@
     <string name="subtitle_delay">Décalage des sous-titres</string>
     <string name="subtitle_delay_decrease">Réduire le décalage des sous-titres</string>
     <string name="subtitle_delay_increase">Augmenter le décalage des sous-titres</string>
+    <string name="subtitle_appearance">Apparence des sous-titres</string>
+    <string name="subtitle_size">Taille</string>
+    <string name="subtitle_background_opacity">Opacité de l'arrière-plan</string>
+    <string name="subtitle_preview_sample">Voici à quoi ressembleront les sous-titres</string>
+    <string name="subtitle_appearance_text_only_note">Ces réglages s'appliquent uniquement aux sous-titres texte. Les sous-titres intégrés sous forme d'images conservent leur apparence d'origine.</string>
     <string name="media_info">Informations média</string>
     <string name="container">Conteneur</string>
     <string name="video_codec">Codec vidéo</string>

@@ -285,4 +285,9 @@
     <string name="play_store_promo_support">Für alle, die die Entwicklung der App unterstützen möchten, hier ist der Link zum Play Store:</string>
     <string name="play_store_promo_outro">Viel Spaß mit Flux!</string>
     <string name="play_store_promo_title">Flux im Play Store</string>
+    <string name="subtitle_appearance">Untertitel-Darstellung</string>
+    <string name="subtitle_size">Größe</string>
+    <string name="subtitle_background_opacity">Hintergrunddeckkraft</string>
+    <string name="subtitle_preview_sample">So werden die Untertitel aussehen</string>
+    <string name="subtitle_appearance_text_only_note">Diese Einstellungen gelten nur für Textuntertitel. Untertitel, die als Bilder eingebettet sind, behalten ihr ursprüngliches Aussehen.</string>
 </resources>

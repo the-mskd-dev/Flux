@@ -274,6 +274,11 @@
     <string name="subtitle_delay">Subtitle delay</string>
     <string name="subtitle_delay_decrease">Decrease subtitle delay</string>
     <string name="subtitle_delay_increase">Increase subtitle delay</string>
+    <string name="subtitle_appearance">Subtitle appearance</string>
+    <string name="subtitle_size">Size</string>
+    <string name="subtitle_background_opacity">Background opacity</string>
+    <string name="subtitle_preview_sample">This is how subtitles will look</string>
+    <string name="subtitle_appearance_text_only_note">These settings apply to text subtitles only. Subtitles embedded as images keep their original appearance.</string>
     <string name="media_info">Media info</string>
     <string name="container">Container</string>
     <string name="video_codec">Video codec</string>

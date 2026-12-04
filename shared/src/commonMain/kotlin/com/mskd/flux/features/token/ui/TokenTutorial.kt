@@ -1,5 +1,6 @@
 package com.mskd.flux.features.token.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.token.domain.model.TokenMessage
 import com.mskd.flux.features.token.presentation.TokenIntent
 import com.mskd.flux.features.token.presentation.TokenUiState
@@ -29,8 +29,10 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.api_token
 import flux.shared.generated.resources.log_in
 import flux.shared.generated.resources.sign_up
+import flux.shared.generated.resources.token_error
 import flux.shared.generated.resources.token_tutorial_step_1
 import flux.shared.generated.resources.token_tutorial_step_2
+import flux.shared.generated.resources.token_validated
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -97,11 +99,33 @@ fun TokenTutorial(
 
             }
 
-            TokenInput(
-                token = state.token,
-                isLoading = state.isLoading,
-                sendIntent = sendIntent
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(Design.Space.extraSmall)) {
+
+                TokenInput(
+                    token = state.token,
+                    isLoading = state.isLoading,
+                    sendIntent = sendIntent
+                )
+
+                AnimatedVisibility(
+                    modifier = Modifier.padding(start = Design.Space.medium),
+                    visible = state.message != TokenMessage.None,
+                ) {
+
+                    when (state.message) {
+                        TokenMessage.Success -> Text.Card.Label(
+                            text = stringResource(Res.string.token_validated),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        TokenMessage.Error -> Text.Card.Label(
+                            text = stringResource(Res.string.token_error),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        TokenMessage.None -> {}
+                    }
+
+                }
+            }
 
 
         }

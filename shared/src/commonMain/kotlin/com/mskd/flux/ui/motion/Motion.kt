@@ -177,13 +177,12 @@ object Motion {
         }
     }
 
-    /** Vertical expand with fade + subtle scale for collapsible content. */
+    /** Fade + subtle top-anchored scale enter transition for dynamic content. */
     @Composable
     fun enterTransition(): EnterTransition {
-        val sizeSpec = fastSpatial<IntSize>()
         val fadeSpec = fastEffects<Float>()
         val scaleSpec = fastSpatial<Float>()
-        return remember(sizeSpec, fadeSpec, scaleSpec) {
+        return remember(fadeSpec, scaleSpec) {
             fadeIn(
                 animationSpec = fadeSpec
             ) + scaleIn(
@@ -194,13 +193,12 @@ object Motion {
         }
     }
 
-    /** Vertical shrink with fade + subtle scale for collapsible content. */
+    /** Fade + subtle top-anchored scale exit transition for dynamic content. */
     @Composable
     fun exitTransition(): ExitTransition {
-        val sizeSpec = fastSpatial<IntSize>()
         val fadeSpec = fastEffects<Float>()
         val scaleSpec = fastEffects<Float>()
-        return remember(sizeSpec, fadeSpec, scaleSpec) {
+        return remember(fadeSpec, scaleSpec) {
             fadeOut(
                 animationSpec = fadeSpec
             ) + scaleOut(

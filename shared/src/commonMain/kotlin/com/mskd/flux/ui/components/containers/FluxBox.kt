@@ -1,5 +1,6 @@
 package com.mskd.flux.ui.components.containers
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.LocalUiShapes
+import com.mskd.flux.ui.motion.Motion
 import com.mskd.flux.ui.motion.expressiveBounceOnSizeChange
 import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
@@ -24,7 +26,7 @@ fun FluxBox(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     background: Color = MaterialTheme.colorScheme.surfaceContainer,
-    content: @Composable BoxScope.() -> Unit
+    content: @Composable BoxScope.() -> Unit,
 ) {
 
     Box(
@@ -34,6 +36,10 @@ fun FluxBox(
             .clip(LocalUiShapes.current.corners)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .background(background)
+            .animateContentSize(
+                animationSpec = Motion.defaultSpatial(),
+                alignment = Alignment.TopCenter,
+            )
             .padding(
                 vertical = Design.Space.large,
                 horizontal = Design.Space.medium

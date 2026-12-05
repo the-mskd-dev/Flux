@@ -1,19 +1,20 @@
 package com.mskd.flux.features.sources.ui.items
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -27,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,22 +39,25 @@ import com.mskd.flux.features.sources.domain.model.cleanPath
 import com.mskd.flux.features.sources.domain.model.name
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.LocalUiShapes
 import com.mskd.flux.ui.groupedShape
-import com.mskd.flux.ui.motion.Motion
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_error
+import flux.shared.generated.resources.ic_folder
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun LazyItemScope.CustomSourceItem(
+fun CustomSourceItem(
     modifier: Modifier = Modifier,
     folder: UserFolder,
     index: Int,
     lastIndex: Int,
     onDelete: () -> Unit
 ) {
+
+    val haptic = LocalHapticFeedback.current
 
     val scope = rememberCoroutineScope()
 
@@ -65,19 +71,17 @@ fun LazyItemScope.CustomSourceItem(
         }
     }
 
-    val cornersAnimation by animateDpAsState(
-        targetValue = if (isSwiping) Design.shapes.listItem else 0.dp,
-        animationSpec = Motion.defaultSpatial()
-    )
-    // Motion.defaultSpatial() is underdamped and can briefly overshoot below 0.dp when settling back to 0.
-    val swipeCornerShape = RoundedCornerShape(cornersAnimation.coerceAtLeast(0.dp))
+    LaunchedEffect(isSwiping) {
+        if (isSwiping)
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
 
     LaunchedEffect(folder.path) {
         dismissState.snapTo(SwipeToDismissBoxValue.Settled)
     }
 
-    val backgroundColor = if (!folder.isAvailable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainer
-    val contentColor = if (!folder.isAvailable) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurface
+    val backgroundColor = if (!folder.isAvailable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondaryContainer
+    val contentColor = if (!folder.isAvailable) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSecondaryContainer
 
     SwipeToDismissBox(
         modifier = modifier,
@@ -88,40 +92,63 @@ fun LazyItemScope.CustomSourceItem(
             onDelete()
         },
         content = {
-            ListItem(
+
+            Row(
                 modifier = Modifier
                     .padding(horizontal = Design.Space.medium)
-                    .groupedShape(index = index, lastIndex = lastIndex)
-                    .clip(swipeCornerShape),
-                colors = ListItemDefaults.colors(
-                    containerColor = backgroundColor,
-                    contentColor = contentColor
-                ),
-                headlineContent = {
+                    .clip(LocalUiShapes.current.corners)
+                    .fillMaxWidth()
+                    .background(backgroundColor)
+                    .padding(Design.Space.medium),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
+            ) {
+
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .size(32.dp)
+                        .background(MaterialTheme.colorScheme.tertiary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_folder),
+                        tint = MaterialTheme.colorScheme.onTertiary,
+                        contentDescription = null
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+
                     Text.List.Title(
                         text = folder.name(),
                         overflow = TextOverflow.Ellipsis,
+                        color = contentColor,
                         maxLines = 1,
                     )
-                },
-                supportingContent = {
+
                     Text.List.Body(
                         text = folder.cleanPath(),
                         overflow = TextOverflow.StartEllipsis,
                         fontStyle = FontStyle.Italic,
+                        color = contentColor.copy(alpha = .8f),
                         maxLines = 1,
                     )
-                },
-                trailingContent = {
-                    if (!folder.isAvailable) {
-                        Icon(
-                            tint = contentColor,
-                            painter = painterResource(Res.drawable.ic_error),
-                            contentDescription = folder.name()
-                        )
-                    }
+
                 }
-            )
+
+                if (!folder.isAvailable) {
+                    Icon(
+                        tint = contentColor,
+                        painter = painterResource(Res.drawable.ic_error),
+                        contentDescription = folder.name()
+                    )
+                }
+
+            }
+
         },
         backgroundContent = {
             when (dismissState.dismissDirection) {
@@ -132,7 +159,7 @@ fun LazyItemScope.CustomSourceItem(
                         modifier = Modifier
                             .padding(horizontal = Design.Space.medium)
                             .groupedShape(index = index, lastIndex = lastIndex)
-                            .clip(RoundedCornerShape(cornersAnimation))
+                            .clip(LocalUiShapes.current.corners)
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.errorContainer)
                             .wrapContentSize(Alignment.CenterEnd)
@@ -153,7 +180,7 @@ fun CustomSourceItem_Preview() {
     FluxThemePreview {
         LazyColumn(
             modifier = Modifier
-                .padding(Design.Space.medium)
+                .padding(vertical = Design.Space.medium)
                 .clip(Design.shapes.corners),
             verticalArrangement = Arrangement.spacedBy(Design.Space.extraSmall)
         ) {

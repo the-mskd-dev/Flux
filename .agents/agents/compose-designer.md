@@ -29,6 +29,7 @@ Follow `AGENTS.md` and `ARCHITECTURE.md`. Use English in code; localized text be
 3. **Structured Concurrency**: Use `rememberCoroutineScope` or `LaunchedEffect`. Never use `GlobalScope`.
 4. **Accessibility**: Apply `Modifier.semantics`, meaningful `contentDescription` on informative/interactive visuals (`null` for purely decorative elements), minimum `48.dp` touch targets, readable contrast, and focus/keyboard support where relevant.
 5. **CMP Resources**: In `shared/src/commonMain/composeResources` `strings.xml`, write straight apostrophes (`doesn't`), never escaped (`doesn\'t`).
+6. **Motions**: Motion and Animation behavior is located in `shared/src/commonMain/kotlin/com/mskd/flux/ui/motion`. Use these package and add new behavior in its files. 
 
 ## Strict Boundaries
 

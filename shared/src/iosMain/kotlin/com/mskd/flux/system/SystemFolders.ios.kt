@@ -1,3 +1,5 @@
 package com.mskd.flux.system
 
-actual val systemFolderNames: List<String> = emptyList()
+import org.jetbrains.compose.resources.DrawableResource
+
+actual val systemFolderNames: Map<String, DrawableResource> = mapOf()

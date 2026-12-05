@@ -30,6 +30,7 @@ import com.mskd.flux.ui.media.MediaDetailsHorizontal
 import com.mskd.flux.ui.media.MediaDetailsVertical
 import com.mskd.flux.ui.media.MediaThumbnail
 import com.mskd.flux.ui.text.Text
+import com.mskd.flux.ui.LocalUiShapes
 
 @Composable
 fun EpisodeItemLarge(
@@ -53,7 +54,7 @@ fun EpisodeItemLarge(
 
     Column(
         modifier = modifier
-            .clip(Design.shapes.corners)
+            .clip(LocalUiShapes.current.corners)
             .let { if (episode.isAvailable) it else it.grayScale() }
             .background(bgColor)
             .combinedClickable(

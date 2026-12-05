@@ -42,6 +42,7 @@ import com.mskd.flux.features.unknown.presentation.UnknownEvent
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
 import com.mskd.flux.features.unknown.presentation.UnknownViewModel
 import com.mskd.flux.features.unknown.ui.composables.UnknownDropDownMenu
+import com.mskd.flux.features.unknown.ui.composables.UnknownItem
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.Route.Player
@@ -197,20 +198,10 @@ fun UnknownScreenContent(
 
                 items(items = medias, key = { m -> m.id }) { media ->
 
-                    EpisodeItem(
-                        modifier = Modifier.animateItem(),
-                        episode = media,
-                        isSelected = false,
-                        onClick = { sendIntent(UnknownIntent.PlayMedia(media = media)) },
-                        dropDownMenu = { isVisible, onDismissRequest ->
-                            UnknownDropDownMenu(
-                                isVisible = isVisible,
-                                episode = media,
-                                identification = identification,
-                                onDismissRequest = onDismissRequest,
-                                sendIntent = sendIntent
-                            )
-                        }
+                    UnknownItem(
+                        media = media,
+                        identification = identification,
+                        sendIntent = sendIntent
                     )
 
                 }

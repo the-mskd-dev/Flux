@@ -91,12 +91,13 @@ fun MediaDetailsItems(media: Media) {
 
     }
 
-    MediaDetailItem(
-        painter = painterResource(Res.drawable.ic_time),
-        text = media.duration.minToMs.timeDescription(),
-        contentDescription = "duration icon"
-    )
-
+    if (media.duration > 0) {
+        MediaDetailItem(
+            painter = painterResource(Res.drawable.ic_time),
+            text = media.duration.minToMs.timeDescription(),
+            contentDescription = "duration icon"
+        )
+    }
 
     if (media.artworkId != Artwork.UNKNOWN_ID) {
 

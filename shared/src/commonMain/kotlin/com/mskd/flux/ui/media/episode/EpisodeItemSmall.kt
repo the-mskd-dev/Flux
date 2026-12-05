@@ -30,6 +30,7 @@ import com.mskd.flux.ui.grayScale
 import com.mskd.flux.ui.media.MediaDetailsVertical
 import com.mskd.flux.ui.media.MediaThumbnail
 import com.mskd.flux.ui.text.Text
+import com.mskd.flux.ui.LocalUiShapes
 
 @Composable
 fun EpisodeItemSmall(
@@ -53,7 +54,7 @@ fun EpisodeItemSmall(
 
     Column(
         modifier = modifier
-            .clip(Design.shapes.corners)
+            .clip(LocalUiShapes.current.corners)
             .let { if (episode.isAvailable) it else it.grayScale() }
             .background(bgColor)
             .combinedClickable(

@@ -1,4 +1,4 @@
-package com.mskd.flux.screens.unknown
+package com.mskd.flux.features.unknown.ui
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -41,10 +41,10 @@ import com.mskd.flux.features.unknown.presentation.UnknownDialog
 import com.mskd.flux.features.unknown.presentation.UnknownEvent
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
 import com.mskd.flux.features.unknown.presentation.UnknownViewModel
+import com.mskd.flux.features.unknown.ui.composables.UnknownDropDownMenu
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.Route.Player
-import com.mskd.flux.screens.unknown.composables.UnknownDropDownMenu
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.ErrorScreen

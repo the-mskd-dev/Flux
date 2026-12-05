@@ -34,6 +34,7 @@ import com.mskd.flux.features.setup.ui.SetupScreen
 import com.mskd.flux.features.show.ui.ShowScreen
 import com.mskd.flux.features.sources.ui.SourcesScreen
 import com.mskd.flux.features.token.ui.TokenScreen
+import com.mskd.flux.features.unknown.ui.UnknownScreen
 import com.mskd.flux.navigation.domain.FluxNavigator
 import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.identifiedDestination
@@ -158,6 +159,12 @@ fun FluxNavigation(
                             theme = customization.uiTheme,
                             color = customization.color ?: entry.rgb
                         )
+                    )
+                }
+                entry<Route.UnknownArtworks> {
+                    UnknownScreen(
+                        navigate = { route -> navigator.navigate(route) },
+                        onBack = { navigator.onBack() },
                     )
                 }
                 entry<Route.PrivateFolder> {

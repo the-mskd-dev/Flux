@@ -12,6 +12,7 @@ import com.mskd.flux.report.CrashLogger
 import com.mskd.flux.system.Permission
 import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.system.systemLanguage
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
@@ -55,9 +56,16 @@ class AppViewModel(
 
         }
 
+        val customizationLoaded = CompletableDeferred<Unit>()
+
         viewModelScope.launch {
-            customizationDataStore.flow.collect { preferences ->
-                _customization.update { preferences }
+            try {
+                customizationDataStore.flow.collect { preferences ->
+                    _customization.update { preferences }
+                    customizationLoaded.complete(Unit)
+                }
+            } finally {
+                customizationLoaded.complete(Unit)
             }
         }
 
@@ -69,11 +77,13 @@ class AppViewModel(
 
         viewModelScope.launch {
             val versionCode = userDataStore.flow.first().versionCode
-            _startingScreen.value = when {
+            val initialRoute = when {
                 versionCode < 0 -> Route.Setup
                 withContext(Dispatchers.IO) { tokenDataStore.tokenRequested } -> Route.Token(fromSetup = true)
                 else -> Route.Catalog
             }
+            customizationLoaded.await()
+            _startingScreen.value = initialRoute
         }
 
     }

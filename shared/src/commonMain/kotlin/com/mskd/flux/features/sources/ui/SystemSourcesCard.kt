@@ -22,12 +22,14 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.features.setup.ui.composables.sourcesAnnotatedString
 import com.mskd.flux.features.sources.presentation.SourcesIntent
 import com.mskd.flux.features.sources.ui.items.SystemSourceItem
 import com.mskd.flux.system.systemFolderNames
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.UiCommon
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -103,9 +105,9 @@ fun SystemSourceItem(
             .clip(CircleShape)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(Design.Space.small),
+            .padding(Design.Space.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
     ) {
 
         Box(
@@ -136,7 +138,9 @@ fun SystemSourceItem(
 @Preview
 @Composable
 fun SystemSourcesCard_Preview() {
-    FluxThemePreview {
+    FluxThemePreview(
+        customization = CustomizationDataStore.State(uiTheme = UiCommon.THEME.LIGHT),
+    ) {
         Box(modifier = Modifier.padding(Design.Space.medium)) {
             SystemSourcesCard(
                 systemFoldersEnabled = true,

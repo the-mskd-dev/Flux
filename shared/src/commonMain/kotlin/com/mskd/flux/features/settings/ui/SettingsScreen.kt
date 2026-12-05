@@ -30,7 +30,6 @@ import com.mskd.flux.features.settings.ui.composables.SettingsSyncSection
 import com.mskd.flux.features.settings.ui.composables.SettingsTmdbSection
 import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.Route.Token
-import com.mskd.flux.system.rememberNotificationsPermission
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.LocalBottomBarPadding
@@ -52,8 +51,6 @@ fun SettingsScreen(
 ) {
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val notificationsPermission = rememberNotificationsPermission()
-
 
     LaunchedEffect(Unit) {
         viewModel.event.collect { event ->
@@ -64,7 +61,6 @@ fun SettingsScreen(
                 SettingsEvent.NavigateToHowToScreen -> navigate(Route.HowTo)
                 SettingsEvent.NavigateToCustomizationScreen -> navigate(Route.Customization)
                 SettingsEvent.NavigateToSourcesScreen -> navigate(Route.Sources())
-                SettingsEvent.RequestExternalPlayerPermission -> notificationsPermission?.request()
                 SettingsEvent.PrivateFolderPinUpdated -> {}
             }
         }

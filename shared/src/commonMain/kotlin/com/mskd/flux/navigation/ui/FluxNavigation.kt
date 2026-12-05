@@ -32,6 +32,7 @@ import com.mskd.flux.features.privateFolder.ui.PrivateScreen
 import com.mskd.flux.features.settings.ui.SettingsScreen
 import com.mskd.flux.features.setup.ui.SetupScreen
 import com.mskd.flux.features.show.ui.ShowScreen
+import com.mskd.flux.features.sources.ui.SourcesScreen
 import com.mskd.flux.features.token.ui.TokenScreen
 import com.mskd.flux.navigation.domain.FluxNavigator
 import com.mskd.flux.navigation.domain.Route
@@ -138,6 +139,13 @@ fun FluxNavigation(
                         navigate = { route ->
                             navigator.clearAndNavigate(route)
                         },
+                    )
+                }
+                entry<Route.Sources> { entry ->
+                    SourcesScreen(
+                        navigate = { route -> navigator.clearAndNavigate(route) },
+                        fromSetup = entry.fromSetup,
+                        onBack = { navigator.onBack() },
                     )
                 }
                 entry<Route.Show> { entry ->

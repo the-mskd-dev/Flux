@@ -11,6 +11,9 @@ import com.mskd.flux.features.sources.domain.usecase.AddSourceUseCase
 import com.mskd.flux.features.sources.domain.usecase.DeleteSourceUseCase
 import com.mskd.flux.features.sources.domain.usecase.FlowSourcesUseCase
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
+import com.mskd.flux.system.FolderPicker
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.property.Exhaustive
@@ -46,6 +49,8 @@ class SourcesViewModelTest : FunSpec({
         addSourceUseCase: AddSourceUseCase = mockk(relaxed = true),
         deleteSourceUseCase: DeleteSourceUseCase = mockk(relaxed = true),
         syncCatalogUseCase: SyncCatalogUseCase = mockk(relaxed = true),
+        permissionsManager: PermissionsManager = mockk(relaxed = true),
+        folderPicker: FolderPicker = mockk(relaxed = true),
     ): SourcesViewModel {
 
         val flowSourcesUseCase = mockk<FlowSourcesUseCase>()
@@ -58,7 +63,9 @@ class SourcesViewModelTest : FunSpec({
             flowSourcesUseCase = flowSourcesUseCase,
             addSourceUseCase = addSourceUseCase,
             deleteSourceUseCase = deleteSourceUseCase,
-            syncCatalogUseCase = syncCatalogUseCase
+            syncCatalogUseCase = syncCatalogUseCase,
+            permissionsManager = permissionsManager,
+            folderPicker = folderPicker,
         )
     }
 
@@ -94,11 +101,17 @@ class SourcesViewModelTest : FunSpec({
 
     //region Navigation
 
-    test("OnBackTap - after SaveFolder, calls syncCatalogUseCase with Light sync") {
+    test("OnBackTap - after adding folder via OpenFolderSelection, calls syncCatalogUseCase with Light sync") {
+        val folderPicker = mockk<FolderPicker> {
+            coEvery { pickFolder() } returns "content://some/path"
+        }
         val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
-        val viewModel = createViewModel(syncCatalogUseCase = syncCatalogUseCase)
+        val viewModel = createViewModel(
+            syncCatalogUseCase = syncCatalogUseCase,
+            folderPicker = folderPicker,
+        )
 
-        viewModel.handleIntent(SourcesIntent.SaveFolder(path = "content://some/path"))
+        viewModel.handleIntent(SourcesIntent.OpenFolderSelection)
         testDispatcher.scheduler.advanceUntilIdle()
 
         viewModel.event.test {
@@ -110,7 +123,7 @@ class SourcesViewModelTest : FunSpec({
         coVerify { syncCatalogUseCase(type = SyncType.LIGHT) }
     }
 
-    test("OnBackTap - without SaveFolder, doesn't call syncCatalogUseCase") {
+    test("OnBackTap - without changes, doesn't call syncCatalogUseCase") {
         val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
         val viewModel = createViewModel(syncCatalogUseCase = syncCatalogUseCase)
 
@@ -153,26 +166,78 @@ class SourcesViewModelTest : FunSpec({
 
     //region System
 
-    test("OnSystemFoldersSwitch - if value is set to true, show permissions") {
+    test("OnSystemFoldersSwitch - when disabled and permission granted, enables system folders and OnBackTap triggers Light sync") {
         // Given
         val settingsDataStore = mockk<SettingsDataStore>(relaxed = true) {
             coEvery { flow } returns MutableStateFlow(SettingsDataStore.State(systemFoldersEnabled = false))
         }
-        val viewModel = createViewModel(settingsDataStore = settingsDataStore)
+        val permissionsManager = mockk<PermissionsManager> {
+            coEvery { request(Permission.STORAGE) } returns true
+        }
+        val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
+        val viewModel = createViewModel(
+            settingsDataStore = settingsDataStore,
+            syncCatalogUseCase = syncCatalogUseCase,
+            permissionsManager = permissionsManager,
+        )
 
         viewModel.uiState.test {
             testDispatcher.scheduler.advanceUntilIdle()
 
-            viewModel.event.test {
-                // When
-                viewModel.handleIntent(SourcesIntent.OnSystemFoldersSwitch)
-                testDispatcher.scheduler.advanceUntilIdle()
+            // When
+            viewModel.handleIntent(SourcesIntent.OnSystemFoldersSwitch)
+            testDispatcher.scheduler.advanceUntilIdle()
 
-                // Then
-                awaitItem() shouldBe SourcesEvent.ShowPermissionDialog
-            }
+            // Then
+            coVerify(exactly = 1) { permissionsManager.request(Permission.STORAGE) }
+            coVerify(exactly = 1) { settingsDataStore.setSystemFolders(enabled = true) }
             cancelAndIgnoreRemainingEvents()
         }
+
+        viewModel.event.test {
+            viewModel.handleIntent(SourcesIntent.OnBackTap)
+            testDispatcher.scheduler.advanceUntilIdle()
+            awaitItem() shouldBe SourcesEvent.BackToPreviousScreen
+        }
+
+        coVerify(exactly = 1) { syncCatalogUseCase(type = SyncType.LIGHT) }
+    }
+
+    test("OnSystemFoldersSwitch - when disabled and permission denied, does not enable system folders and OnBackTap does not sync") {
+        // Given
+        val settingsDataStore = mockk<SettingsDataStore>(relaxed = true) {
+            coEvery { flow } returns MutableStateFlow(SettingsDataStore.State(systemFoldersEnabled = false))
+        }
+        val permissionsManager = mockk<PermissionsManager> {
+            coEvery { request(Permission.STORAGE) } returns false
+        }
+        val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
+        val viewModel = createViewModel(
+            settingsDataStore = settingsDataStore,
+            syncCatalogUseCase = syncCatalogUseCase,
+            permissionsManager = permissionsManager,
+        )
+
+        viewModel.uiState.test {
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            // When
+            viewModel.handleIntent(SourcesIntent.OnSystemFoldersSwitch)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            // Then
+            coVerify(exactly = 1) { permissionsManager.request(Permission.STORAGE) }
+            coVerify(exactly = 0) { settingsDataStore.setSystemFolders(enabled = true) }
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        viewModel.event.test {
+            viewModel.handleIntent(SourcesIntent.OnBackTap)
+            testDispatcher.scheduler.advanceUntilIdle()
+            awaitItem() shouldBe SourcesEvent.BackToPreviousScreen
+        }
+
+        coVerify(exactly = 0) { syncCatalogUseCase(type = any()) }
     }
 
     test("OnSystemFoldersSwitch - if value is set to false, disable system folders") {
@@ -198,28 +263,54 @@ class SourcesViewModelTest : FunSpec({
 
     //region Add
 
-    test("OpenFolderSelection - emits event OpenFolderSelection") {
-        val viewModel = createViewModel()
-
-        viewModel.event.test {
-            viewModel.handleIntent(SourcesIntent.OpenFolderSelection)
-            testDispatcher.scheduler.advanceUntilIdle()
-            awaitItem() shouldBe SourcesEvent.OpenFolderSelection
+    test("OpenFolderSelection - when folderPicker returns path, adds SAF folder and OnBackTap triggers Light sync") {
+        val folderPicker = mockk<FolderPicker> {
+            coEvery { pickFolder() } returns "content://some/path"
         }
-    }
-
-    test("SaveFolder - calls addSourceUseCase with an AVAILABLE folder") {
         val addSourceUseCase = mockk<AddSourceUseCase>(relaxed = true)
-        val viewModel = createViewModel(addSourceUseCase = addSourceUseCase)
+        val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
+        val viewModel = createViewModel(
+            addSourceUseCase = addSourceUseCase,
+            syncCatalogUseCase = syncCatalogUseCase,
+            folderPicker = folderPicker,
+        )
 
-        viewModel.handleIntent(SourcesIntent.SaveFolder(path = "content://some/path"))
+        viewModel.handleIntent(SourcesIntent.OpenFolderSelection)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        coVerify {
+        coVerify(exactly = 1) { folderPicker.pickFolder() }
+        coVerify(exactly = 1) {
             addSourceUseCase(
                 folder = UserFolder(path = "content://some/path", isAvailable = true, source = FileSource.SAF)
             )
         }
+
+        viewModel.event.test {
+            viewModel.handleIntent(SourcesIntent.OnBackTap)
+            testDispatcher.scheduler.advanceUntilIdle()
+            awaitItem() shouldBe SourcesEvent.BackToPreviousScreen
+        }
+
+        coVerify(exactly = 1) { syncCatalogUseCase(type = SyncType.LIGHT) }
+    }
+
+    test("OpenFolderSelection - when folderPicker returns null, does not call addSourceUseCase") {
+        val folderPicker = mockk<FolderPicker> {
+            coEvery { pickFolder() } returns null
+        }
+        val addSourceUseCase = mockk<AddSourceUseCase>(relaxed = true)
+        val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
+        val viewModel = createViewModel(
+            addSourceUseCase = addSourceUseCase,
+            syncCatalogUseCase = syncCatalogUseCase,
+            folderPicker = folderPicker,
+        )
+
+        viewModel.handleIntent(SourcesIntent.OpenFolderSelection)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        coVerify(exactly = 1) { folderPicker.pickFolder() }
+        coVerify(exactly = 0) { addSourceUseCase(folder = any()) }
     }
 
     //endregion
@@ -306,23 +397,6 @@ class SourcesViewModelTest : FunSpec({
             val content = (expectMostRecentItem().state as? State.Content)?.content
             content?.waitingDeleteFolder shouldBe null
         }
-    }
-
-    //endregion
-
-    //region Permissions
-
-    test("OnPermissionGranted - set system folders to true") {
-        // Given
-        val settingsDataStore = mockk<SettingsDataStore>(relaxed = true)
-        val viewModel = createViewModel(settingsDataStore = settingsDataStore)
-
-        // When
-        viewModel.handleIntent(SourcesIntent.OnPermissionGranted)
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        // Then
-        coVerify { settingsDataStore.setSystemFolders(enabled = true) }
     }
 
     //endregion

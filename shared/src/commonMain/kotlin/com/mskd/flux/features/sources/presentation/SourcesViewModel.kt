@@ -12,6 +12,9 @@ import com.mskd.flux.features.sources.domain.usecase.AddSourceUseCase
 import com.mskd.flux.features.sources.domain.usecase.DeleteSourceUseCase
 import com.mskd.flux.features.sources.domain.usecase.FlowSourcesUseCase
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
+import com.mskd.flux.system.FolderPicker
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +32,8 @@ class SourcesViewModel(
     private val addSourceUseCase: AddSourceUseCase,
     private val deleteSourceUseCase: DeleteSourceUseCase,
     private val syncCatalogUseCase: SyncCatalogUseCase,
+    private val permissionsManager: PermissionsManager,
+    private val folderPicker: FolderPicker,
 ) : ViewModel() {
 
     //region State
@@ -104,16 +109,12 @@ class SourcesViewModel(
             SourcesIntent.OnSystemFoldersSwitch -> onSystemFoldersSwitch()
 
             // Save
-            SourcesIntent.OpenFolderSelection -> _event.send(SourcesEvent.OpenFolderSelection)
-            is SourcesIntent.SaveFolder -> saveFolder(path = intent.path)
+            SourcesIntent.OpenFolderSelection -> openFolderSelection()
 
             // Delete
             is SourcesIntent.Delete -> delete(folder = intent.folder)
             SourcesIntent.UndoDelete -> undoDelete()
             SourcesIntent.FinalizeDelete -> finalizeDelete()
-
-            // Permissions
-            SourcesIntent.OnPermissionGranted -> onPermissionGranted()
         }
     }
 
@@ -131,6 +132,11 @@ class SourcesViewModel(
             _event.send(SourcesEvent.NavigateToToken)
         else
             _event.send(SourcesEvent.NavigateToCatalog)
+    }
+
+    private suspend fun openFolderSelection() {
+        val path = folderPicker.pickFolder() ?: return
+        saveFolder(path = path)
     }
 
     private suspend fun saveFolder(path: String) {
@@ -168,17 +174,15 @@ class SourcesViewModel(
         val isEnabled = (uiState.value.state as? State.Content)?.content?.systemFoldersEnabled ?: return
 
         if (!isEnabled) {
-            _event.send(SourcesEvent.ShowPermissionDialog)
+            if (permissionsManager.request(Permission.STORAGE)) {
+                settingsDataStore.setSystemFolders(enabled = true)
+                needSync = true
+            }
         } else {
             settingsDataStore.setSystemFolders(enabled = false)
             needSync = true
         }
 
-    }
-
-    private suspend fun onPermissionGranted() {
-        settingsDataStore.setSystemFolders(enabled = true)
-        needSync = true
     }
 
     //endregion

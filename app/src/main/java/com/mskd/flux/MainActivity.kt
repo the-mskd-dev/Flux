@@ -2,6 +2,7 @@ package com.mskd.flux
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -29,10 +30,9 @@ import com.mskd.flux.screens.movie.MovieScreen
 import com.mskd.flux.screens.player.PlayerScreen
 import com.mskd.flux.screens.search.SearchScreen
 import com.mskd.flux.screens.season.SeasonScreen
-import com.mskd.flux.screens.sources.SourcesScreen
 import com.mskd.flux.screens.unknown.UnknownScreen
-import com.mskd.flux.system.rememberNotificationsPermission
-import com.mskd.flux.system.rememberStoragePermission
+import com.mskd.flux.system.AndroidFolderPicker
+import com.mskd.flux.system.AndroidPermissionsManager
 import com.mskd.flux.ui.UiCommon
 import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.ui.theme.SystemBarsAppearanceState
@@ -46,8 +46,12 @@ class MainActivity : ComponentActivity() {
     val connectivityRepository: ConnectivityRepository by inject()
     private val externalPlayerAdapter: AndroidExternalPlayerAdapter by inject()
     private val playbackLaunch: PlaybackLaunch by inject()
+    private val permissionsManager: AndroidPermissionsManager by inject()
+    private val folderPicker: AndroidFolderPicker by inject()
 
     private var externalPlayerLauncher: ActivityResultLauncher<Intent>? = null
+    private var permissionLauncher: ActivityResultLauncher<String>? = null
+    private var folderPickerLauncher: ActivityResultLauncher<Uri?>? = null
     private var onUserLeaveHintCallback: (() -> Unit)? = null
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -64,14 +68,24 @@ class MainActivity : ComponentActivity() {
             }
         }.also { externalPlayerAdapter.attach(it) }
 
+        permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            permissionsManager.onResult(isGranted)
+        }.also { permissionsManager.attach(it) }
+
+        folderPickerLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            folderPicker.onResult(uri)
+        }.also { folderPicker.attach(it) }
+
         setContent {
 
-            val settings by viewModel.settings.collectAsState()
             val customization by viewModel.customization.collectAsState()
-            val storagePermission = rememberStoragePermission()
-            val notificationsPermission = rememberNotificationsPermission()
+            val startingScreen by viewModel.startingScreen.collectAsState()
             val isOnline by connectivityRepository.isOnline.collectAsState(false)
             val systemBarsAppearance = remember { SystemBarsAppearanceState() }
+
+            LaunchedEffect(Unit) {
+                viewModel.requestStartupPermissions()
+            }
 
             val isSystemDark = isSystemInDarkTheme()
             val isAppDark = when (customization.uiTheme) {
@@ -96,92 +110,77 @@ class MainActivity : ComponentActivity() {
                 window.isNavigationBarContrastEnforced = enforceNavBarContrast
             }
 
-            LaunchedEffect(Unit) {
-                if (notificationsPermission?.isGranted == false && settings.externalPlayer) {
-                    notificationsPermission.request()
-                }
-            }
-
-            viewModel.disableSystemFoldersIfNeeded(permissionsGranted = storagePermission.isGranted)
-
             FluxTheme(
                 isOnline = isOnline,
                 customization = customization,
                 systemBarsAppearance = systemBarsAppearance
             ) {
 
-                FluxNavigation(
-                    effects = { nav ->
-                        // The External player failed after it started: fall back to the Internal player.
-                        LaunchedEffect(Unit) {
-                            playbackLaunch.internalPlayerRequests.collect { media ->
-                                nav.navigate(Route.Player(params = PlayerParams.fromMedia(media)))
+                startingScreen?.let { initialRoute ->
+                    FluxNavigation(
+                        effects = { nav ->
+                            // The External player failed after it started: fall back to the Internal player.
+                            LaunchedEffect(Unit) {
+                                playbackLaunch.internalPlayerRequests.collect { media ->
+                                    nav.navigate(Route.Player(params = PlayerParams.fromMedia(media)))
+                                }
                             }
-                        }
-                    },
-                    startingScreen = viewModel.getStartingScreen(),
-                    customization = customization,
-                    platformEntries = { nav ->
-                        entry<Route.Catalog> {
-                            CatalogScreen(
-                                navigate = { route -> nav.navigate(route) },
-                            )
-                        }
-                        entry<Route.Movie> { entry ->
-                            MovieScreen(
-                                navigate = { route -> nav.navigate(route) },
-                                onBack = { nav.onBack() },
-                                onIdentified = { artworkId, type -> nav.replace(identifiedDestination(artworkId = artworkId, type = type)) },
-                                artworkId = entry.artworkId,
-                                colorScheme = createColorScheme(
-                                    theme = customization.uiTheme,
-                                    color = customization.color ?: entry.rgb
+                        },
+                        startingScreen = initialRoute,
+                        customization = customization,
+                        platformEntries = { nav ->
+                            entry<Route.Catalog> {
+                                CatalogScreen(
+                                    navigate = { route -> nav.navigate(route) },
                                 )
-                            )
-                        }
-                        entry<Route.Season> { entry ->
-                            SeasonScreen(
-                                navigate = { route -> nav.navigate(route) },
-                                onBack = { nav.onBack() },
-                                artworkId = entry.artworkId,
-                                season = entry.season,
-                                colorScheme = createColorScheme(
-                                    theme = customization.uiTheme,
-                                    color = customization.color ?: entry.rgb
+                            }
+                            entry<Route.Movie> { entry ->
+                                MovieScreen(
+                                    navigate = { route -> nav.navigate(route) },
+                                    onBack = { nav.onBack() },
+                                    onIdentified = { artworkId, type -> nav.replace(identifiedDestination(artworkId = artworkId, type = type)) },
+                                    artworkId = entry.artworkId,
+                                    colorScheme = createColorScheme(
+                                        theme = customization.uiTheme,
+                                        color = customization.color ?: entry.rgb
+                                    )
                                 )
-                            )
-                        }
-                        entry<Route.UnknownArtworks> {
-                            UnknownScreen(
-                                navigate = { route -> nav.navigate(route) },
-                                onBack = { nav.onBack() },
-                            )
-                        }
-                        entry<Route.Search> { entry ->
-                            SearchScreen(
-                                navigate = { route -> nav.navigate(route) },
-                                onBack = { nav.onBack() },
-                                withType = entry.withType,
-                                withGenre = entry.withGenre
-                            )
-                        }
-                        entry<Route.Player> { entry ->
-                            PlayerScreen(
-                                params = entry.params,
-                                onBack = { nav.onBack() },
-                            )
-                        }
-                        entry<Route.Sources> { entry ->
-                            SourcesScreen(
-                                navigate = { route ->
-                                    nav.clearAndNavigate(route)
-                                },
-                                fromSetup = entry.fromSetup,
-                                onBack = { nav.onBack() },
-                            )
-                        }
-                    },
-                )
+                            }
+                            entry<Route.Season> { entry ->
+                                SeasonScreen(
+                                    navigate = { route -> nav.navigate(route) },
+                                    onBack = { nav.onBack() },
+                                    artworkId = entry.artworkId,
+                                    season = entry.season,
+                                    colorScheme = createColorScheme(
+                                        theme = customization.uiTheme,
+                                        color = customization.color ?: entry.rgb
+                                    )
+                                )
+                            }
+                            entry<Route.UnknownArtworks> {
+                                UnknownScreen(
+                                    navigate = { route -> nav.navigate(route) },
+                                    onBack = { nav.onBack() },
+                                )
+                            }
+                            entry<Route.Search> { entry ->
+                                SearchScreen(
+                                    navigate = { route -> nav.navigate(route) },
+                                    onBack = { nav.onBack() },
+                                    withType = entry.withType,
+                                    withGenre = entry.withGenre
+                                )
+                            }
+                            entry<Route.Player> { entry ->
+                                PlayerScreen(
+                                    params = entry.params,
+                                    onBack = { nav.onBack() },
+                                )
+                            }
+                        },
+                    )
+                }
 
             }
 
@@ -189,8 +188,15 @@ class MainActivity : ComponentActivity() {
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.disableSystemFoldersIfNeeded()
+    }
+
     override fun onDestroy() {
         externalPlayerLauncher?.let { externalPlayerAdapter.detach(it) }
+        permissionLauncher?.let { permissionsManager.detach(it) }
+        folderPickerLauncher?.let { folderPicker.detach(it) }
         super.onDestroy()
     }
 

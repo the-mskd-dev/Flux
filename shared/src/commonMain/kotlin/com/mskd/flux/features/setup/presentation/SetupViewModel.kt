@@ -6,6 +6,8 @@ import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.setup.domain.model.SetupScreen
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
 import com.mskd.flux.report.Trace
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -16,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class SetupViewModel(
     private val settingsDataStore: SettingsDataStore,
-    private val tokenDataStore: TokenDataStore
+    private val tokenDataStore: TokenDataStore,
+    private val permissionsManager: PermissionsManager,
 ) : ViewModel() {
 
     // region States
@@ -34,7 +37,6 @@ class SetupViewModel(
         when(intent) {
             SetupIntent.OnNextButton -> onNextButton()
             is SetupIntent.EnableSystemFolders -> enableSystemFolders(enabled = intent.enabled)
-            SetupIntent.OnPermissionGranted -> onPermissionGranted()
         }
     }
 
@@ -60,7 +62,9 @@ class SetupViewModel(
                 _uiState.update { it.copy(screen = SetupScreen.SOURCES) }
             }
             currentState.systemFoldersEnabled -> {
-                _event.emit(SetupEvent.ShowPermissionDialog)
+                if (permissionsManager.request(Permission.STORAGE)) {
+                    onPermissionGranted()
+                }
             }
             else -> {
                 _event.emit(SetupEvent.NavigateToSources)

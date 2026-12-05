@@ -28,15 +28,11 @@ sealed interface SourcesIntent {
 
     // Add
     data object OpenFolderSelection : SourcesIntent
-    data class SaveFolder(val path: String) : SourcesIntent
 
     // Delete
     data class Delete(val folder: UserFolder) : SourcesIntent
     data object UndoDelete: SourcesIntent
     data object FinalizeDelete: SourcesIntent
-
-    // Permissions
-    data object OnPermissionGranted: SourcesIntent
 }
 
 sealed interface SourcesEvent {
@@ -45,10 +41,4 @@ sealed interface SourcesEvent {
     data object BackToPreviousScreen : SourcesEvent
     data object NavigateToCatalog: SourcesEvent
     data object NavigateToToken: SourcesEvent
-
-    // Add
-    data object OpenFolderSelection: SourcesEvent
-
-    // Permissions
-    data object ShowPermissionDialog: SourcesEvent
 }

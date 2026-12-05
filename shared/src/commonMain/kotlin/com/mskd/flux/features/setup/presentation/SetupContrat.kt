@@ -12,11 +12,9 @@ data class SetupUiState(
 sealed interface SetupIntent {
     data object OnNextButton: SetupIntent
     data class EnableSystemFolders(val enabled: Boolean): SetupIntent
-    data object OnPermissionGranted: SetupIntent
 }
 
 sealed interface SetupEvent {
-    data object ShowPermissionDialog: SetupEvent
     data object NavigateToToken: SetupEvent
     data object NavigateToSources: SetupEvent
     data object NavigateToCatalog: SetupEvent

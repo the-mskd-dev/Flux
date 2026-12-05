@@ -15,6 +15,10 @@ import com.mskd.flux.ui.components.ProgressStatusBar
 import com.mskd.flux.ui.components.ProgressStatusChip
 import com.mskd.flux.ui.grayScale
 import com.mskd.flux.ui.image.FluxImage
+import com.mskd.flux.ui.image.rememberIconPlaceholderPainter
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.ic_camera
+import flux.shared.generated.resources.ic_person
 
 @Composable
 fun MediaThumbnail(
@@ -37,6 +41,7 @@ fun MediaThumbnail(
                     .fillMaxSize()
                     .let { if (media.status == Status.WATCHED) it.grayScale() else it },
                 media = media,
+                placeholder = rememberIconPlaceholderPainter(icon = Res.drawable.ic_camera),
                 contentDescription = contentDescription
             )
 

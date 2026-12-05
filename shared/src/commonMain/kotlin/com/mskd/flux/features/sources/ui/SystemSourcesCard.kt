@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.features.setup.ui.composables.sourcesAnnotatedString
 import com.mskd.flux.features.sources.presentation.SourcesIntent
+import com.mskd.flux.features.sources.ui.items.SystemSourceItem
 import com.mskd.flux.system.systemFolderNames
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
@@ -113,50 +114,6 @@ fun SystemSourcesCard(
             }
 
         }
-
-    }
-
-}
-
-@Composable
-fun SystemSourceItem(
-    painter: Painter,
-    name: String
-) {
-
-    val backgroundColor = MaterialTheme.colorScheme.secondaryContainer
-    val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .fillMaxWidth()
-            .background(backgroundColor)
-            .padding(Design.Space.medium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
-    ) {
-
-        Box(
-            modifier = Modifier
-                .clip(CircleShape)
-                .size(32.dp)
-                .background(MaterialTheme.colorScheme.tertiary),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painter,
-                tint = MaterialTheme.colorScheme.onTertiary,
-                contentDescription = name
-            )
-        }
-
-        Text.List.Title(
-            text = name,
-            overflow = TextOverflow.Ellipsis,
-            color = contentColor,
-            maxLines = 1,
-        )
 
     }
 

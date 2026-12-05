@@ -17,6 +17,8 @@ import com.mskd.flux.features.privateFolder.domain.usecase.setIncludeNsfw.SetInc
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.settings.domain.model.SettingsDialog
 import com.mskd.flux.system.EmailLauncher
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.system.UrlLauncher
 import com.mskd.flux.system.languageDisplayName
 import com.mskd.flux.ui.text.TextProvider
@@ -45,6 +47,7 @@ class SettingsViewModel(
     private val enablePrivateFolderUseCase: EnablePrivateFolderUseCase,
     private val disablePrivateFolderUseCase: DisablePrivateFolderUseCase,
     private val setIncludeNsfwUseCase: SetIncludeNsfwUseCase,
+    private val permissionsManager: PermissionsManager,
 ) : ViewModel() {
 
     //region Variables
@@ -255,12 +258,11 @@ class SettingsViewModel(
     }
 
     private suspend fun onExternalPlayerCheck(value: Boolean) {
+        settingsDataStore.setExternalPlayer(value)
 
         if (value) {
-            _event.emit(SettingsEvent.RequestExternalPlayerPermission)
+            permissionsManager.request(Permission.NOTIFICATIONS)
         }
-
-        settingsDataStore.setExternalPlayer(value)
     }
 
     private suspend fun onEnablePipCheck(value: Boolean) {

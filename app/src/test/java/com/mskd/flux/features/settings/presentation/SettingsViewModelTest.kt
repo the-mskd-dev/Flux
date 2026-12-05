@@ -16,6 +16,8 @@ import com.mskd.flux.features.privateFolder.domain.usecase.setIncludeNsfw.SetInc
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.settings.domain.model.SettingsDialog
 import com.mskd.flux.system.EmailLauncher
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.system.UrlLauncher
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -49,6 +51,7 @@ class SettingsViewModelTest : FunSpec({
     lateinit var setIncludeNsfwUseCase: SetIncludeNsfwUseCase
     lateinit var emailLauncher: EmailLauncher
     lateinit var urlLauncher: UrlLauncher
+    lateinit var permissionsManager: PermissionsManager
 
     val dataStoreFlow = MutableStateFlow(SettingsDataStore.State())
     val privateFolderFlow = MutableStateFlow(PrivateFolderDataStore.State())
@@ -78,6 +81,7 @@ class SettingsViewModelTest : FunSpec({
 
         emailLauncher = mockk(relaxed = true)
         urlLauncher = mockk(relaxed = true)
+        permissionsManager = mockk(relaxed = true)
 
         viewModel = SettingsViewModel(
             appInfo = appInfo,
@@ -88,7 +92,8 @@ class SettingsViewModelTest : FunSpec({
             disablePrivateFolderUseCase = disablePrivateFolderUseCase,
             setIncludeNsfwUseCase = setIncludeNsfwUseCase,
             emailLauncher = emailLauncher,
-            urlLauncher = urlLauncher
+            urlLauncher = urlLauncher,
+            permissionsManager = permissionsManager
         )
 
     }
@@ -110,7 +115,8 @@ class SettingsViewModelTest : FunSpec({
                 disablePrivateFolderUseCase = disablePrivateFolderUseCase,
                 setIncludeNsfwUseCase = setIncludeNsfwUseCase,
                 emailLauncher = emailLauncher,
-                urlLauncher = urlLauncher
+                urlLauncher = urlLauncher,
+                permissionsManager = permissionsManager
             )
             playStoreViewModel.uiState.test {
                 awaitItem().showPlayStore shouldBe false
@@ -502,31 +508,27 @@ class SettingsViewModelTest : FunSpec({
             }
         }
 
-        test("OnExternalPlayerCheck(true) should emit RequestExternalPlayerPermission event") {
+        test("OnExternalPlayerCheck(true) should set externalPlayer to true and request NOTIFICATIONS permission") {
 
-            // Given
-            viewModel.event.test {
+            // When
+            viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(true))
 
-                // When
-                viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(true))
-
-                // Then
-                awaitItem() shouldBe SettingsEvent.RequestExternalPlayerPermission
+            // Then
+            coVerifyOrder {
+                settingsDataStore.setExternalPlayer(true)
+                permissionsManager.request(Permission.NOTIFICATIONS)
             }
 
         }
 
-        test("OnExternalPlayerCheck(false) should do nothing") {
+        test("OnExternalPlayerCheck(false) should set externalPlayer to false and not request permission") {
 
-            // Given
-            viewModel.event.test {
+            // When
+            viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(false))
 
-                // When
-                viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(false))
-
-                // Then
-                expectNoEvents()
-            }
+            // Then
+            coVerify(exactly = 1) { settingsDataStore.setExternalPlayer(false) }
+            coVerify(exactly = 0) { permissionsManager.request(any()) }
 
         }
 

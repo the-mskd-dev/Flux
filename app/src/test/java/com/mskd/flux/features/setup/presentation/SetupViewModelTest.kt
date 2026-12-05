@@ -5,8 +5,11 @@ import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.setup.domain.model.SetupScreen
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -17,16 +20,19 @@ class SetupViewModelTest : FunSpec( {
 
     lateinit var settingsDataStore: SettingsDataStore
     lateinit var tokenDataStore: TokenDataStore
+    lateinit var permissionsManager: PermissionsManager
     lateinit var viewModel: SetupViewModel
 
     beforeTest {
 
         settingsDataStore = mockk(relaxed = true)
         tokenDataStore = mockk(relaxed = true)
+        permissionsManager = mockk(relaxed = true)
 
         viewModel = SetupViewModel(
             settingsDataStore = settingsDataStore,
-            tokenDataStore = tokenDataStore
+            tokenDataStore = tokenDataStore,
+            permissionsManager = permissionsManager
         )
 
     }
@@ -49,8 +55,10 @@ class SetupViewModelTest : FunSpec( {
             }
         }
 
-        test("from SOURCES, if mode is DEFAULT, should sent permissions event") {
+        test("from SOURCES, if systemFoldersEnabled is true and permission granted and token is requested, should enable system folders and emit NavigateToToken") {
             // Given : go to SOURCES screen
+            coEvery { permissionsManager.request(Permission.STORAGE) } returns true
+            every { tokenDataStore.tokenRequested } returns true
             viewModel.handleIntent(SetupIntent.OnNextButton)
 
             viewModel.event.test {
@@ -59,7 +67,43 @@ class SetupViewModelTest : FunSpec( {
                 viewModel.handleIntent(SetupIntent.OnNextButton)
 
                 // Then
-                awaitItem() shouldBe SetupEvent.ShowPermissionDialog
+                coVerify(exactly = 1) { settingsDataStore.setSystemFolders(enabled = true) }
+                awaitItem() shouldBe SetupEvent.NavigateToToken
+
+            }
+        }
+
+        test("from SOURCES, if systemFoldersEnabled is true and permission granted and token is not requested, should enable system folders and emit NavigateToCatalog") {
+            // Given : go to SOURCES screen
+            coEvery { permissionsManager.request(Permission.STORAGE) } returns true
+            every { tokenDataStore.tokenRequested } returns false
+            viewModel.handleIntent(SetupIntent.OnNextButton)
+
+            viewModel.event.test {
+
+                // When
+                viewModel.handleIntent(SetupIntent.OnNextButton)
+
+                // Then
+                coVerify(exactly = 1) { settingsDataStore.setSystemFolders(enabled = true) }
+                awaitItem() shouldBe SetupEvent.NavigateToCatalog
+
+            }
+        }
+
+        test("from SOURCES, if systemFoldersEnabled is true and permission denied, should not enable system folders and emit no event") {
+            // Given : go to SOURCES screen
+            coEvery { permissionsManager.request(Permission.STORAGE) } returns false
+            viewModel.handleIntent(SetupIntent.OnNextButton)
+
+            viewModel.event.test {
+
+                // When
+                viewModel.handleIntent(SetupIntent.OnNextButton)
+
+                // Then
+                coVerify(exactly = 0) { settingsDataStore.setSystemFolders(enabled = true) }
+                expectNoEvents()
 
             }
         }
@@ -97,43 +141,6 @@ class SetupViewModelTest : FunSpec( {
             coVerify(exactly = 1) { settingsDataStore.setSystemFolders(enabled = false) }
 
         }
-    }
-
-    context("onPermissionGranted") {
-
-        test("if token is requested should emit NavigateToToken event") {
-
-            //Given
-            every { tokenDataStore.tokenRequested } returns true
-
-            viewModel.event.test {
-
-                // When
-                viewModel.handleIntent(SetupIntent.OnPermissionGranted)
-
-                // Then
-                val event = awaitItem()
-                event shouldBe SetupEvent.NavigateToToken
-
-            }
-        }
-
-        test("if token is not requested should emit NavigateToCatalog event") {
-
-            //Given
-            every { tokenDataStore.tokenRequested } returns false
-
-            viewModel.event.test {
-
-                // When
-                viewModel.handleIntent(SetupIntent.OnPermissionGranted)
-
-                // Then
-                awaitItem() shouldBe SetupEvent.NavigateToCatalog
-
-            }
-        }
-
     }
 
 })

@@ -38,7 +38,6 @@ import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.Route.Catalog
 import com.mskd.flux.navigation.domain.Route.Sources
 import com.mskd.flux.navigation.domain.Route.Token
-import com.mskd.flux.system.rememberStoragePermission
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
@@ -58,10 +57,6 @@ fun SetupScreen(
 ) {
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val permissions = rememberStoragePermission { isGranted ->
-        if (isGranted)
-            viewModel.handleIntent(SetupIntent.OnPermissionGranted)
-    }
 
     LaunchedEffect(Unit) {
         viewModel.event.collect { event ->
@@ -69,10 +64,6 @@ fun SetupScreen(
                 SetupEvent.NavigateToSources -> navigate(Sources(fromSetup = true))
                 SetupEvent.NavigateToToken -> navigate(Token(fromSetup = true))
                 SetupEvent.NavigateToCatalog -> navigate(Catalog)
-                SetupEvent.ShowPermissionDialog -> {
-                    if (permissions.isGranted) viewModel.handleIntent(SetupIntent.OnPermissionGranted)
-                    else permissions.request()
-                }
             }
         }
     }

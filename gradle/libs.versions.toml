@@ -98,9 +98,6 @@ navigation-ui = { group = "org.jetbrains.androidx.navigation3", name = "navigati
 navigation-lifecycle = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version = "2.11.0" }
 compose-navigation = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version = "2.10.0" }
 
-# -- Accompanist --
-accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version = "0.37.3" }
-
 # -- Media --
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
@@ -266,10 +263,6 @@ android-compose = [
 android-compose-debug = [
     "androidx-ui-tooling",
     "androidx-ui-test-manifest"
-]
-
-android-accompanist = [
-    "accompanist-permissions"
 ]
 
 android-player = [

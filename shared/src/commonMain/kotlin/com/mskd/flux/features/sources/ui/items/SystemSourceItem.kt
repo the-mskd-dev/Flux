@@ -26,8 +26,8 @@ fun SystemSourceItem(
     name: String
 ) {
 
-    val backgroundColor = MaterialTheme.colorScheme.secondaryContainer
-    val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+    val backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest
+    val contentColor = MaterialTheme.colorScheme.onSurface
 
     Row(
         modifier = Modifier

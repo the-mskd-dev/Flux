@@ -1,46 +1,31 @@
 package com.mskd.flux.features.sources.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Switch
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mskd.flux.core.model.core.State
-import com.mskd.flux.features.setup.ui.composables.sourcesAnnotatedString
 import com.mskd.flux.features.sources.presentation.SourcesContent
 import com.mskd.flux.features.sources.presentation.SourcesEvent
 import com.mskd.flux.features.sources.presentation.SourcesIntent
@@ -48,13 +33,13 @@ import com.mskd.flux.features.sources.presentation.SourcesViewModel
 import com.mskd.flux.features.sources.ui.items.CustomSourceItem
 import com.mskd.flux.mockups.FilesMockups
 import com.mskd.flux.navigation.domain.Route
-import com.mskd.flux.system.systemFolderNames
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.ErrorScreen
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.LoadingScreen
+import com.mskd.flux.ui.components.buttons.FluxButton
 import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.plus
 import com.mskd.flux.ui.text.Text
@@ -65,8 +50,6 @@ import flux.shared.generated.resources.ic_add
 import flux.shared.generated.resources.next
 import flux.shared.generated.resources.oups_an_error_occured
 import flux.shared.generated.resources.sources
-import flux.shared.generated.resources.system_folders
-import flux.shared.generated.resources.system_folders_toggle_desc
 import flux.shared.generated.resources.undo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -195,21 +178,14 @@ fun SourcesScreenContent(
             }
 
             item {
-                TextButton(
+                FluxButton(
                     modifier = Modifier
-                        .padding(top = Design.Space.medium)
+                        .padding(top = Design.Space.large, bottom = Design.Space.small)
                         .padding(horizontal = Design.Space.medium),
+                    icon = painterResource(Res.drawable.ic_add),
+                    text = stringResource(Res.string.add_source),
                     onClick = { sendIntent(SourcesIntent.OpenFolderSelection) }
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall)
-                    ) {
-                        Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = "")
-                        Text.List.Section(text = stringResource(Res.string.add_source))
-                    }
-
-                }
+                )
             }
 
             val folders = content.folders.filterNot { it.path == content.waitingDeleteFolder?.path }

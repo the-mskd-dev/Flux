@@ -9,12 +9,15 @@ import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.report.CrashLogger
 import com.mskd.flux.system.Permission
 import com.mskd.flux.system.PermissionsManager
+import com.mskd.flux.ui.UiCommon
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 
 class AppViewModelTest : FunSpec({
@@ -99,6 +102,54 @@ class AppViewModelTest : FunSpec({
             val freshViewModel = AppViewModel(
                 settingsDataStore = settingsDataStore,
                 customizationDataStore = customizationDataStore,
+                tokenDataStore = mockk(relaxed = true) {
+                    every { flow } returns tokenFlow
+                    every { tokenRequested } returns false
+                },
+                userDataStore = mockk(relaxed = true) {
+                    every { flow } returns MutableStateFlow(UserDataStore.State(versionCode = 1))
+                },
+                crashLogger = crashLogger,
+                permissionsManager = permissionsManager,
+            )
+
+            val route = freshViewModel.startingScreen.first { it != null }
+
+            route shouldBe Route.Catalog
+        }
+
+        test("waits for initial customization before emitting startingScreen") {
+            val sharedCustomizationFlow = MutableSharedFlow<CustomizationDataStore.State>()
+            val freshViewModel = AppViewModel(
+                settingsDataStore = settingsDataStore,
+                customizationDataStore = mockk(relaxed = true) {
+                    every { flow } returns sharedCustomizationFlow
+                },
+                tokenDataStore = mockk(relaxed = true) {
+                    every { flow } returns tokenFlow
+                    every { tokenRequested } returns false
+                },
+                userDataStore = mockk(relaxed = true) {
+                    every { flow } returns MutableStateFlow(UserDataStore.State(versionCode = 1))
+                },
+                crashLogger = crashLogger,
+                permissionsManager = permissionsManager,
+            )
+
+            freshViewModel.startingScreen.value shouldBe null
+
+            sharedCustomizationFlow.emit(CustomizationDataStore.State(uiTheme = UiCommon.THEME.DARK))
+
+            freshViewModel.customization.value.uiTheme shouldBe UiCommon.THEME.DARK
+            freshViewModel.startingScreen.first { it != null } shouldBe Route.Catalog
+        }
+
+        test("still emits startingScreen if customization flow completes without emitting") {
+            val freshViewModel = AppViewModel(
+                settingsDataStore = settingsDataStore,
+                customizationDataStore = mockk(relaxed = true) {
+                    every { flow } returns emptyFlow()
+                },
                 tokenDataStore = mockk(relaxed = true) {
                     every { flow } returns tokenFlow
                     every { tokenRequested } returns false

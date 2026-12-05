@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -12,6 +14,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -53,6 +56,8 @@ class MainActivity : ComponentActivity() {
     private var permissionLauncher: ActivityResultLauncher<String>? = null
     private var folderPickerLauncher: ActivityResultLauncher<Uri?>? = null
     private var onUserLeaveHintCallback: (() -> Unit)? = null
+    private var isFirstScreenReady = false
+    private var preDrawListener: ViewTreeObserver.OnPreDrawListener? = null
 
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,16 +81,15 @@ class MainActivity : ComponentActivity() {
             folderPicker.onResult(uri)
         }.also { folderPicker.attach(it) }
 
+        // Eagerly resolve viewModel before setContent so DataStore reads start immediately.
+        viewModel.startingScreen
+
         setContent {
 
             val customization by viewModel.customization.collectAsState()
             val startingScreen by viewModel.startingScreen.collectAsState()
             val isOnline by connectivityRepository.isOnline.collectAsState(false)
             val systemBarsAppearance = remember { SystemBarsAppearanceState() }
-
-            LaunchedEffect(Unit) {
-                viewModel.requestStartupPermissions()
-            }
 
             val isSystemDark = isSystemInDarkTheme()
             val isAppDark = when (customization.uiTheme) {
@@ -117,6 +121,12 @@ class MainActivity : ComponentActivity() {
             ) {
 
                 startingScreen?.let { initialRoute ->
+                    LaunchedEffect(Unit) {
+                        viewModel.requestStartupPermissions()
+                    }
+                    SideEffect {
+                        isFirstScreenReady = true
+                    }
                     FluxNavigation(
                         effects = { nav ->
                             // The External player failed after it started: fall back to the Internal player.
@@ -186,6 +196,21 @@ class MainActivity : ComponentActivity() {
 
         }
 
+        val contentView: View = findViewById(android.R.id.content)
+        val listener = object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!isFirstScreenReady) return false
+                contentView.viewTreeObserver.takeIf { it.isAlive }?.removeOnPreDrawListener(this)
+                preDrawListener = null
+                contentView.post {
+                    window.setBackgroundDrawableResource(R.color.splash_background)
+                }
+                return true
+            }
+        }
+        preDrawListener = listener
+        contentView.viewTreeObserver.addOnPreDrawListener(listener)
+
     }
 
     override fun onResume() {
@@ -194,6 +219,12 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        preDrawListener?.let { listener ->
+            findViewById<View>(android.R.id.content)?.viewTreeObserver
+                ?.takeIf { it.isAlive }
+                ?.removeOnPreDrawListener(listener)
+            preDrawListener = null
+        }
         externalPlayerLauncher?.let { externalPlayerAdapter.detach(it) }
         permissionLauncher?.let { permissionsManager.detach(it) }
         folderPickerLauncher?.let { folderPicker.detach(it) }

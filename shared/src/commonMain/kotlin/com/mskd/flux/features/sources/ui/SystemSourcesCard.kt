@@ -34,6 +34,8 @@ import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_add
+import flux.shared.generated.resources.ic_download
+import flux.shared.generated.resources.ic_movie
 import flux.shared.generated.resources.system_folders
 import flux.shared.generated.resources.system_folders_toggle_desc
 import org.jetbrains.compose.resources.painterResource
@@ -81,7 +83,7 @@ fun SystemSourcesCard(
 
                 systemFolderNames.forEach { folderName ->
                     SystemSourceItem(
-                        painter = painterResource(Res.drawable.ic_add),
+                        painter = painterResource(Res.drawable.ic_movie),
                         name = folderName
                     )
                 }

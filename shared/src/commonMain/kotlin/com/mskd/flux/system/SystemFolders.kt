@@ -1,3 +1,5 @@
 package com.mskd.flux.system
 
-expect val systemFolderNames: List<String>
+import org.jetbrains.compose.resources.DrawableResource
+
+expect val systemFolderNames: Map<String, DrawableResource>

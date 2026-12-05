@@ -186,59 +186,13 @@ fun SourcesScreenContent(
             ),
         ) {
 
+
+
             item {
-                Text.Annotated(
-                    modifier = Modifier
-                        .padding(bottom = Design.Space.small)
-                        .padding(horizontal = Design.Space.medium.times(2))
-                    ,
-                    text = sourcesAnnotatedString(Res.string.system_folders_toggle_desc),
-                    style = MaterialTheme.typography.bodySmall
+                SystemSourcesCard(
+                    systemFoldersEnabled = content.systemFoldersEnabled,
+                    sendIntent = sendIntent
                 )
-            }
-
-            item {
-                ListItem(
-                    modifier = Modifier
-                        .padding(horizontal = Design.Space.medium)
-                        .clip(CircleShape)
-                        .fillMaxWidth(),
-                    colors = ListItemDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    onClick = { sendIntent(SourcesIntent.OnSystemFoldersSwitch)},
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = {
-                        Text.List.Title(text = stringResource(Res.string.system_folders))
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = content.systemFoldersEnabled,
-                            onCheckedChange = { sendIntent(SourcesIntent.OnSystemFoldersSwitch) },
-                        )
-                    },
-                )
-            }
-
-            item {
-                AnimatedVisibility(
-                    visible = content.systemFoldersEnabled,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(all = Design.Space.medium)
-                            .clip(RoundedCornerShape(Design.shapes.listItem)),
-                        verticalArrangement = Arrangement.spacedBy(Design.Space.listItem)
-                    ) {
-
-                        systemFolderNames.forEach { folderName ->
-                            SystemSourceItem(name = folderName)
-                        }
-                    }
-                }
             }
 
             item {

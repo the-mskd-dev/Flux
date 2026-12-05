@@ -1,5 +1,6 @@
 package com.mskd.flux.features.sources.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,8 +48,12 @@ fun SystemSourcesCard(
     sendIntent: (SourcesIntent) -> Unit
 ) {
 
+    val backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+    val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+
     FluxBox(
-        background = MaterialTheme.colorScheme.tertiaryContainer
+        modifier = Modifier.padding(horizontal = Design.Space.medium),
+        background = backgroundColor
     ) {
 
         Column(
@@ -62,7 +67,10 @@ fun SystemSourcesCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
 
-                Text.Content.Title(text = stringResource(Res.string.system_folders))
+                Text.Content.Title(
+                    text = stringResource(Res.string.system_folders),
+                    color = contentColor
+                )
 
                 Switch(
                     checked = systemFoldersEnabled,
@@ -73,19 +81,26 @@ fun SystemSourcesCard(
 
             Text.Annotated(
                 text = sourcesAnnotatedString(Res.string.system_folders_toggle_desc),
-                style = Text.Style.contentBody()
+                style = Text.Style.contentBody(),
+                color = contentColor
             )
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(Design.Space.small)
+            AnimatedVisibility(
+                visible = systemFoldersEnabled
             ) {
 
-                systemFolderNames.forEach { folderName ->
-                    SystemSourceItem(
-                        painter = painterResource(Res.drawable.ic_movie),
-                        name = folderName
-                    )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Design.Space.small)
+                ) {
+
+                    systemFolderNames.forEach { [name, res] ->
+                        SystemSourceItem(
+                            painter = painterResource(res),
+                            name = name
+                        )
+                    }
+
                 }
 
             }
@@ -102,11 +117,14 @@ fun SystemSourceItem(
     name: String
 ) {
 
+    val backgroundColor = MaterialTheme.colorScheme.secondaryContainer
+    val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+
     Row(
         modifier = Modifier
             .clip(CircleShape)
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(backgroundColor)
             .padding(Design.Space.medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
@@ -129,7 +147,7 @@ fun SystemSourceItem(
         Text.List.Title(
             text = name,
             overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = contentColor,
             maxLines = 1,
         )
 

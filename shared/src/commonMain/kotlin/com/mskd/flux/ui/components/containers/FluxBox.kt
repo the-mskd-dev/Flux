@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.LocalUiShapes
+import com.mskd.flux.ui.motion.expressiveBounceOnSizeChange
 import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
 
@@ -29,6 +30,7 @@ fun FluxBox(
     Box(
         modifier = modifier
             .expressivePress(enabled = onClick != null)
+            .expressiveBounceOnSizeChange()
             .clip(LocalUiShapes.current.corners)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .background(background)

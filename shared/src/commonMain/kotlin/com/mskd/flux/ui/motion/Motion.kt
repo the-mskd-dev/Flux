@@ -18,18 +18,35 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.atan
+import kotlin.math.exp
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 @Immutable
 data class FluxSpring(
     val dampingRatio: Float,
-    val stiffness: Float
+    val stiffness: Float,
 ) {
     fun <T> toSpec(visibilityThreshold: T? = null): SpringSpec<T> = spring(
         dampingRatio = dampingRatio,
         stiffness = stiffness,
         visibilityThreshold = visibilityThreshold
     )
+
+    /**
+     * Initial velocity that makes this under-damped spring (mass 1) starting at rest reach [peak] at its first extreme.
+     * From x(t) = v0 / wd * e^(-z*w*t) * sin(wd*t), whose first extreme is at tan(wd*t) = wd / (z*w).
+     */
+    fun impulseVelocity(peak: Float): Float {
+        val w = sqrt(stiffness)
+        val decay = dampingRatio * w
+        val wd = w * sqrt(1f - dampingRatio * dampingRatio)
+        val tPeak = atan(wd / decay) / wd
+        return peak * wd / (exp(-decay * tPeak) * sin(wd * tPeak))
+    }
 }
 
 @Immutable
@@ -37,6 +54,7 @@ interface FluxMotionScheme : MotionScheme {
     val press: FluxSpring
     val contentSize: FluxSpring
     val neighborBounce: FluxSpring
+    val sizeBounce: FluxSpring
 
     companion object {
         val Expressive: FluxMotionScheme = ExpressiveFluxMotionScheme
@@ -50,6 +68,7 @@ private object ExpressiveFluxMotionScheme :
     override val press = FluxSpring(dampingRatio = 0.35f, stiffness = 800f)
     override val contentSize = FluxSpring(dampingRatio = 0.5f, stiffness = 350f)
     override val neighborBounce = FluxSpring(dampingRatio = 0.48f, stiffness = 450f)
+    override val sizeBounce = FluxSpring(dampingRatio = 0.48f, stiffness = 180f)
 }
 
 val LocalFluxMotionScheme: ProvidableCompositionLocal<FluxMotionScheme> =
@@ -78,6 +97,11 @@ object Motion {
         @Composable
         @ReadOnlyComposable
         get() = scheme.neighborBounce
+
+    val sizeBounce: FluxSpring
+        @Composable
+        @ReadOnlyComposable
+        get() = scheme.sizeBounce
 
     @Composable
     @ReadOnlyComposable
@@ -149,6 +173,40 @@ object Motion {
                     animationSpec = exitSpec
                 ),
                 sizeTransform = SizeTransform(clip = false) { _, _ -> sizeSpec }
+            )
+        }
+    }
+
+    /** Vertical expand with fade + subtle scale for collapsible content. */
+    @Composable
+    fun enterTransition(): EnterTransition {
+        val sizeSpec = fastSpatial<IntSize>()
+        val fadeSpec = fastEffects<Float>()
+        val scaleSpec = fastSpatial<Float>()
+        return remember(sizeSpec, fadeSpec, scaleSpec) {
+            fadeIn(
+                animationSpec = fadeSpec
+            ) + scaleIn(
+                initialScale = 0.9f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+                animationSpec = scaleSpec
+            )
+        }
+    }
+
+    /** Vertical shrink with fade + subtle scale for collapsible content. */
+    @Composable
+    fun exitTransition(): ExitTransition {
+        val sizeSpec = fastSpatial<IntSize>()
+        val fadeSpec = fastEffects<Float>()
+        val scaleSpec = fastEffects<Float>()
+        return remember(sizeSpec, fadeSpec, scaleSpec) {
+            fadeOut(
+                animationSpec = fadeSpec
+            ) + scaleOut(
+                targetScale = 0.9f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+                animationSpec = scaleSpec
             )
         }
     }

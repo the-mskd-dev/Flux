@@ -28,10 +28,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.atan
-import kotlin.math.exp
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 /** A press must last this long to count as "held": a quick tap never leans the neighbors. */
 private const val HOLD_DELAY_MS = 60L
@@ -106,13 +102,8 @@ fun computeNetHoldPullDp(
  * Initial velocity that makes an under-damped spring (mass 1) starting at rest reach [peak] at its first extreme.
  * From x(t) = v0 / wd * e^(-z*w*t) * sin(wd*t), whose first extreme is at tan(wd*t) = wd / (z*w).
  */
-fun springImpulseVelocity(peak: Float, dampingRatio: Float, stiffness: Float): Float {
-    val w = sqrt(stiffness)
-    val decay = dampingRatio * w
-    val wd = w * sqrt(1f - dampingRatio * dampingRatio)
-    val tPeak = atan(wd / decay) / wd
-    return peak * wd / (exp(-decay * tPeak) * sin(wd * tPeak))
-}
+fun springImpulseVelocity(peak: Float, dampingRatio: Float, stiffness: Float): Float =
+    FluxSpring(dampingRatio = dampingRatio, stiffness = stiffness).impulseVelocity(peak)
 
 /** Motion a referenced element receives when a neighbor is pressed. Read only during the draw phase. */
 class ButtonMotionState {

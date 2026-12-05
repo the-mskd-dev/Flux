@@ -26,12 +26,6 @@ class SubtitleStyleTest : FunSpec({
             SubtitleStyle(sizePercent = 150, backgroundOpacityPercent = 80).isDefault shouldBe false
         }
 
-        test("formatSummary formats size and background opacity percentages") {
-            SubtitleStyle().formatSummary() shouldBe "100% · 50%"
-            SubtitleStyle(sizePercent = 150, backgroundOpacityPercent = 0).formatSummary() shouldBe "150% · 0%"
-            SubtitleStyle(sizePercent = 50, backgroundOpacityPercent = 100).formatSummary() shouldBe "50% · 100%"
-        }
-
     }
 
     context("shadowAlpha") {

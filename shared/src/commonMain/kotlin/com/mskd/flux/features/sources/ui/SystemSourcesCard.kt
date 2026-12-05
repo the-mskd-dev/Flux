@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,17 +28,14 @@ import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.features.setup.ui.composables.sourcesAnnotatedString
 import com.mskd.flux.features.sources.presentation.SourcesIntent
-import com.mskd.flux.features.sources.ui.items.SystemSourceItem
 import com.mskd.flux.system.systemFolderNames
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.UiCommon
 import com.mskd.flux.ui.components.containers.FluxBox
+import com.mskd.flux.ui.motion.Motion
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.ic_add
-import flux.shared.generated.resources.ic_download
-import flux.shared.generated.resources.ic_movie
 import flux.shared.generated.resources.system_folders
 import flux.shared.generated.resources.system_folders_toggle_desc
 import org.jetbrains.compose.resources.painterResource
@@ -56,41 +55,49 @@ fun SystemSourcesCard(
         background = backgroundColor
     ) {
 
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
 
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
             ) {
 
-                Text.Content.Title(
-                    text = stringResource(Res.string.system_folders),
-                    color = contentColor
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
 
-                Switch(
-                    checked = systemFoldersEnabled,
-                    onCheckedChange = { sendIntent(SourcesIntent.OnSystemFoldersSwitch) },
+                    Text.Content.Title(
+                        text = stringResource(Res.string.system_folders),
+                        color = contentColor
+                    )
+
+                    Switch(
+                        checked = systemFoldersEnabled,
+                        onCheckedChange = { sendIntent(SourcesIntent.OnSystemFoldersSwitch) },
+                    )
+
+                }
+
+                Text.Annotated(
+                    text = sourcesAnnotatedString(Res.string.system_folders_toggle_desc),
+                    style = Text.Style.contentBody(),
+                    color = contentColor
                 )
 
             }
 
-            Text.Annotated(
-                text = sourcesAnnotatedString(Res.string.system_folders_toggle_desc),
-                style = Text.Style.contentBody(),
-                color = contentColor
-            )
-
             AnimatedVisibility(
-                visible = systemFoldersEnabled
+                visible = systemFoldersEnabled,
+                enter = Motion.enterTransition(),
+                exit = Motion.exitTransition(),
             ) {
 
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Design.Space.medium),
                     verticalArrangement = Arrangement.spacedBy(Design.Space.small)
                 ) {
 
@@ -158,13 +165,18 @@ fun SystemSourceItem(
 @Preview
 @Composable
 fun SystemSourcesCard_Preview() {
+    var enabled by remember { mutableStateOf(true) }
     FluxThemePreview(
         customization = CustomizationDataStore.State(uiTheme = UiCommon.THEME.LIGHT),
     ) {
         Box(modifier = Modifier.padding(Design.Space.medium)) {
             SystemSourcesCard(
-                systemFoldersEnabled = true,
-                sendIntent = {}
+                systemFoldersEnabled = enabled,
+                sendIntent = {
+                    if (it == SourcesIntent.OnSystemFoldersSwitch) {
+                        enabled = !enabled
+                    }
+                }
             )
         }
     }

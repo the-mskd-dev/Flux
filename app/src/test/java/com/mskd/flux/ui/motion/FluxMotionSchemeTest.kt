@@ -38,6 +38,7 @@ class FluxMotionSchemeTest : FunSpec({
         scheme.press shouldBe FluxSpring(dampingRatio = 0.35f, stiffness = 800f)
         scheme.contentSize shouldBe FluxSpring(dampingRatio = 0.5f, stiffness = 350f)
         scheme.neighborBounce shouldBe FluxSpring(dampingRatio = 0.48f, stiffness = 450f)
+        scheme.sizeBounce shouldBe FluxSpring(dampingRatio = 0.48f, stiffness = 180f)
     }
 
     test("FluxMotionScheme.Expressive delegates all 6 M3 specs identically to MotionScheme.expressive()") {

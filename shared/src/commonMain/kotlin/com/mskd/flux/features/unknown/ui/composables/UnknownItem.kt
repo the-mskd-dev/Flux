@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Episode
@@ -27,9 +29,11 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
 import com.mskd.flux.ui.blurContent
+import com.mskd.flux.ui.blurText
 import com.mskd.flux.ui.media.MediaDetailsVertical
 import com.mskd.flux.ui.media.MediaThumbnail
 import com.mskd.flux.ui.media.episode.EpisodeTitle
+import com.mskd.flux.ui.text.Text
 
 @Composable
 fun UnknownItem(
@@ -49,9 +53,9 @@ fun UnknownItem(
                 onClick = { sendIntent(UnknownIntent.PlayMedia(media = media)) },
                 onLongClick = { showMenu = true }
             )
-            .padding(Design.Space.small),
+            .padding(Design.Space.medium),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
     ) {
 
         MediaThumbnail(
@@ -66,10 +70,12 @@ fun UnknownItem(
             horizontalAlignment = Alignment.Start
         ) {
 
-            EpisodeTitle(
-                episode = media,
-                isSelected = false,
-                isBlurred = false
+            Text.Card.Title(
+                text =  media.title,
+                textAlign = TextAlign.Start,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface,
             )
 
             MediaDetailsVertical(media = media)

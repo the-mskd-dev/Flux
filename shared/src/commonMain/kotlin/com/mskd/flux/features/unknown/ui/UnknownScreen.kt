@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,11 +50,13 @@ import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.Route.Player
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.LocalBottomBarPadding
 import com.mskd.flux.ui.components.ErrorScreen
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.FluxSearchField
 import com.mskd.flux.ui.components.LoadingScreen
 import com.mskd.flux.ui.media.episode.EpisodeItem
+import com.mskd.flux.ui.scaffoldPadding
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
@@ -144,67 +148,60 @@ fun UnknownScreenContent(
         }
     ) { innerPadding ->
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
+        LazyColumn(
+            Modifier
                 .background(MaterialTheme.colorScheme.background)
+                .fillMaxSize()
                 .consumeWindowInsets(innerPadding)
-                .imePadding()
-                .padding(
-                    start = innerPadding.calculateStartPadding(layoutDirection) + Design.Space.medium,
-                    end = innerPadding.calculateEndPadding(layoutDirection) + Design.Space.medium
-                ),
+                .scaffoldPadding(innerPadding, minBottom = LocalBottomBarPadding.current)
+                .padding(horizontal = Design.Space.medium),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.small),
+            contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + Design.Space.large),
+            state = lazyColumnState
         ) {
 
-            Spacer(modifier = Modifier.height(innerPadding.calculateTopPadding()))
+            item {
 
-            FluxSearchField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = Design.Space.large),
-                value = searchQuery,
-                onValueChange = { sendIntent(UnknownIntent.DoSearch(it)) },
-            )
+                FluxSearchField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = Design.Space.large),
+                    value = searchQuery,
+                    onValueChange = { sendIntent(UnknownIntent.DoSearch(it)) },
+                )
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(Design.Space.small),
-                contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + Design.Space.large),
-                state = lazyColumnState
-            ) {
+            }
 
-                if (medias.isEmpty()) {
-                    item {
+            if (medias.isEmpty()) {
+                item {
 
-                        Box(
+                    Box(
+                        modifier = Modifier
+                            .animateItem()
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopStart
+                    ) {
+
+                        Text.Content.Body(
                             modifier = Modifier
-                                .animateItem()
+                                .align(Alignment.Center)
                                 .fillMaxWidth(),
-                            contentAlignment = Alignment.TopStart
-                        ) {
-
-                            Text.Content.Body(
-                                modifier = Modifier
-                                    .align(Alignment.Center)
-                                    .fillMaxWidth(),
-                                text = stringResource(Res.string.no_item),
-                                textAlign = TextAlign.Center
-                            )
-
-                        }
+                            text = stringResource(Res.string.no_item),
+                            textAlign = TextAlign.Center
+                        )
 
                     }
-                }
-
-                items(items = medias, key = { m -> m.id }) { media ->
-
-                    UnknownItem(
-                        media = media,
-                        identification = identification,
-                        sendIntent = sendIntent
-                    )
 
                 }
+            }
+
+            items(items = medias, key = { m -> m.id }) { media ->
+
+                UnknownItem(
+                    media = media,
+                    identification = identification,
+                    sendIntent = sendIntent
+                )
 
             }
 

@@ -6,6 +6,7 @@ import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.features.history.data.model.HistoryEntity
 import com.mskd.flux.features.identification.domain.model.IdentificationSource
 import io.kotest.core.spec.style.FunSpec
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 
@@ -49,7 +50,7 @@ class UnknownManualIdentificationBehaviourTest : FunSpec({
         artwork.isManuallyIdentified shouldBe true
         val movie = harness.catalog.getMovie(artworkId = forgottenTale.id)!!
         movie.artworkId shouldBe forgottenTale.id
-        movie.duration shouldBe 95
+        movie.duration shouldBe 95.minToMs
         movie.file.name shouldBe "Mystery Clip.mkv"
         movie.status shouldBe Status.IS_WATCHING
         movie.currentTime shouldBe 1234L

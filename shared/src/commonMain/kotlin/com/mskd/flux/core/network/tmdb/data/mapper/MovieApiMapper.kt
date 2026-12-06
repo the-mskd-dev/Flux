@@ -4,10 +4,11 @@ import com.mskd.flux.core.model.artwork.Movie
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.core.network.tmdb.data.dto.movie.MovieDto
+import com.mskd.flux.utils.extensions.minToMs
 
 fun MovieDto.toDomain(
     file: UserFile,
-    duration: Int
+    duration: Long = (this.duration ?: 0).minToMs
 ) : Movie {
     return Movie(
         artworkId = this.id,

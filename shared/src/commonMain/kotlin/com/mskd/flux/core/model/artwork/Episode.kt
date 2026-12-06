@@ -16,7 +16,7 @@ import com.mskd.flux.core.model.files.UserFile
  * @property description Description or synopsis of the media.
  * @property voteAverage Average rating of the media.
  * @property voteCount Number of votes received for the media.
- * @property duration Duration of the media in minutes.
+ * @property duration Duration of the media in milliseconds.
  * @property currentTime Current playback position in milliseconds.
  * @property file The associated local file.
  * @property status Viewing status of the media.
@@ -32,7 +32,7 @@ data class Episode(
     override val title: String,
     override val releaseDateString: String,
     override val description: String,
-    override val duration: Int,
+    override val duration: Long,
     override val currentTime: Long = 0L,
     override val voteAverage: Float,
     override val voteCount: Int,
@@ -43,7 +43,7 @@ data class Episode(
 
     override val mediaId: Long get() = id
 
-    constructor(file: UserFile, duration: Int = 0) : this (
+    constructor(file: UserFile, duration: Long = 0L) : this (
         id = -file.path.hashCode().toLong(),
         artworkId = Artwork.UNKNOWN_ID,
         title = file.nameProperties.title,

@@ -21,7 +21,6 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.extensions.formattedText
-import com.mskd.flux.utils.extensions.minToMs
 import com.mskd.flux.utils.extensions.releaseDate
 import com.mskd.flux.utils.extensions.timeDescription
 import com.mskd.flux.utils.extensions.toRating
@@ -91,10 +90,10 @@ fun MediaDetailsItems(media: Media) {
 
     }
 
-    if (media.duration > 0) {
+    if (media.duration > 0L) {
         MediaDetailItem(
             painter = painterResource(Res.drawable.ic_time),
-            text = media.duration.minToMs.timeDescription(),
+            text = media.duration.coerceAtLeast(1_000L).timeDescription(),
             contentDescription = "duration icon"
         )
     }

@@ -23,7 +23,6 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.PortraitPreview
 import com.mskd.flux.ui.components.FixedChip
-import com.mskd.flux.utils.extensions.minToMs
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.content_unavailable
 import flux.shared.generated.resources.spoiler_hidden
@@ -154,7 +153,7 @@ fun EpisodeItemWatching_Preview() {
             EpisodeItemLarge(
                 episode = MediaMockups.episode1.copy(
                     status = Status.IS_WATCHING,
-                    currentTime = (MediaMockups.episode1.duration.minToMs / 2f).toLong(),
+                    currentTime = (MediaMockups.episode1.duration / 2f).toLong(),
                 ),
                 isSelected = true,
                 isExpanded = false,
@@ -164,7 +163,7 @@ fun EpisodeItemWatching_Preview() {
             EpisodeItemSmall(
                 episode = MediaMockups.episode1.copy(
                     status = Status.IS_WATCHING,
-                    currentTime = (MediaMockups.episode1.duration.minToMs / 2f).toLong(),
+                    currentTime = (MediaMockups.episode1.duration / 2f).toLong(),
                 ),
                 isSelected = true,
                 isExpanded = false,
@@ -188,7 +187,7 @@ fun EpisodeItemWatched_Preview() {
             EpisodeItemLarge(
                 episode = MediaMockups.episode1.copy(
                     status = Status.WATCHED,
-                    currentTime = MediaMockups.episode1.duration.minToMs,
+                    currentTime = MediaMockups.episode1.duration,
                 ),
                 isSelected = false,
                 isExpanded = false,
@@ -198,7 +197,7 @@ fun EpisodeItemWatched_Preview() {
             EpisodeItemSmall(
                 episode = MediaMockups.episode1.copy(
                     status = Status.WATCHED,
-                    currentTime = MediaMockups.episode1.duration.minToMs,
+                    currentTime = MediaMockups.episode1.duration,
                 ),
                 isSelected = false,
                 isExpanded = false,

@@ -35,7 +35,6 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.utils.Constants
 import com.mskd.flux.utils.extensions.lastEpisode
-import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
@@ -212,37 +211,37 @@ class PlayerViewModelTest : FunSpec({
                 description = "Movie - save time at the middle",
                 artwork = MediaMockups.movieArtwork,
                 media = MediaMockups.movie,
-                time = MediaMockups.movie.duration.minToMs.times(0.5).toLong(),
+                time = MediaMockups.movie.duration.times(0.5).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Movie - save time at the end",
                 artwork = MediaMockups.movieArtwork,
                 media = MediaMockups.movie,
-                time = MediaMockups.movie.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
+                time = MediaMockups.movie.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time at the middle",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episode1,
-                time = MediaMockups.episode1.duration.minToMs.times(0.5).toLong(),
+                time = MediaMockups.episode1.duration.times(0.5).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time at the end",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episode1,
-                time = MediaMockups.episode1.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
+                time = MediaMockups.episode1.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time for last episode at the middle",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episodes.lastEpisode,
-                time = MediaMockups.episodes.lastEpisode.duration.minToMs.times(0.5).toLong(),
+                time = MediaMockups.episodes.lastEpisode.duration.times(0.5).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time for last episode at the end",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episodes.lastEpisode,
-                time = MediaMockups.episodes.lastEpisode.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
+                time = MediaMockups.episodes.lastEpisode.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
             )
         ) { testCase ->
 
@@ -253,7 +252,7 @@ class PlayerViewModelTest : FunSpec({
             playerManager = mockk(relaxed = true) {
                 every { flow } returns MutableStateFlow(PlayerManager.State.Ready(
                     player = player,
-                    duration = testCase.media.duration.minToMs
+                    duration = testCase.media.duration
                 ))
                 every { progress } returns MutableStateFlow(testCase.time)
             }
@@ -457,7 +456,7 @@ class PlayerViewModelTest : FunSpec({
                 every { flow } returns MutableStateFlow(
                     PlayerManager.State.Ready(
                         player = player,
-                        duration = MediaMockups.episode1.duration.minToMs
+                        duration = MediaMockups.episode1.duration
                     )
                 )
                 every { progress } returns progressFlow
@@ -466,7 +465,7 @@ class PlayerViewModelTest : FunSpec({
 
             viewModel.overlays.test {
                 awaitItem()
-                progressFlow.value = MediaMockups.episode1.duration.minToMs - 10_000L
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
                 awaitItem().chapterButton shouldBe ChapterButton.NextEpisode(nextEpisode = MediaMockups.episode2)
 
                 // When
@@ -664,7 +663,7 @@ class PlayerViewModelTest : FunSpec({
                 every { flow } returns MutableStateFlow(
                     PlayerManager.State.Ready(
                         player = player,
-                        duration = MediaMockups.episode1.duration.minToMs
+                        duration = MediaMockups.episode1.duration
                     )
                 )
                 every { progress } returns progressFlow
@@ -713,7 +712,7 @@ class PlayerViewModelTest : FunSpec({
                 every { flow } returns MutableStateFlow(
                     PlayerManager.State.Ready(
                         player = player,
-                        duration = MediaMockups.episode1.duration.minToMs
+                        duration = MediaMockups.episode1.duration
                     )
                 )
                 every { progress } returns progressFlow
@@ -868,7 +867,7 @@ class PlayerViewModelTest : FunSpec({
             every { flow } returns MutableStateFlow(
                 PlayerManager.State.Ready(
                     player = player,
-                    duration = MediaMockups.episode1.duration.minToMs
+                    duration = MediaMockups.episode1.duration
                 )
             )
             every { progress } returns progressFlow
@@ -902,7 +901,7 @@ class PlayerViewModelTest : FunSpec({
             every { flow } returns MutableStateFlow(
                 PlayerManager.State.Ready(
                     player = player,
-                    duration = MediaMockups.episode1.duration.minToMs
+                    duration = MediaMockups.episode1.duration
                 )
             )
             every { progress } returns progressFlow

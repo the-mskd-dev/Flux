@@ -29,7 +29,6 @@ import com.mskd.flux.ui.components.ProgressStatusBar
 import com.mskd.flux.ui.components.buttons.FluxTextButton
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
-import com.mskd.flux.utils.extensions.minToMs
 import com.mskd.flux.utils.extensions.timeDescription
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.content_unavailable
@@ -146,7 +145,7 @@ fun MediaStatusProgression(
                 progress = { media.progressPercent }
             )
 
-            val remainingTime = (media.duration.minToMs - media.currentTime).timeDescription(withoutSeconds = true)
+            val remainingTime = (media.duration - media.currentTime).coerceAtLeast(0L).timeDescription(withoutSeconds = true)
             Text.Card.Label(
                 text = stringResource(Res.string.remaining_time, remainingTime),
                 color = MaterialTheme.colorScheme.onBackground
@@ -176,7 +175,7 @@ fun ArtworkButtonsWatching_Preview() {
     FluxTheme {
         ArtworkButtons(
             media = MediaMockups.episode1.copy(
-                currentTime = (MediaMockups.episode1.duration.minToMs / 2f).toLong(),
+                currentTime = (MediaMockups.episode1.duration / 2f).toLong(),
                 status = Status.IS_WATCHING
             ),
             onPlay = {},

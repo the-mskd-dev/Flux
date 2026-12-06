@@ -1,7 +1,6 @@
 package com.mskd.flux.core.model.artwork
 
 import com.mskd.flux.core.model.files.UserFile
-import com.mskd.flux.utils.extensions.minToMs
 
 /**
  * Represents detailed information about a media, such as a movie or an episode.
@@ -11,7 +10,7 @@ import com.mskd.flux.utils.extensions.minToMs
  * @property description Description or synopsis of the media.
  * @property voteAverage Average rating of the media.
  * @property voteCount Number of votes received for the media.
- * @property duration Duration of the media in minutes.
+ * @property duration Duration of the media in milliseconds.
  * @property currentTime Current playback position in milliseconds.
  * @property file The associated local file.
  * @property status Viewing status of the media.
@@ -23,7 +22,7 @@ sealed class Media {
     abstract  val description: String
     abstract  val voteAverage: Float
     abstract  val voteCount: Int
-    abstract  val duration: Int
+    abstract  val duration: Long
     abstract  val currentTime: Long
     abstract  val status: Status
 
@@ -33,6 +32,6 @@ sealed class Media {
 
     open val mediaId: Long get() = artworkId
 
-    val progressPercent: Float get() = this.currentTime.toFloat() / this.duration.minToMs
+    val progressPercent: Float get() = if (duration > 0L) (currentTime.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
 }

@@ -17,7 +17,6 @@ import com.mskd.flux.report.Trace
 import com.mskd.flux.utils.Constants
 import com.mskd.flux.utils.extensions.getPreviousEpisodesFor
 import com.mskd.flux.utils.extensions.timeDescription
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Owns the domain rules for Media Progress, Status, History entries, Private exclusion,
@@ -45,7 +44,7 @@ class ProgressTracker(
             // Chapters are irrelevant when the watched status is forced
             resolveStatus(
                 position = position,
-                durationMinutes = media.duration,
+                durationMs = media.duration,
                 chapters = getChapters(media),
             )
         }
@@ -183,13 +182,13 @@ class ProgressTracker(
         }
     }
 
-    private fun resolveStatus(position: Long, durationMinutes: Int, chapters: List<VideoChapter>): Status {
+    private fun resolveStatus(position: Long, durationMs: Long, chapters: List<VideoChapter>): Status {
         val lastChapter = chapters.maxByOrNull { it.index }
         return when {
             lastChapter != null && position in lastChapter.start..lastChapter.end -> {
                 if (lastChapter.type == VideoChapterType.ENDING) Status.WATCHED else Status.IS_WATCHING
             }
-            position >= (durationMinutes * Constants.PLAYER.PROGRESS_THRESHOLD).minutes.inWholeMilliseconds -> Status.WATCHED
+            durationMs > 0L && position >= (durationMs * Constants.PLAYER.PROGRESS_THRESHOLD).toLong() -> Status.WATCHED
             else -> Status.IS_WATCHING
         }
     }

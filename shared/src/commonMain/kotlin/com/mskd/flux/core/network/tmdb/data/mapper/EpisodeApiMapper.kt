@@ -4,11 +4,12 @@ import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.core.network.tmdb.data.dto.show.EpisodeDto
+import com.mskd.flux.utils.extensions.minToMs
 
 fun EpisodeDto.toDomain(
     artworkId: Long,
     file: UserFile,
-    duration: Int = this.duration ?: 0
+    duration: Long = (this.duration ?: 0).minToMs
 ) : Episode {
     return Episode(
         id = this.id,

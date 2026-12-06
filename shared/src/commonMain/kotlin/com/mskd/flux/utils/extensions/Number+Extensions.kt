@@ -35,7 +35,6 @@ fun Long.formatMinSec(): String {
 
 private fun Long.pad(): String = toString().padStart(2, '0')
 
-val Long.msToMin : Long get() = this.milliseconds.inWholeMinutes
 val Int.minToMs : Long get() = this.minutes.inWholeMilliseconds
 
 val Float.toRating: String

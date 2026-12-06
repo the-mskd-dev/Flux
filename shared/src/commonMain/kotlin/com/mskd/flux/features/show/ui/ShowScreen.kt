@@ -30,6 +30,7 @@ import com.mskd.flux.features.show.presentation.ShowEvent
 import com.mskd.flux.features.show.presentation.ShowIntent
 import com.mskd.flux.features.show.presentation.ShowViewModel
 import com.mskd.flux.features.show.ui.composables.SeasonDialog
+import com.mskd.flux.features.show.ui.composables.ShowDropDownMenu
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.navigation.domain.Route
@@ -191,49 +192,6 @@ fun ShowScreenContent(
         )
 
     }
-
-}
-
-@Composable
-fun ShowDropDownMenu(
-    isVisible: Boolean,
-    identification: IdentificationAvailability,
-    onDismissRequest: () -> Unit,
-    sendIntent: (ShowIntent) -> Unit
-) {
-
-    FluxPopUpMenu(
-        isVisible = isVisible,
-        onDismissRequest = onDismissRequest,
-        items = listOfNotNull(
-            FluxPopUpMenuItem(
-                text = stringResource(Res.string.more_info),
-                onClick = {
-                    sendIntent(ShowIntent.OpenShowInfo)
-                    onDismissRequest()
-                },
-                leadingIcon = { Icon(imageVector = Icons.Outlined.Info, contentDescription = stringResource(Res.string.more_info)) },
-            ),
-            FluxPopUpMenuItem(
-                text = stringResource(Res.string.reset_progress),
-                onClick = {
-                    sendIntent(ShowIntent.ShowResetProgressDialog)
-                    onDismissRequest()
-                },
-                leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_eraser), contentDescription = stringResource(Res.string.reset_progress)) },
-            ),
-            // Manual identification
-            FluxPopUpMenuItem(
-                text = stringResource(Res.string.identification_select_data),
-                onClick = {
-                    sendIntent(ShowIntent.ShowIdentificationDialog)
-                    onDismissRequest()
-                },
-                leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_search), contentDescription = stringResource(Res.string.identification_select_data)) },
-                enabled = identification == IdentificationAvailability.ENABLED,
-            ).takeIf { identification != IdentificationAvailability.HIDDEN },
-        )
-    )
 
 }
 

@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +30,7 @@ import com.mskd.flux.features.unknown.presentation.UnknownDialog
 import com.mskd.flux.features.unknown.presentation.UnknownEvent
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
 import com.mskd.flux.features.unknown.presentation.UnknownViewModel
+import com.mskd.flux.features.unknown.ui.composables.UnknownInfoCard
 import com.mskd.flux.features.unknown.ui.composables.UnknownItem
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.navigation.domain.Route
@@ -47,12 +46,10 @@ import com.mskd.flux.ui.plus
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.ic_help
 import flux.shared.generated.resources.no_item
 import flux.shared.generated.resources.other_files
 import flux.shared.generated.resources.oups_an_error_occured
 import kotlinx.coroutines.flow.collectLatest
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -124,14 +121,6 @@ fun UnknownScreenContent(
     FluxScaffold(
         title = stringResource(Res.string.other_files),
         onBackTap = { sendIntent(UnknownIntent.OnBackTap) },
-        actions = {
-            IconButton(onClick = { sendIntent(UnknownIntent.OnInfoTap) }) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_help),
-                    contentDescription = "Help icon button"
-                )
-            }
-        }
     ) { innerPadding ->
 
         LazyColumn(
@@ -146,11 +135,15 @@ fun UnknownScreenContent(
         ) {
 
             item {
+                UnknownInfoCard(sendIntent = sendIntent)
+            }
+
+            item {
 
                 FluxSearchField(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = Design.Space.medium),
+                        .padding(vertical = Design.Space.medium),
                     value = searchQuery,
                     onValueChange = { sendIntent(UnknownIntent.DoSearch(it)) },
                 )

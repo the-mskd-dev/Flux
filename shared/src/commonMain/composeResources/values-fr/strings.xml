@@ -294,4 +294,6 @@
     <string name="play_store_promo_support">Pour celles et ceux qui veulent soutenir le développement de l'application, voici le lien vers le Play Store :</string>
     <string name="play_store_promo_outro">Profitez bien de Flux !</string>
     <string name="play_store_promo_title">Flux sur le Play Store</string>
+    <string name="unknown_info_title">Vidéos non identifiées</string>
+    <string name="unknown_info_desc">Ces vidéos n'ont pas pu être associées automatiquement à un film ou une série. Appuyez ici pour plus d'informations.</string>
 </resources>

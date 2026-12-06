@@ -312,4 +312,6 @@
     <string name="play_store_promo_outro">Enjoy Flux!</string>
     <string name="play_store_promo_title">Flux on the Play Store</string>
     <string name="play_store_promo_signature" translatable="false">the masked dev</string>
+    <string name="unknown_info_title">Unmatched videos</string>
+    <string name="unknown_info_desc">These videos could not be automatically matched to a movie or TV show. Tap here for more information.</string>
 </resources>

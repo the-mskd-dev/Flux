@@ -4,22 +4,12 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +20,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mskd.flux.core.model.artwork.Episode
@@ -43,7 +32,6 @@ import com.mskd.flux.features.unknown.presentation.UnknownDialog
 import com.mskd.flux.features.unknown.presentation.UnknownEvent
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
 import com.mskd.flux.features.unknown.presentation.UnknownViewModel
-import com.mskd.flux.features.unknown.ui.composables.UnknownDropDownMenu
 import com.mskd.flux.features.unknown.ui.composables.UnknownItem
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.navigation.domain.Route
@@ -55,8 +43,7 @@ import com.mskd.flux.ui.components.ErrorScreen
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.FluxSearchField
 import com.mskd.flux.ui.components.LoadingScreen
-import com.mskd.flux.ui.media.episode.EpisodeItem
-import com.mskd.flux.ui.scaffoldPadding
+import com.mskd.flux.ui.plus
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
@@ -123,7 +110,6 @@ fun UnknownScreenContent(
 ) {
 
     val focusManager = LocalFocusManager.current
-    val layoutDirection = LocalLayoutDirection.current
     val lazyColumnState = rememberLazyListState()
 
     LaunchedEffect(lazyColumnState) {
@@ -149,14 +135,13 @@ fun UnknownScreenContent(
     ) { innerPadding ->
 
         LazyColumn(
-            Modifier
+            modifier = Modifier
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize()
-                .consumeWindowInsets(innerPadding)
-                .scaffoldPadding(innerPadding, minBottom = LocalBottomBarPadding.current)
                 .padding(horizontal = Design.Space.medium),
             verticalArrangement = Arrangement.spacedBy(Design.Space.small),
-            contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + Design.Space.large),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            contentPadding = innerPadding.plus(bottom = LocalBottomBarPadding.current),
             state = lazyColumnState
         ) {
 
@@ -165,7 +150,7 @@ fun UnknownScreenContent(
                 FluxSearchField(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = Design.Space.large),
+                        .padding(bottom = Design.Space.medium),
                     value = searchQuery,
                     onValueChange = { sendIntent(UnknownIntent.DoSearch(it)) },
                 )
@@ -198,6 +183,7 @@ fun UnknownScreenContent(
             items(items = medias, key = { m -> m.id }) { media ->
 
                 UnknownItem(
+                    modifier = Modifier.animateItem(),
                     media = media,
                     identification = identification,
                     sendIntent = sendIntent

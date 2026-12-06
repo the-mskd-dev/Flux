@@ -18,7 +18,6 @@ import com.mskd.flux.ui.image.FluxImage
 import com.mskd.flux.ui.image.rememberIconPlaceholderPainter
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_camera
-import flux.shared.generated.resources.ic_person
 
 @Composable
 fun MediaThumbnail(

@@ -3,11 +3,11 @@ package com.mskd.flux.features.unknown.ui.composables
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
@@ -28,15 +27,13 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
-import com.mskd.flux.ui.blurContent
-import com.mskd.flux.ui.blurText
 import com.mskd.flux.ui.media.MediaDetailsVertical
 import com.mskd.flux.ui.media.MediaThumbnail
-import com.mskd.flux.ui.media.episode.EpisodeTitle
 import com.mskd.flux.ui.text.Text
 
 @Composable
 fun UnknownItem(
+    modifier: Modifier = Modifier,
     media: Episode,
     identification: IdentificationAvailability,
     sendIntent: (UnknownIntent) -> Unit
@@ -44,8 +41,8 @@ fun UnknownItem(
 
     var showMenu by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = Modifier
+    Box(
+        modifier = modifier
             .clip(LocalUiShapes.current.corners)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -54,31 +51,37 @@ fun UnknownItem(
                 onLongClick = { showMenu = true }
             )
             .padding(Design.Space.medium),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
     ) {
 
-        MediaThumbnail(
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.small)
-                .weight(.4f),
-            media = media,
-        )
-
-        Column(
-            modifier = Modifier.weight(.6f),
-            horizontalAlignment = Alignment.Start
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
         ) {
 
-            Text.Card.Title(
-                text =  media.title,
-                textAlign = TextAlign.Start,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface,
+            MediaThumbnail(
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .weight(.4f),
+                media = media,
             )
 
-            MediaDetailsVertical(media = media)
+            Column(
+                modifier = Modifier.weight(.6f),
+                horizontalAlignment = Alignment.Start
+            ) {
+
+                Text.Card.Title(
+                    text =  media.title,
+                    textAlign = TextAlign.Start,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+
+                MediaDetailsVertical(media = media)
+
+            }
 
         }
 

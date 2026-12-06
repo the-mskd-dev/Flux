@@ -1,6 +1,5 @@
 package com.mskd.flux.utils.extensions
 
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 fun Long.timeDescription(withoutSeconds: Boolean = false) : String {
@@ -34,7 +33,6 @@ fun Long.formatMinSec(): String {
 
 private fun Long.pad(): String = toString().padStart(2, '0')
 
-val Long.msToMin : Long get() = this.milliseconds.inWholeMinutes
 val Int.minToMs : Long get() = this.minutes.inWholeMilliseconds
 
 val Float.toRating : String get() = if (this <= 0f) "-" else "%.2f".format(this).trimEnd('0').trimEnd('.')

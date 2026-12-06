@@ -24,7 +24,7 @@ data class MediaEntity(
     val description: String,
     val voteAverage: Float,
     val voteCount: Int,
-    val duration: Int,
+    val duration: Long,
     val currentTime: Long = 0L,
     val status: Status = Status.TO_WATCH,
 

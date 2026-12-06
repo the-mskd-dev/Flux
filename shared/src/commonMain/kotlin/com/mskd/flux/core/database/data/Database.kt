@@ -11,6 +11,7 @@ import com.mskd.flux.core.database.data.dao.ArtworkDao
 import com.mskd.flux.core.database.data.dao.DetailsDao
 import com.mskd.flux.core.database.data.dao.MediasDao
 import com.mskd.flux.core.database.data.dao.SeasonsDao
+import com.mskd.flux.core.database.data.migrations.MIGRATION_16_17
 import com.mskd.flux.core.database.data.migrations.MIGRATION_5_6
 import com.mskd.flux.core.database.data.model.ArtworkEntity
 import com.mskd.flux.core.database.data.model.GenreEntity
@@ -35,7 +36,7 @@ import kotlinx.coroutines.IO
         HistoryEntity::class,
         PersonEntity::class
     ],
-    version = 16,
+    version = 17,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -73,7 +74,7 @@ fun getRoomDatabase(
     builder: RoomDatabase.Builder<FluxDatabase>
 ): FluxDatabase {
     return builder
-        .addMigrations(MIGRATION_5_6)
+        .addMigrations(MIGRATION_5_6, MIGRATION_16_17)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

@@ -8,5 +8,5 @@ interface GetFileDurationUseCase {
         const val TAG = "GetFileDuration"
     }
 
-    suspend operator fun invoke(file: UserFile): Int
+    suspend operator fun invoke(file: UserFile): Long
 }

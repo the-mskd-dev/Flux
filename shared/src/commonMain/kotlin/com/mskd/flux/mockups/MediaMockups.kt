@@ -39,7 +39,7 @@ object MediaMockups {
         description = "High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other.",
         voteAverage = 8.5f,
         voteCount = 11518,
-        duration = 106,
+        duration = 106.minutes.inWholeMilliseconds,
         currentTime = 0L,
         status = Status.TO_WATCH,
         file = UserFile(
@@ -59,7 +59,7 @@ object MediaMockups {
         description = "Fighting crime full-time as Spider-Man in a world that doesn't remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control. But that transformation might also be the only thing that can stop a shocking new threat to the city and those he loves - a powerful villain no one can even see.",
         voteAverage = 9.1f,
         voteCount = 616,
-        duration = 145,
+        duration = 145.minutes.inWholeMilliseconds,
         currentTime = 0L,
         status = Status.TO_WATCH,
         file = UserFile(
@@ -92,7 +92,7 @@ object MediaMockups {
         description = "A figure passes through the gates. It's an older Naruto, who has returned from a long training journey with Jiraiya. Naruto Uzumaki is back!",
         voteAverage = 7.8f,
         voteCount = 8,
-        duration = 23,
+        duration = 23.minutes.inWholeMilliseconds,
         currentTime = 0L,
         status = Status.TO_WATCH,
         file = UserFile(
@@ -115,7 +115,7 @@ object MediaMockups {
         description = "Naruto and Sakura team up and challenge Kakashi to a survival challenge to show off their progress.",
         voteAverage = 6.8f,
         voteCount = 6,
-        duration = 23,
+        duration = 23.minutes.inWholeMilliseconds,
         currentTime = 0L,
         status = Status.TO_WATCH,
         file = UserFile(
@@ -138,7 +138,7 @@ object MediaMockups {
         description = "Teams Kakashi and Guy return home to Konoha. As Kakashi rests in the infirmary, Sakura tells Tsunade about the information Sasori gave her as a reward for defeating him. Sasori had a meeting scheduled with a spy from within Orochimaru's ranks in 10 days. 4 days have passed since Sakura received this information, and now Naruto and Sakura need to recruit a new team member to go and investigate. As Naruto searches Konoha for a willing recruit, he meets some of his old friends. Just as Choji agrees to help, Shikamaru, Choji, and Naruto are attacked by a Konoha shinobi unknown to them, Sai.",
         voteAverage = 7.8f,
         voteCount = 6,
-        duration = 23,
+        duration = 23.minutes.inWholeMilliseconds,
         currentTime = 0L,
         status = Status.TO_WATCH,
         file = UserFile(
@@ -159,7 +159,7 @@ object MediaMockups {
             path = "path/unknown_episode_S02E03.mkv",
             source = FileSource.LOCAL
         ),
-        duration = 23
+        duration = 23.minutes.inWholeMilliseconds
     )
 
     val unknownMovie = Episode(
@@ -169,7 +169,7 @@ object MediaMockups {
             path = "path/unknown_movie.mkv",
             source = FileSource.LOCAL
         ),
-        duration = 95
+        duration = 95.minutes.inWholeMilliseconds
     )
 
     val artworks = listOf(

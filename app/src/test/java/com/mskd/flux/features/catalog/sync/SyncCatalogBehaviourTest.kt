@@ -12,6 +12,7 @@ import com.mskd.flux.core.network.tmdb.data.TMDB_MAX_REQUESTS
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.catalog.domain.model.SyncType
 import com.mskd.flux.features.history.data.model.HistoryEntity
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -52,7 +53,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Breaking Bad")
         harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("Season 1")
         harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Pilot", "Cat's in the Bag...")
-        harness.catalog.getMedias().filterIsInstance<Movie>().single().duration shouldBe 148
+        harness.catalog.getMedias().filterIsInstance<Movie>().single().duration shouldBe 148.minToMs
         harness.catalog.getMedias().filterIsInstance<Episode>().map { it.artworkId }.distinct() shouldBe listOf(1396L)
 
     }
@@ -767,6 +768,72 @@ class SyncCatalogBehaviourTest : FunSpec({
         // Then
         harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldBe listOf("Inception")
         harness.tmdb.maxInFlight shouldBe 1
+
+    }
+
+    test("an unrecognized short video under one minute keeps its exact millisecond duration on Light sync") {
+
+        // Given
+        val shortClip = harness.deviceFile("PXL_20251025_114315184.mp4")
+        harness.deviceStorage.availableFiles = listOf(shortClip)
+        harness.fileDurations[shortClip.name] = 54_550L
+
+        // When
+        harness.lightSync()
+
+        // Then
+        val media = harness.catalog.getMedias().single()
+        media.artworkId shouldBe Artwork.UNKNOWN_ID
+        media.duration shouldBe 54_550L
+
+    }
+
+    test("an existing unrecognized file with missing duration gets backfilled on the next Light sync without TMDB calls") {
+
+        // Given: first sync failed to read duration so the file was saved with 0L
+        val shortClip = harness.deviceFile("Holidays in Brittany.mkv")
+        harness.deviceStorage.availableFiles = listOf(shortClip)
+        harness.unreadableDurations += shortClip.name
+        harness.lightSync()
+
+        val saved = harness.catalog.getMedias().single().withProgress(time = 12_000L, status = Status.IS_WATCHING)
+        harness.catalog.saveMedias(listOf(saved))
+        saved.duration shouldBe 0L
+
+        harness.unreadableDurations.clear()
+        harness.fileDurations[shortClip.name] = 40_128L
+        harness.tmdb.resetCalls()
+
+        // When
+        harness.lightSync()
+
+        // Then
+        val updated = harness.catalog.getMedias().single()
+        updated.duration shouldBe 40_128L
+        updated.currentTime shouldBe 12_000L
+        updated.status shouldBe Status.IS_WATCHING
+        harness.tmdb.callCount("search/{type}") shouldBe 0
+
+    }
+
+    test("an existing zero-duration media from an Unavailable source is skipped during Light sync duration backfill") {
+
+        // Given
+        val root = "content://nas/"
+        val shortClip = harness.customFile(root, "Holidays in Brittany.mkv")
+        val nasSource = harness.addCustomSource(root = root, files = listOf(shortClip))
+        harness.unreadableDurations += shortClip.name
+        harness.lightSync()
+
+        nasSource.available = false
+        harness.unreadableDurations.clear()
+        harness.fileDurations[shortClip.name] = 40_128L
+
+        // When
+        harness.lightSync()
+
+        // Then
+        harness.catalog.getMedias().single().duration shouldBe 0L
 
     }
 

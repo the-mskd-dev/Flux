@@ -9,6 +9,7 @@ import com.mskd.flux.core.network.tmdb.data.TMDB_MAX_REQUESTS
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.history.data.model.HistoryEntity
 import io.kotest.core.spec.style.FunSpec
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
@@ -500,7 +501,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
                     description = "Desc $id",
                     voteAverage = 0f,
                     voteCount = 0,
-                    duration = 90,
+                    duration = 90.minToMs,
                     file = harness.deviceFile("Seeded $id (2020).mkv"),
                     isAvailable = true,
                 )

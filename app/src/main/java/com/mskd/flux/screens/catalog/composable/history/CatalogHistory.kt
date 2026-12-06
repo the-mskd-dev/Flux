@@ -44,7 +44,6 @@ import com.mskd.flux.ui.components.ProgressStatusBar
 import com.mskd.flux.ui.fillMaxWidthWithLimit
 import com.mskd.flux.ui.image.FluxImage
 import com.mskd.flux.ui.text.Text
-import com.mskd.flux.utils.extensions.minToMs
 import com.mskd.flux.utils.extensions.timeDescription
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.continue_watching
@@ -174,7 +173,7 @@ fun CatalogHistoryItem(
                         maxLines = 1
                     )
 
-                    val remainingTime = (media.duration.minToMs - media.currentTime).timeDescription(withoutSeconds = true)
+                    val remainingTime = (media.duration - media.currentTime).coerceAtLeast(0L).timeDescription(withoutSeconds = true)
                     val description = buildString {
 
                         if (media is Episode) {

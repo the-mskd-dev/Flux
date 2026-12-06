@@ -37,6 +37,7 @@ import flux.shared.generated.resources.external_subtitle
 import flux.shared.generated.resources.season_and_episode
 import flux.shared.generated.resources.track
 import io.kotest.core.spec.style.FunSpec
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -436,7 +437,7 @@ class AndroidPlayerManagerTest : FunSpec({
             description = "",
             voteAverage = 8f,
             voteCount = 10,
-            duration = 120,
+            duration = 120.minToMs,
             currentTime = 5_000L,
             file = UserFile(
                 name = "Episode01.mkv",

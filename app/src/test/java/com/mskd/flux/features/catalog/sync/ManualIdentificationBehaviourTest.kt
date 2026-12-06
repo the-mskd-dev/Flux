@@ -6,6 +6,7 @@ import com.mskd.flux.core.model.artwork.Movie
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.features.history.data.model.HistoryEntity
 import io.kotest.core.spec.style.FunSpec
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -41,7 +42,7 @@ class ManualIdentificationBehaviourTest : FunSpec({
         artwork.isManuallyIdentified shouldBe true
         val movie = harness.catalog.getMedias().single() as Movie
         movie.artworkId shouldBe forgottenTale.id
-        movie.duration shouldBe 95
+        movie.duration shouldBe 95.minToMs
         movie.file.name shouldBe "Inception (2010).mkv"
 
     }

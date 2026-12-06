@@ -1,5 +1,6 @@
 package com.mskd.flux.utils.extensions
 
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -37,4 +38,15 @@ private fun Long.pad(): String = toString().padStart(2, '0')
 val Long.msToMin : Long get() = this.milliseconds.inWholeMinutes
 val Int.minToMs : Long get() = this.minutes.inWholeMilliseconds
 
-val Float.toRating : String get() = if (this <= 0f) "-" else "%.2f".format(this).trimEnd('0').trimEnd('.')
+val Float.toRating: String
+    get() {
+        if (!isFinite() || this <= 0f) return "-"
+        val scaled = (this * 100).roundToInt()
+        val whole = scaled / 100
+        val fraction = scaled % 100
+        return when {
+            fraction == 0 -> "$whole"
+            fraction % 10 == 0 -> "$whole.${fraction / 10}"
+            else -> "$whole.${fraction.toString().padStart(2, '0')}"
+        }
+    }

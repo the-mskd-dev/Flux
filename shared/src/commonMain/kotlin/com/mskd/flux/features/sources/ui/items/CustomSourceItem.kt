@@ -40,6 +40,7 @@ import com.mskd.flux.features.sources.domain.model.name
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
+import com.mskd.flux.ui.components.FluxIcon
 import com.mskd.flux.ui.groupedShape
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -104,19 +105,12 @@ fun CustomSourceItem(
                 horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
             ) {
 
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(32.dp)
-                        .background(MaterialTheme.colorScheme.tertiary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_folder),
-                        tint = MaterialTheme.colorScheme.onTertiary,
-                        contentDescription = null
-                    )
-                }
+                FluxIcon(
+                    painter = painterResource(Res.drawable.ic_folder),
+                    background = MaterialTheme.colorScheme.tertiary,
+                    tint = MaterialTheme.colorScheme.onTertiary,
+                    contentDescription = null
+                )
 
                 Column(
                     modifier = Modifier.weight(1f)

@@ -20,6 +20,7 @@ object Design {
     object Dimension {
         val itemWidth = 200.dp
         const val itemRatio = 2f/3f
+        val iconSize = 40.dp
     }
 
     object Ratio {

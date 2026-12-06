@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.FluxIcon
 import com.mskd.flux.ui.text.Text
 
 @Composable
@@ -39,19 +40,12 @@ fun SystemSourceItem(
         horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
     ) {
 
-        Box(
-            modifier = Modifier
-                .clip(CircleShape)
-                .size(32.dp)
-                .background(MaterialTheme.colorScheme.tertiary),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painter,
-                tint = MaterialTheme.colorScheme.onTertiary,
-                contentDescription = name
-            )
-        }
+        FluxIcon(
+            painter = painter,
+            background = MaterialTheme.colorScheme.tertiary,
+            tint = MaterialTheme.colorScheme.onTertiary,
+            contentDescription = name
+        )
 
         Text.List.Title(
             text = name,

@@ -1,4 +1,4 @@
-package com.mskd.flux.screens.unknown.composables
+package com.mskd.flux.features.unknown.ui.composables
 
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable

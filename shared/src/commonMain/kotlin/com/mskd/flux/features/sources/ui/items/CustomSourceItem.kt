@@ -2,16 +2,13 @@ package com.mskd.flux.features.sources.ui.items
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
@@ -40,6 +37,7 @@ import com.mskd.flux.features.sources.domain.model.name
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
+import com.mskd.flux.ui.components.FluxIcon
 import com.mskd.flux.ui.groupedShape
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -104,19 +102,12 @@ fun CustomSourceItem(
                 horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
             ) {
 
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .size(32.dp)
-                        .background(MaterialTheme.colorScheme.tertiary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_folder),
-                        tint = MaterialTheme.colorScheme.onTertiary,
-                        contentDescription = null
-                    )
-                }
+                FluxIcon(
+                    painter = painterResource(Res.drawable.ic_folder),
+                    background = MaterialTheme.colorScheme.tertiary,
+                    tint = MaterialTheme.colorScheme.onTertiary,
+                    contentDescription = null
+                )
 
                 Column(
                     modifier = Modifier.weight(1f)

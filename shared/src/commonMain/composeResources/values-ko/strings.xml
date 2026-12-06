@@ -289,4 +289,6 @@
     <string name="subtitle_background_opacity">배경 불투명도</string>
     <string name="subtitle_preview_sample">자막이 이렇게 표시됩니다</string>
     <string name="subtitle_appearance_text_only_note">이 설정은 텍스트 자막에만 적용됩니다. 이미지 형태로 포함된 자막은 원래 모양을 유지합니다.</string>
+    <string name="unknown_info_title">일치하지 않는 동영상</string>
+    <string name="unknown_info_desc">이 동영상은 영화나 시리즈에 자동으로 연결할 수 없었습니다. 자세한 정보를 보려면 여기를 탭하세요.</string>
 </resources>

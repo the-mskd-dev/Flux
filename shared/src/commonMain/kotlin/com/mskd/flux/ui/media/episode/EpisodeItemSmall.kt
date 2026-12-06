@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.LocalUiShapes
 import com.mskd.flux.ui.blurContent
 import com.mskd.flux.ui.blurText
 import com.mskd.flux.ui.components.buttons.ReadMoreButton
@@ -53,7 +54,7 @@ fun EpisodeItemSmall(
 
     Column(
         modifier = modifier
-            .clip(Design.shapes.corners)
+            .clip(LocalUiShapes.current.corners)
             .let { if (episode.isAvailable) it else it.grayScale() }
             .background(bgColor)
             .combinedClickable(

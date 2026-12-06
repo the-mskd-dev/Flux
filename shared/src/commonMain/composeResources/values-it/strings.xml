@@ -291,4 +291,6 @@
     <string name="subtitle_background_opacity">Opacità dello sfondo</string>
     <string name="subtitle_preview_sample">Ecco come appariranno i sottotitoli</string>
     <string name="subtitle_appearance_text_only_note">Queste impostazioni si applicano solo ai sottotitoli di testo. I sottotitoli integrati come immagini mantengono il loro aspetto originale.</string>
+    <string name="unknown_info_title">Video non associati</string>
+    <string name="unknown_info_desc">Non è stato possibile associare automaticamente questi video a un film o una serie TV. Tocca qui per maggiori informazioni.</string>
 </resources>

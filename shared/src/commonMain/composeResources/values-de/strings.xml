@@ -290,4 +290,6 @@
     <string name="subtitle_background_opacity">Hintergrunddeckkraft</string>
     <string name="subtitle_preview_sample">So werden die Untertitel aussehen</string>
     <string name="subtitle_appearance_text_only_note">Diese Einstellungen gelten nur für Textuntertitel. Untertitel, die als Bilder eingebettet sind, behalten ihr ursprüngliches Aussehen.</string>
+    <string name="unknown_info_title">Nicht zugeordnete Videos</string>
+    <string name="unknown_info_desc">Diese Videos konnten nicht automatisch einem Film oder einer Serie zugeordnet werden. Tippe hier für weitere Informationen.</string>
 </resources>

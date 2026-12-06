@@ -29,7 +29,7 @@ object Text {
     object Style {
 
         @Composable
-        fun topbarTitle() = MaterialTheme.typography.headlineSmall
+        fun topbarTitle() = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
         @Composable
         fun mainTitle() = LocalEmphasizedTypography.current.displaySmall
         @Composable

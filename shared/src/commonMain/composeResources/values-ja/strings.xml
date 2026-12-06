@@ -289,4 +289,6 @@
     <string name="subtitle_background_opacity">背景の不透明度</string>
     <string name="subtitle_preview_sample">字幕はこのように表示されます</string>
     <string name="subtitle_appearance_text_only_note">これらの設定はテキスト字幕にのみ適用されます。画像として埋め込まれた字幕は元の表示のままになります。</string>
+    <string name="unknown_info_title">一致しない動画</string>
+    <string name="unknown_info_desc">これらの動画は映画やドラマ・アニメに自動で紐付けることができませんでした。詳細を確認するにはここをタップしてください。</string>
 </resources>

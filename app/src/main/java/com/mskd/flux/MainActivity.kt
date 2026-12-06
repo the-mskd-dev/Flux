@@ -33,7 +33,6 @@ import com.mskd.flux.screens.movie.MovieScreen
 import com.mskd.flux.screens.player.PlayerScreen
 import com.mskd.flux.screens.search.SearchScreen
 import com.mskd.flux.screens.season.SeasonScreen
-import com.mskd.flux.screens.unknown.UnknownScreen
 import com.mskd.flux.system.AndroidFolderPicker
 import com.mskd.flux.system.AndroidPermissionsManager
 import com.mskd.flux.ui.UiCommon
@@ -166,12 +165,6 @@ class MainActivity : ComponentActivity() {
                                         theme = customization.uiTheme,
                                         color = customization.color ?: entry.rgb
                                     )
-                                )
-                            }
-                            entry<Route.UnknownArtworks> {
-                                UnknownScreen(
-                                    navigate = { route -> nav.navigate(route) },
-                                    onBack = { nav.onBack() },
                                 )
                             }
                             entry<Route.Search> { entry ->

@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +26,7 @@ import com.mskd.flux.features.artwork.ui.composables.ArtworkOverview
 import com.mskd.flux.features.people.ui.components.people.PeopleList
 import com.mskd.flux.features.show.presentation.ShowIntent
 import com.mskd.flux.features.show.ui.composables.SeasonItem
+import com.mskd.flux.features.show.ui.composables.SeasonsList
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
@@ -43,22 +46,18 @@ fun ShowContentRegular(
     sendIntent: (ShowIntent) -> Unit
 ) {
 
-    val columns = Design.itemsPerRow.seasons
-
-    LazyVerticalGrid(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .consumeWindowInsets(scaffoldInnerPadding),
-        columns = GridCells.Fixed(columns),
-        verticalArrangement = Arrangement.spacedBy(Design.Space.small),
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
+        verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
         contentPadding = scaffoldInnerPadding.plus(
             includeTop = false,
             horizontal = Design.Space.medium,
         )
     ) {
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item {
 
             ArtworkHeader(
                 fullArtwork = fullShow,
@@ -69,55 +68,29 @@ fun ShowContentRegular(
 
         }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
+        item {
 
-            Column(
-                modifier = Modifier
-                    .padding(top = Design.Space.large)
-                    .padding(bottom = Design.Space.medium),
-                verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-
-                ArtworkOverview(
-                    overview = ArtworkOverviewContent.ShowOverview(
-                        description = fullShow.artwork.description.ifEmpty { null },
-                        genres = fullShow.genres,
-                    )
+            ArtworkOverview(
+                overview = ArtworkOverviewContent.ShowOverview(
+                    description = fullShow.artwork.description.ifEmpty { null },
+                    genres = fullShow.genres,
                 )
-
-                Text.Content.Title(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(Res.string.seasons),
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-            }
+            )
 
         }
 
-        items(items = fullShow.seasons, key = { it.season }) { season ->
+        item {
 
-            SeasonItem(
-                modifier = Modifier.fillMaxWidth(),
-                season = season,
-                episodes = fullShow.episodes.filter { it.season == season.season },
-                onClick = {
-                    sendIntent(
-                        ShowIntent.OnSeasonClick(
-                            season = season.season,
-                            rgb = it
-                        )
-                    )
-                },
-                onLongPress = { sendIntent(ShowIntent.ShowSeasonPreview(season = season)) }
+            SeasonsList(
+                fullShow = fullShow,
+                sendIntent = sendIntent
             )
 
         }
 
         if (people.isNotEmpty()) {
 
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            item {
 
                 PeopleList(people = people, onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) })
 

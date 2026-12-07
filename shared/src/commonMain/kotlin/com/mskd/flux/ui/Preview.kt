@@ -97,9 +97,7 @@ fun FluxThemePreview(
 
     CompositionLocalProvider(LocalAsyncImagePreviewHandler provides previewHandler) {
         FluxTheme(customization = customization) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                content()
-            }
+            content()
         }
     }
 

@@ -17,6 +17,7 @@ import com.mskd.flux.features.movie.presentation.MovieIntent
 import com.mskd.flux.features.movie.presentation.MoviePageDialog
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
 import com.mskd.flux.ui.theme.FluxTheme
 
@@ -35,15 +36,10 @@ fun MovieScreenContent(
         title = null,
         animatedTitle = true,
         actions = {
-            IconButton(
+            ScaffoldButton(
                 onClick = { showMenu = true },
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        contentDescription = "menu button"
-                    )
-                }
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "menu button"
             )
 
             MovieDropDownMenu(

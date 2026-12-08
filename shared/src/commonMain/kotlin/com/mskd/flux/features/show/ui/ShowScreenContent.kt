@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.PortraitPreview
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.plus
 import com.mskd.flux.ui.theme.FluxTheme
@@ -57,7 +59,7 @@ fun ShowScreenContent(
         onBackTap = { sendIntent(ShowIntent.OnBackTap) },
         actions = {
 
-            SmallButton(
+            ScaffoldButton(
                 onClick = { showMenu = true },
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = "menu button"

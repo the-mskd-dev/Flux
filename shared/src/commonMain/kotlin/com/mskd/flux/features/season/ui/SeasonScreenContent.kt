@@ -19,6 +19,7 @@ import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.ResetProgressDialog
 import com.mskd.flux.ui.components.buttons.ButtonEntry
+import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
@@ -49,15 +50,10 @@ fun SeasonScreenContent(
         title = if (isLargeScreen) null else content.title,
         animatedTitle = true,
         actions = {
-            IconButton(
+            ScaffoldButton(
                 onClick = { showMenu = true },
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        contentDescription = "menu button"
-                    )
-                }
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "menu button"
             )
 
             SeasonDropDownMenu(

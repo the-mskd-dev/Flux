@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,13 +21,13 @@ fun ScaffoldButton(
     contentDescription: String
 ) {
 
-    val containerColor = IconButtonDefaults.iconButtonColors().containerColor.copy(alpha = .1f)
-    val contentColor = IconButtonDefaults.iconButtonColors().contentColor
+    val containerColor = MaterialTheme.colorScheme.background.copy(alpha = .3f)
+    val contentColor = MaterialTheme.colorScheme.onBackground
 
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .size(44.dp)
+            .size(50.dp)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {

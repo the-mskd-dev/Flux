@@ -49,6 +49,7 @@ fun ShowContentRegular(
 
         item {
 
+            //TODO Put this in background
             ArtworkHeader(
                 modifier = Modifier.bleedHorizontal(
                     start = startPadding,

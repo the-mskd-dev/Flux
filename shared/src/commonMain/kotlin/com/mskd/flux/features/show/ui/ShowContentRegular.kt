@@ -88,13 +88,9 @@ fun ShowContentRegular(
 
         }
 
-        if (people.isNotEmpty()) {
+        item {
 
-            item {
-
-                PeopleList(people = people, onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) })
-
-            }
+            PeopleList(people = people, onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) })
 
         }
 

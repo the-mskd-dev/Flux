@@ -1,9 +1,11 @@
 package com.mskd.flux.features.people.ui.components.people
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
@@ -18,8 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Person
+import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.dimensions.itemWidthFor
 import com.mskd.flux.ui.image.rememberIconPlaceholderPainter
@@ -35,9 +41,10 @@ fun PeopleList(
     onClick: (Person) -> Unit = {}
 ) {
 
+    if (people.isEmpty())
+        return
+
     val placeholder = rememberIconPlaceholderPainter(icon = Res.drawable.ic_person)
-    var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
-    val density = LocalDensity.current
 
     Column(
         modifier = Modifier,
@@ -54,14 +61,6 @@ fun PeopleList(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .onSizeChanged { size ->
-                    with(density) {
-                        itemWidth = itemWidthFor(
-                            screenWidthDp = size.width.toDp(),
-                            columns = 3
-                        )
-                    }
-                }
                 .bleedHorizontal(),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
             verticalAlignment = Alignment.Top,
@@ -71,9 +70,6 @@ fun PeopleList(
             items(items = people, key = { it.creditId }) { person ->
 
                 PeopleItem(
-                    modifier = Modifier
-                        .width(itemWidth)
-                        .widthIn(max = Design.Dimension.itemWidth),
                     person = person,
                     placeholder = placeholder,
                     onClick = { onClick(person) }
@@ -85,4 +81,20 @@ fun PeopleList(
 
     }
 
+}
+
+@Preview
+@Composable
+fun PeopleList_Preview() {
+    FluxThemePreview {
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = Design.Space.medium)
+        ) {
+            PeopleList(
+                people = PeopleMockup.all,
+                onClick = {}
+            )
+        }
+    }
 }

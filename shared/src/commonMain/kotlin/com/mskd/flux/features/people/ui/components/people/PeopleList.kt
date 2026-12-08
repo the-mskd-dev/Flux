@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Person
 import com.mskd.flux.mockups.PeopleMockup
@@ -38,6 +39,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PeopleList(
     people: List<Person>,
+    startPadding: Dp = 0.dp,
+    endPadding: Dp = 0.dp,
     onClick: (Person) -> Unit = {}
 ) {
 
@@ -45,6 +48,8 @@ fun PeopleList(
         return
 
     val placeholder = rememberIconPlaceholderPainter(icon = Res.drawable.ic_person)
+    val start = startPadding + Design.Space.medium
+    val end = endPadding + Design.Space.medium
 
     Column(
         modifier = Modifier,
@@ -61,10 +66,10 @@ fun PeopleList(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .bleedHorizontal(),
+                .bleedHorizontal(start = start, end = end),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
             verticalAlignment = Alignment.Top,
-            contentPadding = PaddingValues(horizontal = Design.Space.medium)
+            contentPadding = PaddingValues(start = start, end = end)
         ) {
 
             items(items = people, key = { it.creditId }) { person ->

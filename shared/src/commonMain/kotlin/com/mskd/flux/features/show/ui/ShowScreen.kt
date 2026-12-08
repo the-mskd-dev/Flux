@@ -6,10 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -39,17 +36,10 @@ import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.ErrorScreen
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.LoadingScreen
+import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
-import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
-import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.ic_eraser
-import flux.shared.generated.resources.ic_search
-import flux.shared.generated.resources.identification_select_data
-import flux.shared.generated.resources.more_info
 import flux.shared.generated.resources.oups_an_error_occured
-import flux.shared.generated.resources.reset_progress
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -138,15 +128,10 @@ fun ShowScreenContent(
         scrollBehavior = scrollBehavior,
         actions = {
 
-            IconButton(
+            SmallButton(
                 onClick = { showMenu = true },
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        contentDescription = "menu button"
-                    )
-                }
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "menu button"
             )
 
             ShowDropDownMenu(
@@ -159,21 +144,12 @@ fun ShowScreenContent(
         }
     ) { innerPadding ->
 
-        if (isLargeScreen) {
-            ShowContentLarge(
-                fullShow = fullShow,
-                people = people,
-                scaffoldInnerPadding = innerPadding,
-                sendIntent = sendIntent,
-            )
-        } else {
-            ShowContentRegular(
-                fullShow = fullShow,
-                people = people,
-                scaffoldInnerPadding = innerPadding,
-                sendIntent = sendIntent,
-            )
-        }
+        ShowContentRegular(
+            fullShow = fullShow,
+            people = people,
+            paddingValues = innerPadding,
+            sendIntent = sendIntent,
+        )
 
         (dialog as? ShowDialog.SeasonPreview)?.let {
             SeasonDialog(

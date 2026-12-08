@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Season
 import com.mskd.flux.features.show.presentation.ShowIntent
@@ -36,6 +38,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SeasonsList(
     fullShow: FullArtwork.FullShow,
+    startPadding: Dp = 0.dp,
+    endPadding: Dp = 0.dp,
     sendIntent: (ShowIntent) -> Unit
 ) {
 
@@ -44,6 +48,8 @@ fun SeasonsList(
     val columns = if (isLargeScreen) 5 else Design.itemsPerRow.seasons
     var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
     val density = LocalDensity.current
+    val start = startPadding + Design.Space.medium
+    val end = endPadding + Design.Space.medium
 
     Column(
         modifier = Modifier
@@ -68,9 +74,9 @@ fun SeasonsList(
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .bleedHorizontal(),
+                .bleedHorizontal(start = start, end = end),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
-            contentPadding = PaddingValues(horizontal = Design.Space.medium)
+            contentPadding = PaddingValues(start = start, end = end)
         ) {
 
             items(items = fullShow.seasons, key = { it.season } ) { season ->

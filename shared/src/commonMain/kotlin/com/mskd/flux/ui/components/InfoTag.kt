@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,16 +36,14 @@ fun InfoTag(
     textStyle: TextStyle = Text.Style.labelMedium(),
     backgroundColor: Color = MaterialTheme.colorScheme.tertiary,
     contentColor: Color = MaterialTheme.colorScheme.onTertiary,
+    paddingValues: PaddingValues = PaddingValues(vertical = Design.Space.small, horizontal = Design.Space.medium)
 ) {
 
     Row(
         modifier = Modifier
             .clip(CircleShape)
             .background(backgroundColor)
-            .padding(
-                vertical = Design.Space.small,
-                horizontal = Design.Space.medium
-            ),
+            .padding(paddingValues),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
     ) {

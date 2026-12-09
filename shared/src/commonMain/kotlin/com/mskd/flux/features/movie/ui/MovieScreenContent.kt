@@ -21,7 +21,6 @@ import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.MediaDetails
-import com.mskd.flux.ui.media.MediaDetailsHorizontal
 import com.mskd.flux.ui.media.OverviewItem
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res

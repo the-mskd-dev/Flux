@@ -3,6 +3,7 @@ package com.mskd.flux.ui.media
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -48,51 +49,26 @@ fun MediaDetails(media: Media) {
 
         media.releaseDate?.formattedText?.let {
 
-            InfoTag(
+            MediaDetailItem(
                 painter = painterResource(Res.drawable.ic_date),
                 text = it,
-                textStyle = Text.Style.labelSmall(),
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
 
         }
 
         if (media.duration > 0L) {
-            InfoTag(
+            MediaDetailItem(
                 painter = painterResource(Res.drawable.ic_time),
                 text = media.duration.coerceAtLeast(1_000L).timeDescription(),
-                textStyle = Text.Style.labelSmall(),
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
 
         if (media.artworkId != Artwork.UNKNOWN_ID) {
-
-            InfoTag(
+            MediaDetailItem(
                 painter = painterResource(Res.drawable.ic_star),
                 text = "${media.voteAverage.toRating}/10",
-                textStyle = Text.Style.labelSmall(),
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
-
         }
-
-    }
-
-}
-@Composable
-fun MediaDetailsHorizontal(media: Media) {
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
-    ) {
-
-        MediaDetailsItems(media = media)
 
     }
 
@@ -133,7 +109,6 @@ fun MediaDetailsItems(media: Media) {
         MediaDetailItem(
             painter = painterResource(Res.drawable.ic_date),
             text = it,
-            contentDescription = "release date icon"
         )
 
     }
@@ -142,7 +117,6 @@ fun MediaDetailsItems(media: Media) {
         MediaDetailItem(
             painter = painterResource(Res.drawable.ic_time),
             text = media.duration.coerceAtLeast(1_000L).timeDescription(),
-            contentDescription = "duration icon"
         )
     }
 
@@ -151,7 +125,6 @@ fun MediaDetailsItems(media: Media) {
         MediaDetailItem(
             painter = painterResource(Res.drawable.ic_rating),
             text = "${media.voteAverage.toRating}/10",
-            contentDescription = "rating icon"
         )
 
     }
@@ -162,39 +135,17 @@ fun MediaDetailsItems(media: Media) {
 fun MediaDetailItem(
     painter: Painter,
     text: String,
-    contentDescription: String
 ) {
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall)
-    ) {
+    InfoTag(
+        painter = painter,
+        text = text,
+        textStyle = Text.Style.labelSmall(),
+        backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        paddingValues = PaddingValues(vertical = Design.Space.extraSmall, horizontal = Design.Space.small)
+    )
 
-
-        Icon(
-            modifier = Modifier.size(12.dp),
-            painter = painter,
-            tint = MaterialTheme.colorScheme.secondary,
-            contentDescription = contentDescription
-        )
-
-        Text.Card.Label(
-            text = text,
-            color = MaterialTheme.colorScheme.secondary
-        )
-
-    }
-
-}
-
-@Preview
-@Composable
-fun MediaDetailsHorizontal_Preview() {
-    FluxTheme {
-        MediaDetailsHorizontal(
-            media = MediaMockups.episode1
-        )
-    }
 }
 
 @Preview
@@ -203,16 +154,6 @@ fun MediaDetailsVertical_Preview() {
     FluxTheme {
         MediaDetailsVertical(
             media = MediaMockups.episode1
-        )
-    }
-}
-
-@Preview
-@Composable
-fun MediaDetailsHorizontal_Unknown_Preview() {
-    FluxTheme {
-        MediaDetailsHorizontal(
-            media = MediaMockups.unknownEpisode
         )
     }
 }

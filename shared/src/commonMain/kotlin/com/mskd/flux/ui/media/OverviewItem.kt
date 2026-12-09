@@ -145,7 +145,7 @@ fun OverviewItem_Preview_Movie() {
         OverviewItem(
             title = stringResource(Res.string.summary),
             description = MediaMockups.movie.description,
-            subtitle = { MediaDetailsHorizontal(media = MediaMockups.movie) }
+            subtitle = { MediaDetails(media = MediaMockups.movie) }
         )
     }
 }

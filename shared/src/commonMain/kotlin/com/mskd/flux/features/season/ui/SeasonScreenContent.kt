@@ -27,7 +27,6 @@ import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.EpisodesDetails
 import com.mskd.flux.ui.media.MediaDetails
-import com.mskd.flux.ui.media.MediaDetailsHorizontal
 import com.mskd.flux.ui.media.OverviewItem
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu

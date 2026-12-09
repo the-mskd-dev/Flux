@@ -27,7 +27,7 @@ import com.mskd.flux.ui.blurContent
 import com.mskd.flux.ui.blurText
 import com.mskd.flux.ui.components.buttons.ReadMoreButton
 import com.mskd.flux.ui.grayScale
-import com.mskd.flux.ui.media.MediaDetailsHorizontal
+import com.mskd.flux.ui.media.MediaDetails
 import com.mskd.flux.ui.media.MediaDetailsVertical
 import com.mskd.flux.ui.media.MediaThumbnail
 import com.mskd.flux.ui.text.Text
@@ -97,7 +97,7 @@ fun EpisodeItemLarge(
             if (episode.isUnknown) {
                 MediaDetailsVertical(media = episode)
             } else {
-                MediaDetailsHorizontal(media = episode)
+                MediaDetails(media = episode)
             }
 
             Text.Card.Body(

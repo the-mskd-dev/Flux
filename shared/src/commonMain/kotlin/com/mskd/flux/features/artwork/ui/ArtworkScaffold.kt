@@ -26,7 +26,7 @@ fun ArtworkScaffold(
     selectedMedia: Media? = null,
     pageType: ArtworkPageType,
     onBack: () -> Unit,
-    onImageClick: () -> Unit,
+    onImageClick: () -> Unit = {},
     hideSpoil: Boolean = false,
     topBarActions: @Composable (RowScope.() -> Unit),
     buttons: @Composable ((Modifier) -> Unit)? = null,
@@ -47,7 +47,7 @@ fun ArtworkScaffold(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.large),
             contentPadding = innerPadding.plus(
                 includeTop = false,
                 horizontal = Design.Space.medium,

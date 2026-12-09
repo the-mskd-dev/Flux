@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.mskd.flux.core.model.artwork.Episode
@@ -29,7 +30,6 @@ fun LazyListScope.episodeList(
     expandedEpisodeId: Long?,
     spoilerEpisodeIds: Set<Long>,
     blurredEpisodeIds: Set<Long>,
-    titleColor: Color,
     actions: EpisodeActions,
 ) {
 
@@ -42,7 +42,7 @@ fun LazyListScope.episodeList(
             Text.Content.Title(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.episodes),
-                color = titleColor
+                color = MaterialTheme.colorScheme.onBackground
             )
 
         }

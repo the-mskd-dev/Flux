@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.mskd.flux.ui.motion.expressivePress
 
 @Composable
 fun ScaffoldButton(
@@ -26,6 +27,7 @@ fun ScaffoldButton(
 
     Box(
         modifier = Modifier
+            .expressivePress()
             .clip(CircleShape)
             .size(50.dp)
             .clickable { onClick() },

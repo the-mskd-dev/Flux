@@ -56,7 +56,6 @@ private fun ArtworkOverviewItem(
                 title = stringResource(Res.string.summary),
                 description = overview.movie.description,
                 subtitle = { MediaDetailsHorizontal(overview.movie) },
-                topDetails = { GenresTags(genres = overview.genres) }
             )
         }
 
@@ -90,7 +89,6 @@ private fun ArtworkOverviewItem(
                 modifier = modifier,
                 title = stringResource(Res.string.summary),
                 description = overview.description ?: stringResource(Res.string.no_summary),
-                topDetails = { GenresTags(genres = overview.genres) }
             )
         }
 

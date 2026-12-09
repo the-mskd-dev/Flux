@@ -13,6 +13,7 @@ import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
 import com.mskd.flux.features.artwork.ui.composables.ArtworkDialogs
 import com.mskd.flux.features.artwork.ui.composables.ArtworkOverview
+import com.mskd.flux.features.artwork.ui.composables.GenresList
 import com.mskd.flux.features.movie.presentation.MovieContent
 import com.mskd.flux.features.movie.presentation.MovieIntent
 import com.mskd.flux.features.movie.presentation.MoviePageDialog
@@ -60,7 +61,17 @@ fun MovieScreenContent(
                 onChangeWatchStatus = { sendIntent(MovieIntent.ChangeWatchStatus(media = it)) },
             )
         },
-    ) { _, _ ->
+    ) { startPadding, endPadding ->
+
+        item {
+
+            GenresList(
+                genres = content.fullMovie.genres,
+                startPadding = startPadding,
+                endPadding = endPadding,
+            )
+
+        }
 
         item {
             // A movie description is never a spoiler
@@ -72,8 +83,15 @@ fun MovieScreenContent(
             )
         }
 
-        if (content.people.isNotEmpty()) {
-            item { PeopleList(people = content.people, onClick = { sendIntent(MovieIntent.OnPersonClick(person = it)) }) }
+        item {
+
+            PeopleList(
+                people = content.people,
+                startPadding = startPadding,
+                endPadding = endPadding,
+                onClick = { sendIntent(MovieIntent.OnPersonClick(person = it)) }
+            )
+
         }
 
     }

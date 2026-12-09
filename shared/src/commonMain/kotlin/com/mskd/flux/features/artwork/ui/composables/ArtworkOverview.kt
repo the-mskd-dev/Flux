@@ -73,17 +73,6 @@ private fun ArtworkOverviewItem(
             )
         }
 
-        is ArtworkOverviewContent.Summary -> {
-            OverviewItem(
-                modifier = modifier,
-                title = stringResource(Res.string.summary),
-                description = overview.description ?: stringResource(Res.string.no_summary),
-                isSpoiler = isSpoiler,
-                isBlurred = isBlurred,
-                onToggleSpoiler = onToggleSpoiler,
-            )
-        }
-
         is ArtworkOverviewContent.ShowOverview -> {
             OverviewItem(
                 modifier = modifier,
@@ -114,14 +103,6 @@ fun ArtworkOverview_Movie_Preview() {
 fun ArtworkOverview_Episode_Preview() {
     FluxTheme {
         ArtworkOverview(overview = ArtworkOverviewContent.EpisodeOverview(episode = MediaMockups.episode1))
-    }
-}
-
-@FluxPreview
-@Composable
-fun ArtworkOverview_Summary_Preview() {
-    FluxTheme {
-        ArtworkOverview(overview = ArtworkOverviewContent.Summary(description = MediaMockups.season1.description))
     }
 }
 

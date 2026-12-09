@@ -457,14 +457,6 @@ class SeasonViewModelTest : FunSpec({
 
         val started = MediaMockups.episodes.map { if (it.id == MediaMockups.episode1.id) it.copy(status = Status.WATCHED) else it }
 
-        test("a season entirely to watch shows its description, masked as a spoiler") {
-            open()
-            val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.Summary(MediaMockups.season1.description)
-            content.isOverviewSpoiler shouldBe true
-            content.isOverviewBlurred shouldBe true
-        }
-
         test("toggling reveals then hides the season description") {
             open()
             viewModel.uiState.test {
@@ -497,25 +489,6 @@ class SeasonViewModelTest : FunSpec({
             val content = loaded()
             content.overview shouldBe ArtworkOverviewContent.EpisodeOverview(episodes[0])
             content.isOverviewBlurred shouldBe false
-        }
-
-        test("a season entirely watched shows its description, readable") {
-            open(episodes = MediaMockups.episodes.map { it.copy(status = Status.WATCHED) })
-            val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.Summary(MediaMockups.season1.description)
-            content.isOverviewBlurred shouldBe false
-        }
-
-        test("a season without description falls back to the readable show description") {
-            open(seasons = listOf(MediaMockups.season1.copy(description = "")))
-            val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.Summary("Show description")
-            content.isOverviewBlurred shouldBe false
-        }
-
-        test("no description at all yields no summary") {
-            open(seasons = listOf(MediaMockups.season1.copy(description = "")), description = "")
-            loaded().overview shouldBe ArtworkOverviewContent.Summary(null)
         }
 
         test("the season description is readable when the option is disabled") {

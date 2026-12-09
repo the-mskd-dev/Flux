@@ -10,8 +10,7 @@ import kotlinx.collections.immutable.ImmutableList
 sealed interface ArtworkOverviewContent {
     data class MovieOverview(val movie: Movie, val genres: ImmutableList<Genre>) : ArtworkOverviewContent
     data class EpisodeOverview(val episode: Episode) : ArtworkOverviewContent
-    /** [description] is null when there is no summary to show. */
-    data class Summary(val description: String?) : ArtworkOverviewContent
+
     /** Summary of a whole Show, with its genres. [description] is null when there is no summary to show. */
     data class ShowOverview(val description: String?, val genres: ImmutableList<Genre>) : ArtworkOverviewContent
 }

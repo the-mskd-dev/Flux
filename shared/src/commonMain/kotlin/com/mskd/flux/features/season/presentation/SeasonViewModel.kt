@@ -137,14 +137,14 @@ class SeasonViewModel(
             ?: episodes.firstEpisodeToWatch()
             ?: return State.Error()
 
-        val overview = resolveOverview(fullShow, episodes, selectedEpisode)
+        val overview = ArtworkOverviewContent.EpisodeOverview(episode = selectedEpisode)
         val spoilerIds = resolveSpoilerEpisodeIds(episodes, blurSpoilers)
         val readableIds = userState.revealedEpisodeIds + listOfNotNull(userState.expandedEpisodeId)
         val blurredIds = (spoilerIds - readableIds).toImmutableSet()
         // An Episode shown in ArtworkOverview shares its revealed state with the Episode itself.
-        val overviewEpisodeId = (overview as? ArtworkOverviewContent.EpisodeOverview)?.episode?.id
-        val isOverviewSpoiler = if (overviewEpisodeId != null) overviewEpisodeId in spoilerIds else isSeasonOverviewSpoiler(fullShow, episodes, blurSpoilers)
-        val isOverviewBlurred = if (overviewEpisodeId != null) overviewEpisodeId in blurredIds else isOverviewSpoiler && !userState.isOverviewRevealed
+        val overviewEpisodeId = overview.episode.id
+        val isOverviewSpoiler = overviewEpisodeId in spoilerIds
+        val isOverviewBlurred = overviewEpisodeId in blurredIds
 
         return State.Content(
             SeasonContent(
@@ -164,36 +164,12 @@ class SeasonViewModel(
         )
     }
 
-    /** Only a Season description whose Episode are all still to watch is a spoiler. */
-    private fun isSeasonOverviewSpoiler(fullShow: FullArtwork.FullShow, episodes: List<Episode>, blurSpoilers: Boolean): Boolean {
-        if (!blurSpoilers) return false
-        if (fullShow.season(season)?.description.isNullOrEmpty()) return false
-        val known = episodes.filter { !it.isUnknown }
-        return known.isNotEmpty() && known.all { it.status == Status.TO_WATCH }
-    }
-
     private fun resolveSpoilerEpisodeIds(episodes: List<Episode>, blurSpoilers: Boolean): ImmutableSet<Long> {
         if (!blurSpoilers) return persistentSetOf()
         return episodes
             .filter { it.status == Status.TO_WATCH && !it.isUnknown }
             .map { it.id }
             .toImmutableSet()
-    }
-
-    private fun resolveOverview(
-        fullShow: FullArtwork.FullShow,
-        episodes: List<Episode>,
-        selectedEpisode: Episode,
-    ): ArtworkOverviewContent {
-        val seasonStarted = episodes.any { it.status != Status.TO_WATCH }
-        val seasonFinished = episodes.all { it.status == Status.WATCHED }
-        return if ((selectedEpisode.status == Status.IS_WATCHING || seasonStarted) && !seasonFinished) {
-            ArtworkOverviewContent.EpisodeOverview(episode = selectedEpisode)
-        } else {
-            val description = fullShow.season(season)?.description?.takeIf { it.isNotEmpty() }
-                ?: fullShow.artwork.description.takeIf { it.isNotEmpty() }
-            ArtworkOverviewContent.Summary(description = description)
-        }
     }
 
     /** While the selected Episode is a Spoiler, its Artwork image reveals / hides it instead of opening the Gallery. */

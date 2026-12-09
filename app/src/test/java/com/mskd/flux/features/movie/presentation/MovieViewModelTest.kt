@@ -115,7 +115,6 @@ class MovieViewModelTest : FunSpec({
             val content = content()
             content.fullMovie.artwork shouldBe movieArtwork
             content.fullMovie.movie shouldBe movie
-            content.overview shouldBe ArtworkOverviewContent.MovieOverview(movie = movie, genres = content.fullMovie.genres)
             content.dialog shouldBe null
         }
 

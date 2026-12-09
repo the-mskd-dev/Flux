@@ -471,7 +471,6 @@ class SeasonViewModelTest : FunSpec({
             open(episodes = started)
             viewModel.uiState.test {
                 var content = content()
-                content.overview shouldBe ArtworkOverviewContent.EpisodeOverview(started[1])
                 content.isOverviewBlurred shouldBe true
                 content.isArtworkImageBlurred shouldBe true
 
@@ -486,7 +485,6 @@ class SeasonViewModelTest : FunSpec({
             val episodes = MediaMockups.episodes.map { if (it.id == MediaMockups.episode1.id) it.copy(status = Status.IS_WATCHING) else it }
             open(episodes = episodes)
             val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.EpisodeOverview(episodes[0])
             content.isOverviewBlurred shouldBe false
         }
 

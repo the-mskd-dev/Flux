@@ -73,14 +73,10 @@ fun ReadMoreButton(
         horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
     ) {
 
-        AnimatedContent(
-            targetState = text
-        ) { state ->
-            Text.Button.Default(
-                text = state,
-                color = MaterialTheme.colorScheme.tertiary
-            )
-        }
+        Text.Button.Default(
+            text = text,
+            color = MaterialTheme.colorScheme.tertiary
+        )
 
         Icon(
             modifier = Modifier.rotate(degrees),

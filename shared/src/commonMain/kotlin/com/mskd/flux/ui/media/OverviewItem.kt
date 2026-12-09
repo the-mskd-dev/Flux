@@ -91,11 +91,7 @@ fun OverviewItem(
                         isBlurred = isHidden,
                         onToggle = onToggleSpoiler
                     )
-                    .blurText(blurred = isHidden)
-                    .expressiveContentSize(
-                        alignment = Alignment.TopStart,
-                        clip = true,
-                    ),
+                    .blurText(blurred = isHidden),
                 text = description.ifEmpty { stringResource(Res.string.no_summary) },
                 textAlign = TextAlign.Left,
                 color = MaterialTheme.colorScheme.onSurface,

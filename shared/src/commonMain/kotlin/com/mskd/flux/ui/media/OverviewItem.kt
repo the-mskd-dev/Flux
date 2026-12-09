@@ -169,7 +169,7 @@ fun OverviewItem_Preview_Episode() {
             title = MediaMockups.episode1.title,
             description = MediaMockups.episode1.description,
             topDetails = { EpisodesDetails(episode = MediaMockups.episode1) },
-            subtitle = { MediaDetailsHorizontal(media = MediaMockups.episode1) }
+            subtitle = { MediaDetails(media = MediaMockups.episode1) }
         )
     }
 }

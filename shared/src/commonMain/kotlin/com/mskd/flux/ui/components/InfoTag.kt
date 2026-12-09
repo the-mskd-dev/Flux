@@ -32,7 +32,7 @@ import org.jetbrains.compose.resources.painterResource
 fun InfoTag(
     text: String,
     painter: Painter? = null,
-    textStyle: TextStyle = Text.Style.buttonChip(),
+    textStyle: TextStyle = Text.Style.labelMedium(),
     backgroundColor: Color = MaterialTheme.colorScheme.tertiary,
     contentColor: Color = MaterialTheme.colorScheme.onTertiary,
 ) {

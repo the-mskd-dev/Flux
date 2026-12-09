@@ -40,7 +40,7 @@ fun GenresList(
         items(items = genres, key = { it.id }) { genre ->
             InfoTag(
                 text = genre.name,
-                textStyle = Text.Style.cardLabel(),
+                textStyle = Text.Style.labelMedium(),
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )

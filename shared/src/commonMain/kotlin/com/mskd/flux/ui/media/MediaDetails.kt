@@ -2,6 +2,7 @@ package com.mskd.flux.ui.media
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -18,6 +19,7 @@ import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.InfoTag
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.extensions.formattedText
@@ -28,12 +30,59 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.episode
 import flux.shared.generated.resources.ic_date
 import flux.shared.generated.resources.ic_rating
+import flux.shared.generated.resources.ic_star
 import flux.shared.generated.resources.ic_time
 import flux.shared.generated.resources.season
 import flux.shared.generated.resources.season_and_episode
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+@Composable
+fun MediaDetails(media: Media) {
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
+    ) {
+
+        media.releaseDate?.formattedText?.let {
+
+            InfoTag(
+                painter = painterResource(Res.drawable.ic_date),
+                text = it,
+                textStyle = Text.Style.labelSmall(),
+                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+
+        }
+
+        if (media.duration > 0L) {
+            InfoTag(
+                painter = painterResource(Res.drawable.ic_time),
+                text = media.duration.coerceAtLeast(1_000L).timeDescription(),
+                textStyle = Text.Style.labelSmall(),
+                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+
+        if (media.artworkId != Artwork.UNKNOWN_ID) {
+
+            InfoTag(
+                painter = painterResource(Res.drawable.ic_star),
+                text = "${media.voteAverage.toRating}/10",
+                textStyle = Text.Style.labelSmall(),
+                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+
+        }
+
+    }
+
+}
 @Composable
 fun MediaDetailsHorizontal(media: Media) {
 
@@ -77,7 +126,6 @@ fun MediaDetailsVertical(media: Media) {
 }
 
 @Composable
-
 fun MediaDetailsItems(media: Media) {
 
     media.releaseDate?.formattedText?.let {

@@ -20,6 +20,7 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
+import com.mskd.flux.ui.media.MediaDetails
 import com.mskd.flux.ui.media.MediaDetailsHorizontal
 import com.mskd.flux.ui.media.OverviewItem
 import com.mskd.flux.ui.theme.FluxTheme
@@ -80,7 +81,7 @@ fun MovieScreenContent(
             OverviewItem(
                 title = stringResource(Res.string.summary),
                 description = content.fullMovie.movie.description,
-                subtitle = { MediaDetailsHorizontal(content.fullMovie.movie) },
+                subtitle = { MediaDetails(content.fullMovie.movie) },
             )
         }
 

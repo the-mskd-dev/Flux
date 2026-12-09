@@ -96,7 +96,6 @@ fun ShowScreenContent(
                             end = endPadding,
                         ),
                     fullArtwork = fullShow,
-                    showTitle = true,
                     pageType = ArtworkPageType.SHOW,
                     onImageClick = { sendIntent(ShowIntent.OnArtworkImageClick) },
                 )

@@ -45,9 +45,9 @@ fun SeasonContentLarge(
             ArtworkImage(
                 modifier = Modifier.fillMaxSize(),
                 fullArtwork = content.fullShow,
-                currentMedia = content.selectedEpisode,
+                selectedMedia = content.selectedEpisode,
                 orientation = Orientation.Horizontal,
-                isBlurred = content.isArtworkImageBlurred,
+                hideSpoil = content.isArtworkImageBlurred,
                 pageType = ArtworkPageType.SEASON,
                 onClick = { sendIntent(SeasonIntent.OnArtworkImageClick) }
             )

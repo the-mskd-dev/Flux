@@ -46,9 +46,9 @@ import com.mskd.flux.utils.extensions.tmdbImage
 fun ArtworkImage(
     modifier: Modifier,
     fullArtwork: FullArtwork,
-    currentMedia: Media? = null,
+    selectedMedia: Media? = null,
     orientation: Orientation = Orientation.Vertical,
-    isBlurred: Boolean = false,
+    hideSpoil: Boolean = false,
     /** Page showing the image: with the user setting, it decides whether the blurred header is used. */
     pageType: ArtworkPageType,
     onClick: (() -> Unit)? = null
@@ -64,9 +64,9 @@ fun ArtworkImage(
         ArtworkHeaderMode.NORMAL -> ArtworkImageFull(
             modifier = clickableModifier,
             fullArtwork = fullArtwork,
-            currentMedia = currentMedia,
+            selectedMedia = selectedMedia,
             orientation = orientation,
-            isBlurred = isBlurred
+            hideSpoil = hideSpoil
         )
     }
 
@@ -76,12 +76,12 @@ fun ArtworkImage(
 fun ArtworkImageFull(
     modifier: Modifier,
     fullArtwork: FullArtwork,
-    currentMedia: Media? = null,
+    selectedMedia: Media? = null,
     orientation: Orientation = Orientation.Vertical,
-    isBlurred: Boolean = false
+    hideSpoil: Boolean = false
 ) {
 
-    val episode = currentMedia as? Episode
+    val episode = selectedMedia as? Episode
     val imagePath = episode?.imagePath ?: fullArtwork.artwork.artworkImagePath(ArtworkHeaderMode.NORMAL)
     var imageSize by remember { mutableIntStateOf(0) }
 
@@ -91,7 +91,7 @@ fun ArtworkImageFull(
             modifier = Modifier
                 .matchParentSize()
                 // Stronger than the Episode thumbnails: the image is much larger, a light blur still shows the scene.
-                .blurContent(blurred = isBlurred, radius = 24.dp)
+                .blurContent(blurred = hideSpoil, radius = 24.dp)
                 .alpha(.8f),
             path = imagePath,
             contentDescription = "background ${fullArtwork.artwork.title}"
@@ -206,7 +206,7 @@ fun ArtworkImage_Full_Preview() {
         ArtworkImageFull(
             modifier = Modifier.aspectRatio(6f / 5f),
             fullArtwork = MediaMockups.fullShow,
-            currentMedia = MediaMockups.fullShow.episodes.first(),
+            selectedMedia = MediaMockups.fullShow.episodes.first(),
         )
     }
 }

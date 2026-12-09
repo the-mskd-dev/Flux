@@ -51,12 +51,9 @@ fun SeasonContentRegular(
             ArtworkHeader(
                 modifier = Modifier.fillMaxWidth(),
                 fullArtwork = content.fullShow,
-                currentMedia = content.selectedEpisode,
-                showTitle = false,
+                selectedMedia = content.selectedEpisode,
                 pageType = ArtworkPageType.SEASON,
-                isImageBlurred = content.isArtworkImageBlurred,
-                // The content is already inset by the page padding
-                titleHorizontalMargin = Design.Space.medium * 2,
+                hideSpoil = content.isArtworkImageBlurred,
                 onImageClick = { sendIntent(SeasonIntent.OnArtworkImageClick) },
                 buttons = { modifier ->
                     ArtworkButtons(

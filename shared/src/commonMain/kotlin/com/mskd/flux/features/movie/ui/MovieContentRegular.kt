@@ -49,12 +49,9 @@ fun MovieContentRegular(
             ArtworkHeader(
                 modifier = Modifier.fillMaxWidth(),
                 fullArtwork = content.fullMovie,
-                currentMedia = content.fullMovie.movie,
-                showTitle = true,
+                selectedMedia = content.fullMovie.movie,
                 pageType = ArtworkPageType.MOVIE,
-                isImageBlurred = false,
-                // The content is already inset by the page padding
-                titleHorizontalMargin = Design.Space.medium * 2,
+                hideSpoil = false,
                 onImageClick = { sendIntent(MovieIntent.OnArtworkImageClick) },
                 buttons = { modifier ->
                     ArtworkButtons(

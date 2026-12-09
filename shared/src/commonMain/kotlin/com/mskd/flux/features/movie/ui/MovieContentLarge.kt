@@ -44,9 +44,9 @@ fun MovieContentLarge(
             ArtworkImage(
                 modifier = Modifier.fillMaxSize(),
                 fullArtwork = content.fullMovie,
-                currentMedia = content.fullMovie.movie,
+                selectedMedia = content.fullMovie.movie,
                 orientation = Orientation.Horizontal,
-                isBlurred = false,
+                hideSpoil = false,
                 pageType = ArtworkPageType.MOVIE,
                 onClick = { sendIntent(MovieIntent.OnArtworkImageClick) }
             )

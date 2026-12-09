@@ -32,12 +32,12 @@ import com.mskd.flux.features.player.fake.spannedText
 import com.mskd.flux.features.player.fake.stubSpannedStringValueOf
 import com.mskd.flux.features.player.fake.styleSpan
 import com.mskd.flux.features.player.fake.underlineSpan
+import com.mskd.flux.utils.extensions.minToMs
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.external_subtitle
 import flux.shared.generated.resources.season_and_episode
 import flux.shared.generated.resources.track
 import io.kotest.core.spec.style.FunSpec
-import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize

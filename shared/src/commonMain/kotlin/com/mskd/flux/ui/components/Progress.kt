@@ -43,8 +43,8 @@ fun ProgressStatusBar(
             modifier = Modifier
                 .height(8.dp)
                 .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.tertiary,
-            trackColor = MaterialTheme.colorScheme.tertiaryContainer,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            trackColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .3f),
             progress = progress,
             gapSize = 0.dp,
             strokeCap = strokeCap,

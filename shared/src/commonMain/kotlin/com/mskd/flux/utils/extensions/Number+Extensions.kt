@@ -1,7 +1,6 @@
 package com.mskd.flux.utils.extensions
 
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 fun Long.timeDescription(withoutSeconds: Boolean = false) : String {

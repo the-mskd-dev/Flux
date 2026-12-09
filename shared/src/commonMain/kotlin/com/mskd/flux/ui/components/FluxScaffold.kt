@@ -16,9 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -37,7 +34,6 @@ import com.mskd.flux.ui.blur.ProgressiveBlur
 import com.mskd.flux.ui.blurBackground
 import com.mskd.flux.ui.blurForeground
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
-import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.motion.animateAlphaState
 import com.mskd.flux.ui.text.Text
 import dev.chrisbanes.haze.rememberHazeState

@@ -171,7 +171,7 @@ fun SeasonScreenContent_Preview() {
                 season = 1,
                 episodes = fullShow.episodes,
                 selectedEpisode = fullShow.episodes.firstEpisode,
-                overview = ArtworkOverviewContent.Summary(fullShow.artwork.description),
+                overview = ArtworkOverviewContent.EpisodeOverview(fullShow.episodes.firstEpisode),
                 isOverviewSpoiler = false,
                 isOverviewBlurred = false,
                 expandedEpisodeId = null,

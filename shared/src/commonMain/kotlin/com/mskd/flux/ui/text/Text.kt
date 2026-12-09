@@ -55,7 +55,7 @@ object Text {
         @Composable
         fun dialogBody() = MaterialTheme.typography.bodyMedium
         @Composable
-        fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+        fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum").copy(fontWeight = FontWeight.W500)
         @Composable
         fun buttonNavigationBarItem() = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.W500)
         @Composable

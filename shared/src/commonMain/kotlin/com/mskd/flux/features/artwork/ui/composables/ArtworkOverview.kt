@@ -28,26 +28,6 @@ fun ArtworkOverview(
     onToggleSpoiler: () -> Unit = {},
 ) {
 
-    // The Show page draws its overview without the card the other pages use.
-    if (overview is ArtworkOverviewContent.ShowOverview) {
-        ArtworkOverviewItem(overview, modifier, isSpoiler, isBlurred, onToggleSpoiler)
-    } else {
-        Card(modifier = modifier, shape = Design.shapes.corners) {
-            ArtworkOverviewItem(overview, Modifier, isSpoiler, isBlurred, onToggleSpoiler)
-        }
-    }
-
-}
-
-@Composable
-private fun ArtworkOverviewItem(
-    overview: ArtworkOverviewContent,
-    modifier: Modifier,
-    isSpoiler: Boolean,
-    isBlurred: Boolean,
-    onToggleSpoiler: () -> Unit,
-) {
-
     when (overview) {
 
         is ArtworkOverviewContent.MovieOverview -> {

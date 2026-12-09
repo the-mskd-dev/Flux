@@ -81,27 +81,6 @@ fun SeasonScreenContent(
                 onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
                 onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
             )
-        },
-        dialogs = {
-
-            FluxDialog(
-                isVisible = content.dialog is SeasonPageDialog.EpisodeStatusConfirmation,
-                content = {
-                    Text.Content.Body(text = stringResource(Res.string.mark_previous_episodes_as_watched))
-                },
-                onDismiss = { sendIntent(SeasonIntent.CloseDialog) },
-                validate = ButtonEntry(
-                    text = stringResource(Res.string.validate),
-                    action = { sendIntent(SeasonIntent.MarkPreviousEpisodesAsWatched) }
-                ),
-            )
-
-            if (content.dialog is SeasonPageDialog.ResetProgressConfirmation) {
-                ResetProgressDialog(
-                    onValidate = { sendIntent(SeasonIntent.ResetProgress) },
-                    onDismiss = { sendIntent(SeasonIntent.CloseDialog) }
-                )
-            }
         }
     ) { _, _ ->
 
@@ -129,6 +108,25 @@ fun SeasonScreenContent(
             actions = seasonEpisodeActions(sendIntent),
         )
 
+    }
+
+    FluxDialog(
+        isVisible = content.dialog is SeasonPageDialog.EpisodeStatusConfirmation,
+        content = {
+            Text.Content.Body(text = stringResource(Res.string.mark_previous_episodes_as_watched))
+        },
+        onDismiss = { sendIntent(SeasonIntent.CloseDialog) },
+        validate = ButtonEntry(
+            text = stringResource(Res.string.validate),
+            action = { sendIntent(SeasonIntent.MarkPreviousEpisodesAsWatched) }
+        ),
+    )
+
+    if (content.dialog is SeasonPageDialog.ResetProgressConfirmation) {
+        ResetProgressDialog(
+            onValidate = { sendIntent(SeasonIntent.ResetProgress) },
+            onDismiss = { sendIntent(SeasonIntent.CloseDialog) }
+        )
     }
 
 }

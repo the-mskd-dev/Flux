@@ -70,25 +70,6 @@ fun ShowScreenContent(
                 sendIntent = sendIntent
             )
 
-        },
-        dialogs = {
-
-            (dialog as? ShowDialog.SeasonPreview)?.let {
-                SeasonDialog(
-                    season = it.season,
-                    sendIntent = sendIntent,
-                )
-            }
-
-            ArtworkDialogs(
-                artworkId = fullShow.artwork.id,
-                isIdentificationVisible = dialog is ShowDialog.Identification,
-                isResetProgressVisible = dialog is ShowDialog.ResetProgress,
-                onDismiss = { sendIntent(ShowIntent.CloseDialog) },
-                onIdentified = { artworkId, type -> sendIntent(ShowIntent.OnIdentified(artworkId = artworkId, type = type)) },
-                onResetProgress = { sendIntent(ShowIntent.ResetProgress) },
-            )
-
         }
     ) { startPadding, endPadding ->
 
@@ -126,6 +107,22 @@ fun ShowScreenContent(
         }
 
     }
+
+    (dialog as? ShowDialog.SeasonPreview)?.let {
+        SeasonDialog(
+            season = it.season,
+            sendIntent = sendIntent,
+        )
+    }
+
+    ArtworkDialogs(
+        artworkId = fullShow.artwork.id,
+        isIdentificationVisible = dialog is ShowDialog.Identification,
+        isResetProgressVisible = dialog is ShowDialog.ResetProgress,
+        onDismiss = { sendIntent(ShowIntent.CloseDialog) },
+        onIdentified = { artworkId, type -> sendIntent(ShowIntent.OnIdentified(artworkId = artworkId, type = type)) },
+        onResetProgress = { sendIntent(ShowIntent.ResetProgress) },
+    )
 
 }
 

@@ -30,7 +30,6 @@ fun ArtworkScaffold(
     hideSpoil: Boolean = false,
     topBarActions: @Composable (RowScope.() -> Unit),
     buttons: @Composable ((Modifier) -> Unit)? = null,
-    dialogs: @Composable () -> Unit = {},
     content: LazyListScope.(startPadding: Dp, endPadding: Dp) -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -75,7 +74,6 @@ fun ArtworkScaffold(
 
         }
 
-        dialogs()
-
     }
+
 }

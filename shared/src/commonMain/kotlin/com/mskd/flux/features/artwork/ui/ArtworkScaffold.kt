@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Media
@@ -24,19 +25,20 @@ fun ArtworkScaffold(
     fullArtwork: FullArtwork,
     selectedMedia: Media? = null,
     pageType: ArtworkPageType,
-    onBackTap: () -> Unit,
+    onBack: () -> Unit,
     onImageClick: () -> Unit,
     hideSpoil: Boolean = false,
     topBarActions: @Composable (RowScope.() -> Unit),
     buttons: @Composable ((Modifier) -> Unit)? = null,
-    content: LazyListScope.() -> Unit
+    dialogs: @Composable () -> Unit = {},
+    content: LazyListScope.(startPadding: Dp, endPadding: Dp) -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
 
     FluxScaffold(
         title = fullArtwork.artwork.title,
         animatedTitle = true,
-        onBackTap = onBackTap,
+        onBackTap = onBack,
         actions = topBarActions
     ) { innerPadding ->
 
@@ -69,9 +71,11 @@ fun ArtworkScaffold(
 
             }
 
-            content()
+            content(startPadding,endPadding)
 
         }
+
+        dialogs()
 
     }
 }

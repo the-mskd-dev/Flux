@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,7 @@ import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Person
 import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
+import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkDialogs
 import com.mskd.flux.features.artwork.ui.composables.ArtworkHeader
 import com.mskd.flux.features.artwork.ui.composables.ArtworkOverview
@@ -36,7 +36,6 @@ import com.mskd.flux.ui.PortraitPreview
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
-import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.plus
 import com.mskd.flux.ui.theme.FluxTheme
 
@@ -49,15 +48,14 @@ fun ShowScreenContent(
     sendIntent: (ShowIntent) -> Unit
 ) {
 
-    val layoutDirection = LocalLayoutDirection.current
-
     var showMenu by remember { mutableStateOf(false) }
 
-    FluxScaffold(
-        title = fullShow.artwork.title,
-        animatedTitle = true,
-        onBackTap = { sendIntent(ShowIntent.OnBackTap) },
-        actions = {
+    ArtworkScaffold(
+        fullArtwork = fullShow,
+        pageType = ArtworkPageType.SHOW,
+        onBack = { sendIntent(ShowIntent.OnBackTap) },
+        onImageClick = { sendIntent(ShowIntent.OnArtworkImageClick) },
+        topBarActions = {
 
             ScaffoldButton(
                 onClick = { showMenu = true },
@@ -72,86 +70,60 @@ fun ShowScreenContent(
                 sendIntent = sendIntent
             )
 
-        }
-    ) { innerPadding ->
+        },
+        dialogs = {
 
-        val startPadding = innerPadding.calculateStartPadding(layoutDirection)
-        val endPadding = innerPadding.calculateEndPadding(layoutDirection)
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
-            contentPadding = innerPadding.plus(
-                includeTop = false,
-                horizontal = Design.Space.medium,
-            ),
-        ) {
-
-            item {
-
-                ArtworkHeader(
-                    modifier = Modifier
-                        .bleedHorizontal(
-                            start = startPadding,
-                            end = endPadding,
-                        ),
-                    fullArtwork = fullShow,
-                    pageType = ArtworkPageType.SHOW,
-                    onImageClick = { sendIntent(ShowIntent.OnArtworkImageClick) },
+            (dialog as? ShowDialog.SeasonPreview)?.let {
+                SeasonDialog(
+                    season = it.season,
+                    sendIntent = sendIntent,
                 )
-
             }
 
-            item {
-
-                ArtworkOverview(
-                    overview = ArtworkOverviewContent.ShowOverview(
-                        description = fullShow.artwork.description.ifEmpty { null },
-                        genres = fullShow.genres,
-                    )
-                )
-
-            }
-
-            item {
-
-                SeasonsList(
-                    fullShow = fullShow,
-                    startPadding = startPadding,
-                    endPadding = endPadding,
-                    sendIntent = sendIntent
-                )
-
-            }
-
-            item {
-
-                PeopleList(
-                    people = people,
-                    startPadding = startPadding,
-                    endPadding = endPadding,
-                    onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) }
-                )
-
-            }
-
-        }
-
-        (dialog as? ShowDialog.SeasonPreview)?.let {
-            SeasonDialog(
-                season = it.season,
-                sendIntent = sendIntent,
+            ArtworkDialogs(
+                artworkId = fullShow.artwork.id,
+                isIdentificationVisible = dialog is ShowDialog.Identification,
+                isResetProgressVisible = dialog is ShowDialog.ResetProgress,
+                onDismiss = { sendIntent(ShowIntent.CloseDialog) },
+                onIdentified = { artworkId, type -> sendIntent(ShowIntent.OnIdentified(artworkId = artworkId, type = type)) },
+                onResetProgress = { sendIntent(ShowIntent.ResetProgress) },
             )
+
+        }
+    ) { startPadding, endPadding ->
+
+        item {
+
+            ArtworkOverview(
+                overview = ArtworkOverviewContent.ShowOverview(
+                    description = fullShow.artwork.description.ifEmpty { null },
+                    genres = fullShow.genres,
+                )
+            )
+
         }
 
-        ArtworkDialogs(
-            artworkId = fullShow.artwork.id,
-            isIdentificationVisible = dialog is ShowDialog.Identification,
-            isResetProgressVisible = dialog is ShowDialog.ResetProgress,
-            onDismiss = { sendIntent(ShowIntent.CloseDialog) },
-            onIdentified = { artworkId, type -> sendIntent(ShowIntent.OnIdentified(artworkId = artworkId, type = type)) },
-            onResetProgress = { sendIntent(ShowIntent.ResetProgress) },
-        )
+        item {
+
+            SeasonsList(
+                fullShow = fullShow,
+                startPadding = startPadding,
+                endPadding = endPadding,
+                sendIntent = sendIntent
+            )
+
+        }
+
+        item {
+
+            PeopleList(
+                people = people,
+                startPadding = startPadding,
+                endPadding = endPadding,
+                onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) }
+            )
+
+        }
 
     }
 

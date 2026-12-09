@@ -27,6 +27,7 @@ import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.episode
+import flux.shared.generated.resources.no_summary
 import flux.shared.generated.resources.season
 import flux.shared.generated.resources.summary
 import org.jetbrains.compose.resources.stringResource
@@ -71,7 +72,7 @@ fun OverviewItem(
                         .fillMaxWidth()
                         .blurText(blurred = isTitleSpoiler && isHidden),
                     text = title,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 subtitle()
@@ -92,9 +93,9 @@ fun OverviewItem(
                         alignment = Alignment.TopStart,
                         clip = true,
                     ),
-                text = description,
+                text = description.ifEmpty { stringResource(Res.string.no_summary) },
                 textAlign = TextAlign.Left,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = if (expanded) Int.MAX_VALUE else 4,
                 overflow = if (expanded) TextOverflow.Clip else TextOverflow.Ellipsis,
                 onTextLayout = { result ->

@@ -6,7 +6,6 @@ import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Person
 import com.mskd.flux.core.model.core.State
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -14,7 +13,6 @@ import kotlinx.collections.immutable.persistentListOf
 @Immutable
 data class MovieContent(
     val fullMovie: FullArtwork.FullMovie,
-    val overview: ArtworkOverviewContent.MovieOverview,
     val people: ImmutableList<Person> = persistentListOf(),
     val identification: IdentificationAvailability = IdentificationAvailability.HIDDEN,
     val dialog: MoviePageDialog? = null,

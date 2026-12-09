@@ -13,10 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.mskd.flux.core.model.artwork.ArtworkPageType
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
-import com.mskd.flux.features.artwork.ui.composables.ArtworkOverview
 import com.mskd.flux.features.artwork.ui.composables.episodeList
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
@@ -27,6 +25,9 @@ import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.ResetProgressDialog
 import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
+import com.mskd.flux.ui.media.EpisodesDetails
+import com.mskd.flux.ui.media.MediaDetailsHorizontal
+import com.mskd.flux.ui.media.OverviewItem
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem
@@ -81,10 +82,16 @@ fun SeasonScreenContent(
 
         item {
 
-            ArtworkOverview(
-                overview = content.overview,
+            val episode = content.selectedEpisode
+
+            OverviewItem(
+                title = episode.title,
+                description = episode.description,
+                topDetails = { EpisodesDetails(episode = episode) },
+                subtitle = { MediaDetailsHorizontal(media = episode) },
                 isSpoiler = content.isOverviewSpoiler,
                 isBlurred = content.isOverviewBlurred,
+                isTitleSpoiler = true,
                 onToggleSpoiler = { sendIntent(SeasonIntent.ToggleOverviewSpoiler) },
             )
 
@@ -171,7 +178,6 @@ fun SeasonScreenContent_Preview() {
                 season = 1,
                 episodes = fullShow.episodes,
                 selectedEpisode = fullShow.episodes.firstEpisode,
-                overview = ArtworkOverviewContent.EpisodeOverview(fullShow.episodes.firstEpisode),
                 isOverviewSpoiler = false,
                 isOverviewBlurred = false,
                 expandedEpisodeId = null,

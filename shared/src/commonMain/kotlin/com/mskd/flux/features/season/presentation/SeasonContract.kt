@@ -7,7 +7,6 @@ import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Season
 import com.mskd.flux.core.model.core.State
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
@@ -19,7 +18,6 @@ data class SeasonContent(
     /** The Episode of [season] only, sorted by number. */
     val episodes: ImmutableList<Episode>,
     val selectedEpisode: Episode,
-    val overview: ArtworkOverviewContent,
     val isOverviewSpoiler: Boolean = false,
     val isOverviewBlurred: Boolean = false,
     val expandedEpisodeId: Long? = null,

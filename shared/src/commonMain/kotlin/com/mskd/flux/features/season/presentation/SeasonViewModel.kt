@@ -8,7 +8,6 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.core.State
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.artwork.presentation.ArtworkViewModel
 import com.mskd.flux.features.catalog.domain.coordinator.CatalogSyncCoordinator
 import com.mskd.flux.features.player.domain.playback.PlaybackLaunch
@@ -137,12 +136,11 @@ class SeasonViewModel(
             ?: episodes.firstEpisodeToWatch()
             ?: return State.Error()
 
-        val overview = ArtworkOverviewContent.EpisodeOverview(episode = selectedEpisode)
         val spoilerIds = resolveSpoilerEpisodeIds(episodes, blurSpoilers)
         val readableIds = userState.revealedEpisodeIds + listOfNotNull(userState.expandedEpisodeId)
         val blurredIds = (spoilerIds - readableIds).toImmutableSet()
         // An Episode shown in ArtworkOverview shares its revealed state with the Episode itself.
-        val overviewEpisodeId = overview.episode.id
+        val overviewEpisodeId = selectedEpisode.id
         val isOverviewSpoiler = overviewEpisodeId in spoilerIds
         val isOverviewBlurred = overviewEpisodeId in blurredIds
 
@@ -152,7 +150,6 @@ class SeasonViewModel(
                 season = season,
                 episodes = episodes.toImmutableList(),
                 selectedEpisode = selectedEpisode,
-                overview = overview,
                 isOverviewSpoiler = isOverviewSpoiler,
                 isOverviewBlurred = isOverviewBlurred,
                 expandedEpisodeId = userState.expandedEpisodeId,
@@ -244,9 +241,8 @@ class SeasonViewModel(
 
     /** An Episode shown in ArtworkOverview is revealed as the Episode itself, Artwork image included. */
     private fun toggleOverviewSpoiler() {
-        when (val overview = seasonContent?.overview) {
-            is ArtworkOverviewContent.EpisodeOverview -> toggleEpisodeSpoiler(episode = overview.episode)
-            else -> _userState.update { it.copy(isOverviewRevealed = !it.isOverviewRevealed) }
+        seasonContent?.selectedEpisode?.let {
+            toggleEpisodeSpoiler(episode = it)
         }
     }
 

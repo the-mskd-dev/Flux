@@ -8,11 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.mskd.flux.core.model.artwork.ArtworkPageType
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
 import com.mskd.flux.features.artwork.ui.composables.ArtworkDialogs
-import com.mskd.flux.features.artwork.ui.composables.ArtworkOverview
 import com.mskd.flux.features.artwork.ui.composables.GenresList
 import com.mskd.flux.features.movie.presentation.MovieContent
 import com.mskd.flux.features.movie.presentation.MovieIntent
@@ -22,8 +20,13 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
+import com.mskd.flux.ui.media.MediaDetailsHorizontal
+import com.mskd.flux.ui.media.OverviewItem
 import com.mskd.flux.ui.theme.FluxTheme
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.summary
 import kotlinx.collections.immutable.toImmutableList
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MovieScreenContent(
@@ -74,12 +77,10 @@ fun MovieScreenContent(
         }
 
         item {
-            // A movie description is never a spoiler
-            ArtworkOverview(
-                overview = content.overview,
-                isSpoiler = false,
-                isBlurred = false,
-                onToggleSpoiler = {},
+            OverviewItem(
+                title = stringResource(Res.string.summary),
+                description = content.fullMovie.movie.description,
+                subtitle = { MediaDetailsHorizontal(content.fullMovie.movie) },
             )
         }
 
@@ -117,10 +118,6 @@ fun MovieScreenContent_Preview() {
         MovieScreenContent(
             content = MovieContent(
                 fullMovie = fullMovie,
-                overview = ArtworkOverviewContent.MovieOverview(
-                    movie = fullMovie.movie,
-                    genres = fullMovie.genres
-                ),
                 people = PeopleMockup.cast.toImmutableList(),
             ),
             sendIntent = {}

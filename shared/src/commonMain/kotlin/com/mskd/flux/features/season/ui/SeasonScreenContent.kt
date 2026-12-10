@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
-import com.mskd.flux.features.artwork.ui.composables.episodeList
+import com.mskd.flux.features.artwork.ui.composables.EpisodesList
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.features.season.presentation.SeasonPageDialog
@@ -78,7 +78,7 @@ fun SeasonScreenContent(
                 onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
             )
         }
-    ) { _, _ ->
+    ) { startPadding, endPadding ->
 
         item {
 
@@ -98,17 +98,19 @@ fun SeasonScreenContent(
         }
 
         item {
-            Spacer(modifier = Modifier.height(Design.Space.large))
-        }
 
-        episodeList(
-            episodes = content.episodes,
-            selectedMediaId = content.selectedEpisode.mediaId,
-            expandedEpisodeId = content.expandedEpisodeId,
-            spoilerEpisodeIds = content.spoilerEpisodeIds,
-            blurredEpisodeIds = content.blurredEpisodeIds,
-            actions = seasonEpisodeActions(sendIntent),
-        )
+            EpisodesList(
+                episodes = content.episodes,
+                selectedMediaId = content.selectedEpisode.mediaId,
+                expandedEpisodeId = content.expandedEpisodeId,
+                spoilerEpisodeIds = content.spoilerEpisodeIds,
+                blurredEpisodeIds = content.blurredEpisodeIds,
+                actions = seasonEpisodeActions(sendIntent),
+                startPadding = startPadding,
+                endPadding = endPadding,
+            )
+
+        }
 
     }
 

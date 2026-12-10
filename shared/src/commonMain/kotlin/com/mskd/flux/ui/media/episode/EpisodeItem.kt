@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,68 +46,54 @@ fun EpisodeItem(
     modifier: Modifier = Modifier,
     episode: Episode,
     isSelected: Boolean,
-    isExpanded: Boolean = false,
     isBlurred: Boolean = false,
-    isSpoiler: Boolean = false,
     onClick: (Episode) -> Unit,
-    onReadMoreTap: (Boolean) -> Unit = {},
-    onToggleSpoiler: () -> Unit = {},
     dropDownMenu: @Composable ((isVisible: Boolean, onDismissRequest: () -> Unit) -> Unit)? = null
 ) {
 
     var showMenu by remember { mutableStateOf(false) }
 
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier
     ) {
 
-        Column {
+        Box(
+            modifier = Modifier,
+            contentAlignment = Alignment.Center
+        ) {
 
-            Box(
+            MediaThumbnail(
                 modifier = Modifier
-                    .border(
-                        width = 4.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                        shape = Design.shapes.corners
-                    )
+                    .shadow(elevation = 20.dp, shape = Design.shapes.corners)
                     .clip(Design.shapes.corners)
-                    .padding(all = 6.dp),
-                contentAlignment = Alignment.Center
-            ) {
-
-                MediaThumbnail(
-                    modifier = Modifier
-                        .clip(Design.shapes.corners)
-                        .width(200.dp)
-                        .let { if (episode.isAvailable) it else it.grayScale() }
-                        .blurContent(blurred = isBlurred)
-                        .combinedClickable(
-                            onClick = { onClick(episode) },
-                            onLongClick = { showMenu = dropDownMenu != null }
-                        ),
-                    media = episode,
-                )
-
-                if (!episode.isAvailable) {
-                    FixedChip(
-                        text = stringResource(Res.string.content_unavailable),
-                        backgroundColor = MaterialTheme.colorScheme.errorContainer,
-                        textColor = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
-
-            }
-
-            EpisodeTitle(
-                episode = episode,
-                isSelected = isSelected,
-                isBlurred = isBlurred
+                    .width(200.dp)
+                    .let { if (episode.isAvailable) it else it.grayScale() }
+                    .blurContent(blurred = isBlurred)
+                    .combinedClickable(
+                        onClick = { onClick(episode) },
+                        onLongClick = { showMenu = dropDownMenu != null }
+                    ),
+                media = episode,
             )
+
+            if (!episode.isAvailable) {
+                FixedChip(
+                    text = stringResource(Res.string.content_unavailable),
+                    backgroundColor = MaterialTheme.colorScheme.errorContainer,
+                    textColor = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
 
         }
 
+        EpisodeTitle(
+            episode = episode,
+            isSelected = isSelected,
+            isBlurred = isBlurred
+        )
+
     }
+
 
     dropDownMenu?.invoke(
         showMenu,
@@ -154,24 +141,18 @@ fun EpisodeItem_Preview() {
             EpisodeItem(
                 episode = MediaMockups.episode1,
                 isSelected = false,
-                isExpanded = false,
-                onReadMoreTap = {},
                 onClick = {}
             )
 
             EpisodeItem(
                 episode = MediaMockups.episode1,
                 isSelected = true,
-                isExpanded = false,
-                onReadMoreTap = {},
                 onClick = {}
             )
 
             EpisodeItem(
                 episode = MediaMockups.episode1.copy(isAvailable = false),
                 isSelected = false,
-                isExpanded = false,
-                onReadMoreTap = {},
                 onClick = {}
             )
         }

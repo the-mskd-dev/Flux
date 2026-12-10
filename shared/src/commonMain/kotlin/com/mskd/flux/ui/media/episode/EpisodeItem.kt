@@ -1,17 +1,25 @@
 package com.mskd.flux.ui.media.episode
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -22,7 +30,10 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.PortraitPreview
+import com.mskd.flux.ui.blurContent
 import com.mskd.flux.ui.components.FixedChip
+import com.mskd.flux.ui.grayScale
+import com.mskd.flux.ui.media.MediaThumbnail
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.content_unavailable
 import flux.shared.generated.resources.spoiler_hidden
@@ -43,46 +54,64 @@ fun EpisodeItem(
     dropDownMenu: @Composable ((isVisible: Boolean, onDismissRequest: () -> Unit) -> Unit)? = null
 ) {
 
+    var showMenu by remember { mutableStateOf(false) }
+
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
 
-        if (Design.episodes.large) {
-            EpisodeItemLarge(
-                episode = episode,
-                isSelected = isSelected,
-                isExpanded = isExpanded,
-                isBlurred = isBlurred,
-                isSpoiler = isSpoiler,
-                onClick = onClick,
-                onReadMoreTap = onReadMoreTap,
-                onToggleSpoiler = onToggleSpoiler,
-                dropDownMenu = dropDownMenu
-            )
-        } else {
-            EpisodeItemSmall(
-                episode = episode,
-                isSelected = isSelected,
-                isExpanded = isExpanded,
-                isBlurred = isBlurred,
-                isSpoiler = isSpoiler,
-                onClick = onClick,
-                onReadMoreTap = onReadMoreTap,
-                onToggleSpoiler = onToggleSpoiler,
-                dropDownMenu = dropDownMenu
-            )
-        }
+        Column {
 
-        if (!episode.isAvailable) {
-            FixedChip(
-                text = stringResource(Res.string.content_unavailable),
-                backgroundColor = MaterialTheme.colorScheme.errorContainer,
-                textColor = MaterialTheme.colorScheme.onErrorContainer,
+            Box(
+                modifier = Modifier
+                    .border(
+                        width = 4.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shape = Design.shapes.corners
+                    )
+                    .clip(Design.shapes.corners)
+                    .padding(all = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+
+                MediaThumbnail(
+                    modifier = Modifier
+                        .clip(Design.shapes.corners)
+                        .width(200.dp)
+                        .let { if (episode.isAvailable) it else it.grayScale() }
+                        .blurContent(blurred = isBlurred)
+                        .combinedClickable(
+                            onClick = { onClick(episode) },
+                            onLongClick = { showMenu = dropDownMenu != null }
+                        ),
+                    media = episode,
+                )
+
+                if (!episode.isAvailable) {
+                    FixedChip(
+                        text = stringResource(Res.string.content_unavailable),
+                        backgroundColor = MaterialTheme.colorScheme.errorContainer,
+                        textColor = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+
+            }
+
+            EpisodeTitle(
+                episode = episode,
+                isSelected = isSelected,
+                isBlurred = isBlurred
             )
+
         }
 
     }
+
+    dropDownMenu?.invoke(
+        showMenu,
+        { showMenu = false }
+    )
 
 }
 /**
@@ -122,83 +151,24 @@ fun EpisodeItem_Preview() {
                 .padding(vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
         ) {
-            EpisodeItemLarge(
+            EpisodeItem(
                 episode = MediaMockups.episode1,
                 isSelected = false,
                 isExpanded = false,
                 onReadMoreTap = {},
                 onClick = {}
             )
-            EpisodeItemSmall(
+
+            EpisodeItem(
                 episode = MediaMockups.episode1,
-                isSelected = false,
-                isExpanded = false,
-                onReadMoreTap = {},
-                onClick = {}
-            )
-        }
-    }
-}
-
-@PortraitPreview
-@Composable
-fun EpisodeItemWatching_Preview() {
-    FluxThemePreview {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
-        ) {
-            EpisodeItemLarge(
-                episode = MediaMockups.episode1.copy(
-                    status = Status.IS_WATCHING,
-                    currentTime = (MediaMockups.episode1.duration / 2f).toLong(),
-                ),
                 isSelected = true,
                 isExpanded = false,
                 onReadMoreTap = {},
                 onClick = {}
             )
-            EpisodeItemSmall(
-                episode = MediaMockups.episode1.copy(
-                    status = Status.IS_WATCHING,
-                    currentTime = (MediaMockups.episode1.duration / 2f).toLong(),
-                ),
-                isSelected = true,
-                isExpanded = false,
-                onReadMoreTap = {},
-                onClick = {}
-            )
-        }
-    }
-}
 
-@PortraitPreview
-@Composable
-fun EpisodeItemWatched_Preview() {
-    FluxThemePreview {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
-        ) {
-            EpisodeItemLarge(
-                episode = MediaMockups.episode1.copy(
-                    status = Status.WATCHED,
-                    currentTime = MediaMockups.episode1.duration,
-                ),
-                isSelected = false,
-                isExpanded = false,
-                onReadMoreTap = {},
-                onClick = {}
-            )
-            EpisodeItemSmall(
-                episode = MediaMockups.episode1.copy(
-                    status = Status.WATCHED,
-                    currentTime = MediaMockups.episode1.duration,
-                ),
+            EpisodeItem(
+                episode = MediaMockups.episode1.copy(isAvailable = false),
                 isSelected = false,
                 isExpanded = false,
                 onReadMoreTap = {},

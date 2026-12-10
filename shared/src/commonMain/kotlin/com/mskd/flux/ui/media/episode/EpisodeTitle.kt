@@ -39,7 +39,7 @@ fun EpisodeTitle(
                 .blurText(blurred = isBlurred),
             text =  episode.title,
             textAlign = TextAlign.Start,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
         )

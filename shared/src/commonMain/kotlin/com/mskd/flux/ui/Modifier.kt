@@ -1,33 +1,44 @@
 package com.mskd.flux.ui
 
 import androidx.annotation.FloatRange
+import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.blur.ProgressiveBlur
+import com.mskd.flux.ui.motion.Motion
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeProgressive
@@ -221,5 +232,54 @@ fun Modifier.bleedHorizontal(
 
     layout(placeable.width - startPx - endPx, placeable.height) {
         placeable.placeRelative(x = -startPx, y = 0)
+    }
+}
+
+@Composable
+fun Modifier.selectionShadow(
+    isSelected: Boolean = true,
+    shape: Shape,
+    radius: Dp = 14.dp,
+    offsetY: Dp = 6.dp,
+    alpha: Float = 0.45f,
+    colors: List<Color> = listOf(
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.secondary,
+        MaterialTheme.colorScheme.tertiary,
+    ),
+): Modifier {
+
+    val shadowBrush = remember(colors) {
+        Brush.linearGradient(colors = colors)
+    }
+    val transition = updateTransition(
+        targetState = isSelected,
+        label = "selection_shadow"
+    )
+    val shadowAlpha by transition.animateFloat(
+        transitionSpec = { Motion.defaultEffects() },
+        label = "selection_shadow_alpha"
+    ) { selected -> if (selected) alpha else 0f }
+    val shadowRadius by transition.animateDp(
+        transitionSpec = { Motion.defaultEffects() },
+        label = "selection_shadow_radius"
+    ) { selected -> if (selected) radius else 0.dp }
+    val shadowOffsetY by transition.animateDp(
+        transitionSpec = { Motion.defaultSpatial() },
+        label = "selection_shadow_offset_y"
+    ) { selected -> if (selected) offsetY else 0.dp }
+
+    return if (shadowAlpha > 0f) {
+        this.dropShadow(
+            shape = shape,
+            shadow = Shadow(
+                radius = shadowRadius.coerceAtLeast(0.dp),
+                brush = shadowBrush,
+                offset = DpOffset(x = 0.dp, y = shadowOffsetY),
+                alpha = shadowAlpha.coerceIn(0f, 1f),
+            )
+        )
+    } else {
+        this
     }
 }

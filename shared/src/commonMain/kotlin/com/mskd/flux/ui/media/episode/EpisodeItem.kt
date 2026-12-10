@@ -23,7 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,7 +59,11 @@ fun EpisodeItem(
     var showMenu by remember { mutableStateOf(false) }
 
     val thumbnailShape = Design.shapes.corners
-    val shadowColor = MaterialTheme.colorScheme.primary
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    val shadowBrush = remember(primaryColor, tertiaryColor) {
+        Brush.linearGradient(colors = listOf(primaryColor, tertiaryColor))
+    }
     val selectionTransition = updateTransition(
         targetState = isSelected,
         label = "episode_selection"
@@ -93,7 +97,7 @@ fun EpisodeItem(
                                 shape = thumbnailShape,
                                 shadow = Shadow(
                                     radius = shadowRadius.coerceAtLeast(0.dp),
-                                    color = shadowColor,
+                                    brush = shadowBrush,
                                     offset = DpOffset(x = 0.dp, y = shadowOffsetY),
                                     alpha = shadowAlpha.coerceIn(0f, 1f),
                                 )

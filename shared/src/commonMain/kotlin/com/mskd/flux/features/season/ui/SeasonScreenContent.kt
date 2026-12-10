@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
-import com.mskd.flux.ui.media.episode.EpisodesList
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.features.season.presentation.SeasonPageDialog
@@ -24,6 +23,7 @@ import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.EpisodesDetails
 import com.mskd.flux.ui.media.MediaDetails
 import com.mskd.flux.ui.media.OverviewItem
+import com.mskd.flux.ui.media.episode.EpisodesList
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem

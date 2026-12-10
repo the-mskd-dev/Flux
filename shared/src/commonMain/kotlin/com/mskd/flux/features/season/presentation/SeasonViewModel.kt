@@ -114,6 +114,7 @@ class SeasonViewModel(
             SeasonIntent.ResetProgress -> resetProgress()
 
             // Other
+            is SeasonIntent.SelectEpisode -> _userState.update { it.copy(selectedEpisodeId = intent.episode.id) }
             is SeasonIntent.ExpandEpisodeDescription -> _userState.update { it.copy(expandedEpisodeId = intent.episode.id) }
             SeasonIntent.CollapseEpisodeDescription -> _userState.update { it.copy(expandedEpisodeId = null) }
             is SeasonIntent.ToggleEpisodeSpoiler -> toggleEpisodeSpoiler(episode = intent.episode)

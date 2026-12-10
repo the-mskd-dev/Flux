@@ -188,6 +188,44 @@ class SeasonViewModelTest : FunSpec({
 
     }
 
+    context("episode selection") {
+
+        test("selects the episode without launching playback or emitting events") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.event.test {
+                    viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                    expectNoEvents()
+                }
+                content().selectedEpisode shouldBe MediaMockups.episode2
+                coVerify(exactly = 0) { playbackLaunch.play(any(), any()) }
+            }
+        }
+
+        test("updates overview and artwork blur state when selecting another episode") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                val initial = content()
+                initial.isOverviewBlurred shouldBe true
+                initial.isArtworkImageBlurred shouldBe true
+
+                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(MediaMockups.episode1))
+                val revealed = content()
+                revealed.isOverviewBlurred shouldBe false
+                revealed.isArtworkImageBlurred shouldBe false
+
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                val updated = content()
+                updated.selectedEpisode shouldBe MediaMockups.episode2
+                updated.isOverviewBlurred shouldBe true
+                updated.isArtworkImageBlurred shouldBe true
+            }
+        }
+
+    }
+
     context("watch status") {
 
         test("marks the first episode as watched without asking for the previous ones") {

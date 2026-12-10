@@ -63,6 +63,7 @@ sealed interface SeasonIntent {
     data object MarkPreviousEpisodesAsWatched : SeasonIntent
 
     // Other
+    data class SelectEpisode(val episode: Episode) : SeasonIntent
     data class ExpandEpisodeDescription(val episode: Episode) : SeasonIntent
     data object CollapseEpisodeDescription : SeasonIntent
     data class ToggleEpisodeSpoiler(val episode: Episode) : SeasonIntent

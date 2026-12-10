@@ -4,6 +4,7 @@ import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.ui.media.episode.EpisodeActions
 
 internal fun seasonEpisodeActions(sendIntent: (SeasonIntent) -> Unit) = EpisodeActions(
+    onSelect = { sendIntent(SeasonIntent.SelectEpisode(episode = it)) },
     onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
     onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
     onOpenInfo = { sendIntent(SeasonIntent.OpenEpisodeInfo(episode = it)) },

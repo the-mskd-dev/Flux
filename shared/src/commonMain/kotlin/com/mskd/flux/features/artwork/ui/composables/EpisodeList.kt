@@ -79,7 +79,7 @@ fun EpisodesList(
                         .animateItem(),
                     episode = episode,
                     isSelected = episode.id == selectedMediaId,
-                    onClick = { actions.onPlay(episode) },
+                    onClick = { actions.onSelect(episode) },
                     isBlurred = episode.id in blurredEpisodeIds,
                     dropDownMenu = { isVisible, onDismissRequest ->
                         EpisodeDropDownMenu(

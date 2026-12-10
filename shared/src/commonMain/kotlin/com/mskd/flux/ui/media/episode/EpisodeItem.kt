@@ -64,10 +64,6 @@ fun EpisodeItem(
         targetState = isSelected,
         label = "episode_selection"
     )
-    val elevationOffset by selectionTransition.animateDp(
-        transitionSpec = { Motion.defaultSpatial() },
-        label = "episode_elevation_offset"
-    ) { selected -> if (selected) (-4).dp else 0.dp }
     val shadowAlpha by selectionTransition.animateFloat(
         transitionSpec = { Motion.defaultEffects() },
         label = "episode_shadow_alpha"
@@ -82,15 +78,11 @@ fun EpisodeItem(
     ) { selected -> if (selected) 6.dp else 0.dp }
 
     Column(
-        modifier = modifier
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(Design.Space.small)
     ) {
 
-        Box(
-            modifier = Modifier.graphicsLayer {
-                translationY = elevationOffset.toPx()
-            },
-            contentAlignment = Alignment.Center
-        ) {
+        Box(contentAlignment = Alignment.Center) {
 
             MediaThumbnail(
                 modifier = Modifier

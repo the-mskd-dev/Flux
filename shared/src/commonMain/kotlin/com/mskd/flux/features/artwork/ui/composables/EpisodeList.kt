@@ -66,7 +66,7 @@ fun EpisodesList(
             modifier = Modifier
                 .fillMaxWidth()
                 .bleedHorizontal(start = start, end = end),
-            horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
+            horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
             verticalAlignment = Alignment.Top,
             contentPadding = PaddingValues(start = start, end = end)
         ) {

@@ -80,11 +80,7 @@ fun EpisodesList(
                     episode = episode,
                     isSelected = episode.id == selectedMediaId,
                     onClick = { actions.onPlay(episode) },
-                    isExpanded = episode.id == expandedEpisodeId,
                     isBlurred = episode.id in blurredEpisodeIds,
-                    isSpoiler = episode.id in spoilerEpisodeIds,
-                    onToggleSpoiler = { actions.onToggleSpoiler(episode) },
-                    onReadMoreTap = { expanded -> if (expanded) actions.onExpand(episode) else actions.onCollapse() },
                     dropDownMenu = { isVisible, onDismissRequest ->
                         EpisodeDropDownMenu(
                             isVisible = isVisible,

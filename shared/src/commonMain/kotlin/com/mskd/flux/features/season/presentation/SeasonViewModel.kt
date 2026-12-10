@@ -19,8 +19,6 @@ import com.mskd.flux.system.FilesLauncher
 import com.mskd.flux.system.UrlLauncher
 import com.mskd.flux.utils.extensions.firstEpisodeToWatch
 import com.mskd.flux.utils.extensions.getPreviousEpisodesFor
-import kotlinx.collections.immutable.ImmutableSet
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,9 +50,7 @@ class SeasonViewModel(
 
     private data class UserState(
         val selectedEpisodeId: Long? = null,
-        val expandedEpisodeId: Long? = null,
         val revealedEpisodeIds: Set<Long> = emptySet(),
-        val isOverviewRevealed: Boolean = false,
         val dialog: SeasonPageDialog? = null,
     )
 
@@ -115,9 +111,6 @@ class SeasonViewModel(
 
             // Other
             is SeasonIntent.SelectEpisode -> _userState.update { it.copy(selectedEpisodeId = intent.episode.id) }
-            is SeasonIntent.ExpandEpisodeDescription -> _userState.update { it.copy(expandedEpisodeId = intent.episode.id) }
-            SeasonIntent.CollapseEpisodeDescription -> _userState.update { it.copy(expandedEpisodeId = null) }
-            is SeasonIntent.ToggleEpisodeSpoiler -> toggleEpisodeSpoiler(episode = intent.episode)
             SeasonIntent.ToggleOverviewSpoiler -> toggleOverviewSpoiler()
         }
     }
@@ -138,8 +131,7 @@ class SeasonViewModel(
             ?: return State.Error()
 
         val spoilerIds = resolveSpoilerEpisodeIds(episodes, blurSpoilers)
-        val readableIds = userState.revealedEpisodeIds + listOfNotNull(userState.expandedEpisodeId)
-        val blurredIds = (spoilerIds - readableIds).toImmutableSet()
+        val blurredIds = (spoilerIds - userState.revealedEpisodeIds).toImmutableSet()
         // An Episode shown in ArtworkOverview shares its revealed state with the Episode itself.
         val overviewEpisodeId = selectedEpisode.id
         val isOverviewSpoiler = overviewEpisodeId in spoilerIds
@@ -153,8 +145,6 @@ class SeasonViewModel(
                 selectedEpisode = selectedEpisode,
                 isOverviewSpoiler = isOverviewSpoiler,
                 isOverviewBlurred = isOverviewBlurred,
-                expandedEpisodeId = userState.expandedEpisodeId,
-                spoilerEpisodeIds = spoilerIds,
                 blurredEpisodeIds = blurredIds,
                 isArtworkImageBlurred = selectedEpisode.id in blurredIds,
                 dialog = userState.dialog,
@@ -162,19 +152,18 @@ class SeasonViewModel(
         )
     }
 
-    private fun resolveSpoilerEpisodeIds(episodes: List<Episode>, blurSpoilers: Boolean): ImmutableSet<Long> {
-        if (!blurSpoilers) return persistentSetOf()
+    private fun resolveSpoilerEpisodeIds(episodes: List<Episode>, blurSpoilers: Boolean): Set<Long> {
+        if (!blurSpoilers) return emptySet()
         return episodes
             .filter { it.status == Status.TO_WATCH && !it.isUnknown }
             .map { it.id }
-            .toImmutableSet()
+            .toSet()
     }
 
     /** While the selected Episode is a Spoiler, its Artwork image reveals / hides it instead of opening the Gallery. */
     private suspend fun onArtworkImageClick() {
         val content = seasonContent ?: return
-        val episode = content.selectedEpisode
-        if (episode.id in content.spoilerEpisodeIds) toggleEpisodeSpoiler(episode = episode)
+        if (content.isOverviewSpoiler) toggleEpisodeSpoiler(episode = content.selectedEpisode)
         else navigateToGallery()
     }
 

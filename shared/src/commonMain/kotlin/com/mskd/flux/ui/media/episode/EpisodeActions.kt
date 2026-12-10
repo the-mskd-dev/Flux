@@ -11,7 +11,4 @@ class EpisodeActions(
     val onChangeWatchStatus: (Episode) -> Unit,
     val onOpenInfo: (Episode) -> Unit,
     val onOpenFileExplorer: (Episode) -> Unit,
-    val onToggleSpoiler: (Episode) -> Unit,
-    val onExpand: (Episode) -> Unit,
-    val onCollapse: () -> Unit,
 )

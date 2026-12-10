@@ -20,8 +20,6 @@ data class SeasonContent(
     val selectedEpisode: Episode,
     val isOverviewSpoiler: Boolean = false,
     val isOverviewBlurred: Boolean = false,
-    val expandedEpisodeId: Long? = null,
-    val spoilerEpisodeIds: ImmutableSet<Long> = persistentSetOf(),
     val blurredEpisodeIds: ImmutableSet<Long> = persistentSetOf(),
     /** The Artwork image shows the selected Episode: it is hidden while that Episode is. */
     val isArtworkImageBlurred: Boolean = false,
@@ -62,11 +60,8 @@ sealed interface SeasonIntent {
     data class ChangeWatchStatus(val media: Media) : SeasonIntent
     data object MarkPreviousEpisodesAsWatched : SeasonIntent
 
-    // Other
+    // Episode
     data class SelectEpisode(val episode: Episode) : SeasonIntent
-    data class ExpandEpisodeDescription(val episode: Episode) : SeasonIntent
-    data object CollapseEpisodeDescription : SeasonIntent
-    data class ToggleEpisodeSpoiler(val episode: Episode) : SeasonIntent
     data object ToggleOverviewSpoiler : SeasonIntent
 }
 

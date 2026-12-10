@@ -1,7 +1,5 @@
 package com.mskd.flux.features.season.ui
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
@@ -11,16 +9,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
-import com.mskd.flux.features.artwork.ui.composables.EpisodesList
+import com.mskd.flux.ui.media.episode.EpisodesList
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.features.season.presentation.SeasonPageDialog
 import com.mskd.flux.mockups.MediaMockups
-import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.ResetProgressDialog
 import com.mskd.flux.ui.components.buttons.ButtonEntry
@@ -102,8 +98,6 @@ fun SeasonScreenContent(
             EpisodesList(
                 episodes = content.episodes,
                 selectedMediaId = content.selectedEpisode.mediaId,
-                expandedEpisodeId = content.expandedEpisodeId,
-                spoilerEpisodeIds = content.spoilerEpisodeIds,
                 blurredEpisodeIds = content.blurredEpisodeIds,
                 actions = seasonEpisodeActions(sendIntent),
                 startPadding = startPadding,
@@ -182,8 +176,6 @@ fun SeasonScreenContent_Preview() {
                 selectedEpisode = fullShow.episodes.firstEpisode,
                 isOverviewSpoiler = false,
                 isOverviewBlurred = false,
-                expandedEpisodeId = null,
-                spoilerEpisodeIds = persistentSetOf(),
                 blurredEpisodeIds = persistentSetOf(),
                 isArtworkImageBlurred = false,
                 dialog = null

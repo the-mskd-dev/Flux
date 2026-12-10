@@ -1,13 +1,10 @@
-package com.mskd.flux.features.artwork.ui.composables
+package com.mskd.flux.ui.media.episode
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -17,16 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Episode
-import com.mskd.flux.features.people.ui.components.people.PeopleItem
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.bleedHorizontal
-import com.mskd.flux.ui.media.episode.EpisodeActions
-import com.mskd.flux.ui.media.episode.EpisodeDropDownMenu
-import com.mskd.flux.ui.media.episode.EpisodeItem
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.cast
-import flux.shared.generated.resources.episodes
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -37,8 +29,6 @@ import org.jetbrains.compose.resources.stringResource
 fun EpisodesList(
     episodes: List<Episode>,
     selectedMediaId: Long,
-    expandedEpisodeId: Long?,
-    spoilerEpisodeIds: Set<Long>,
     blurredEpisodeIds: Set<Long>,
     actions: EpisodeActions,
     startPadding: Dp = 0.dp,

@@ -211,7 +211,7 @@ class SeasonViewModelTest : FunSpec({
                 initial.isOverviewBlurred shouldBe true
                 initial.isArtworkImageBlurred shouldBe true
 
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(MediaMockups.episode1))
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 val revealed = content()
                 revealed.isOverviewBlurred shouldBe false
                 revealed.isArtworkImageBlurred shouldBe false
@@ -358,20 +358,6 @@ class SeasonViewModelTest : FunSpec({
 
     }
 
-    context("episode description") {
-
-        test("expands then collapses") {
-            viewModel.uiState.test {
-                expectMostRecentItem()
-                viewModel.handleIntent(SeasonIntent.ExpandEpisodeDescription(episode = MediaMockups.episode1))
-                content().expandedEpisodeId shouldBe MediaMockups.episode1.id
-                viewModel.handleIntent(SeasonIntent.CollapseEpisodeDescription)
-                content().expandedEpisodeId shouldBe null
-            }
-        }
-
-    }
-
     context("spoiler masking") {
 
         val settingsFlow = MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
@@ -419,26 +405,15 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
-        test("toggling reveals then hides an episode, the spoiler ids staying listed") {
+        test("toggling overview reveals then hides the selected episode, keeping it marked as spoiler") {
             open()
             viewModel.uiState.test {
                 content().blurredEpisodeIds shouldBe seasonIds
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(ep1))
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 val revealed = content()
                 revealed.blurredEpisodeIds shouldBe seasonIds - ep1.id
-                revealed.spoilerEpisodeIds shouldBe seasonIds
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(ep1))
-                content().blurredEpisodeIds shouldBe seasonIds
-            }
-        }
-
-        test("an expanded episode is readable, and masked again once collapsed") {
-            open()
-            viewModel.uiState.test {
-                content()
-                viewModel.handleIntent(SeasonIntent.ExpandEpisodeDescription(ep1))
-                content().blurredEpisodeIds shouldBe seasonIds - ep1.id
-                viewModel.handleIntent(SeasonIntent.CollapseEpisodeDescription)
+                revealed.isOverviewSpoiler shouldBe true
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 content().blurredEpisodeIds shouldBe seasonIds
             }
         }
@@ -447,7 +422,7 @@ class SeasonViewModelTest : FunSpec({
             open()
             viewModel.uiState.test {
                 content().isArtworkImageBlurred shouldBe true
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(ep1))
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 content().isArtworkImageBlurred shouldBe false
             }
         }

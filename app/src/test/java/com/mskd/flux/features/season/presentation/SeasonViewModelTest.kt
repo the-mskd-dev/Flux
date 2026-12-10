@@ -202,7 +202,7 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
-        test("updates overview and artwork blur state when selecting another episode") {
+        test("hides previously revealed episode spoilers when selecting another episode") {
             every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
             updateVm(MediaMockups.showArtwork.id, 1)
 
@@ -210,17 +210,61 @@ class SeasonViewModelTest : FunSpec({
                 val initial = content()
                 initial.isOverviewBlurred shouldBe true
                 initial.isArtworkImageBlurred shouldBe true
+                initial.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
 
                 viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 val revealed = content()
                 revealed.isOverviewBlurred shouldBe false
                 revealed.isArtworkImageBlurred shouldBe false
+                revealed.blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
 
                 viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
                 val updated = content()
                 updated.selectedEpisode shouldBe MediaMockups.episode2
                 updated.isOverviewBlurred shouldBe true
                 updated.isArtworkImageBlurred shouldBe true
+                updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode1))
+                val backToFirst = content()
+                backToFirst.selectedEpisode shouldBe MediaMockups.episode1
+                backToFirst.isOverviewBlurred shouldBe true
+                backToFirst.isArtworkImageBlurred shouldBe true
+                backToFirst.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+            }
+        }
+
+        test("keeps the current episode revealed when selecting the same episode again") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                content().isOverviewBlurred shouldBe false
+
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode1))
+                val afterSameSelect = current()
+                afterSameSelect.isOverviewBlurred shouldBe false
+                afterSameSelect.blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
+            }
+        }
+
+        test("hides previously revealed episode spoilers when playing another episode") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+            coEvery { playbackLaunch.play(media = MediaMockups.episode2, forceInternal = false) } returns
+                PlaybackOutcome.HandedToExternalPlayer
+
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                content().blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
+
+                viewModel.handleIntent(SeasonIntent.PlayMedia(media = MediaMockups.episode2))
+                val updated = content()
+                updated.selectedEpisode shouldBe MediaMockups.episode2
+                updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
             }
         }
 

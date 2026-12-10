@@ -50,7 +50,7 @@ class SeasonViewModel(
 
     private data class UserState(
         val selectedEpisodeId: Long? = null,
-        val revealedEpisodeIds: Set<Long> = emptySet(),
+        val revealedEpisodeId: Long? = null,
         val dialog: SeasonPageDialog? = null,
     )
 
@@ -110,7 +110,7 @@ class SeasonViewModel(
             SeasonIntent.ResetProgress -> resetProgress()
 
             // Other
-            is SeasonIntent.SelectEpisode -> _userState.update { it.copy(selectedEpisodeId = intent.episode.id) }
+            is SeasonIntent.SelectEpisode -> selectEpisode(episodeId = intent.episode.id)
             SeasonIntent.ToggleOverviewSpoiler -> toggleOverviewSpoiler()
         }
     }
@@ -131,7 +131,8 @@ class SeasonViewModel(
             ?: return State.Error()
 
         val spoilerIds = resolveSpoilerEpisodeIds(episodes, blurSpoilers)
-        val blurredIds = (spoilerIds - userState.revealedEpisodeIds).toImmutableSet()
+        val revealedId = userState.revealedEpisodeId?.takeIf { it == selectedEpisode.id }
+        val blurredIds = (if (revealedId != null) spoilerIds - revealedId else spoilerIds).toImmutableSet()
         // An Episode shown in ArtworkOverview shares its revealed state with the Episode itself.
         val overviewEpisodeId = selectedEpisode.id
         val isOverviewSpoiler = overviewEpisodeId in spoilerIds
@@ -178,7 +179,7 @@ class SeasonViewModel(
         val outcome = playbackLaunch.play(media = media, forceInternal = forceInternal)
         if (outcome == PlaybackOutcome.Unavailable) return
 
-        _userState.update { it.copy(selectedEpisodeId = media.mediaId) }
+        selectEpisode(episodeId = media.mediaId)
 
         if (outcome is PlaybackOutcome.OpenInternalPlayer) emit(SeasonEvent.OpenInternalPlayer(media = outcome.media))
 
@@ -215,7 +216,22 @@ class SeasonViewModel(
     private suspend fun resetProgress() {
         val content = seasonContent ?: return
         resetProgress(artwork = content.fullShow.artwork, season = season)
-        _userState.update { it.copy(selectedEpisodeId = content.episodes.first().id, dialog = null) }
+        _userState.update {
+            it.copy(
+                selectedEpisodeId = content.episodes.first().id,
+                revealedEpisodeId = null,
+                dialog = null,
+            )
+        }
+    }
+
+    private fun selectEpisode(episodeId: Long) {
+        _userState.update {
+            it.copy(
+                selectedEpisodeId = episodeId,
+                revealedEpisodeId = it.revealedEpisodeId.takeIf { revealedId -> revealedId == episodeId },
+            )
+        }
     }
 
     private fun setDialog(dialog: SeasonPageDialog?) {
@@ -224,8 +240,7 @@ class SeasonViewModel(
 
     private fun toggleEpisodeSpoiler(episode: Episode) {
         _userState.update {
-            val revealed = it.revealedEpisodeIds
-            it.copy(revealedEpisodeIds = if (episode.id in revealed) revealed - episode.id else revealed + episode.id)
+            it.copy(revealedEpisodeId = if (it.revealedEpisodeId == episode.id) null else episode.id)
         }
     }
 

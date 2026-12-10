@@ -144,7 +144,6 @@
     </plurals>
     <string name="read_more">続きを読む</string>
     <string name="read_less">折りたたむ</string>
-    <string name="large_episode_image">エピソードの大型画像</string>
     <string name="items_per_row">1行あたりの項目数</string>
     <string name="items_per_row_desc">1行に表示する項目数（ホームおよび検索画面）</string>
     <string name="seasons_per_row">1行あたりのシーズン数</string>

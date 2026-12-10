@@ -15,7 +15,6 @@ import flux.shared.generated.resources.corners
 import flux.shared.generated.resources.corners_desc
 import flux.shared.generated.resources.items
 import flux.shared.generated.resources.items_per_row
-import flux.shared.generated.resources.large_episode_image
 import flux.shared.generated.resources.navigation_style
 import flux.shared.generated.resources.old_blurred_header
 import flux.shared.generated.resources.seasons_per_row
@@ -94,12 +93,6 @@ fun CustomizationArtworkSection(
             text = stringResource(Res.string.old_blurred_header),
             checked = state.oldBlurredHeader,
             onCheckedChange = { sendIntent(CustomizationIntent.OnOldBlurredHeaderCheck(it)) },
-        )
-
-        SettingsSwitch(
-            text = stringResource(Res.string.large_episode_image),
-            checked = state.largeEpisodeImage,
-            onCheckedChange = { sendIntent(CustomizationIntent.OnLargeEpisodeImageCheck(it)) },
         )
 
     }

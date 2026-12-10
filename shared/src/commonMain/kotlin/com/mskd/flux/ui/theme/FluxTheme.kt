@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.connectivity.domain.LocalConnectivity
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.LocalUiEpisodes
 import com.mskd.flux.ui.LocalUiGlobal
 import com.mskd.flux.ui.LocalUiItemsPerRow
 import com.mskd.flux.ui.LocalUiPlayer
@@ -60,9 +59,6 @@ fun FluxTheme(
         LocalUiItemsPerRow provides Design.ItemsPerRow(
             artworks = customization.itemsPerRow,
             seasons = customization.seasonsPerRow
-        ),
-        LocalUiEpisodes provides Design.Episodes(
-            large = customization.largeEpisodeImage
         ),
         LocalUiPlayer provides Design.Player(
             waveProgress = customization.waveProgress

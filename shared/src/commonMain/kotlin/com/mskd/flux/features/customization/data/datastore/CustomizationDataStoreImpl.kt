@@ -24,7 +24,6 @@ class CustomizationDataStoreImpl(
         val COLOR = intPreferencesKey("color")
         val WAVE_PROGRESS = booleanPreferencesKey("wave_progress")
         val OLD_BLURRED_HEADER = booleanPreferencesKey("old_blurred_header")
-        val LARGE_EPISODE_IMAGE = booleanPreferencesKey("large_episode_image")
         val ITEMS_PER_ROW = intPreferencesKey("items_per_row")
         val ITEMS_CORNERS = intPreferencesKey("items_corners")
         val SEASONS_PER_ROW = intPreferencesKey("seasons_per_row")
@@ -39,7 +38,6 @@ class CustomizationDataStoreImpl(
             val color = preferences[Keys.COLOR]
             val waveProgress = preferences[Keys.WAVE_PROGRESS] ?: true
             val oldBlurredHeader = preferences[Keys.OLD_BLURRED_HEADER] ?: false
-            val largeEpisodeImage = preferences[Keys.LARGE_EPISODE_IMAGE] ?: false
             val itemsPerRow = preferences[Keys.ITEMS_PER_ROW] ?: 3
             val itemsCorners = preferences[Keys.ITEMS_CORNERS] ?: 24
             val seasonsPerRow = preferences[Keys.SEASONS_PER_ROW] ?: 3
@@ -50,7 +48,6 @@ class CustomizationDataStoreImpl(
                 color = color,
                 waveProgress = waveProgress,
                 oldBlurredHeader = oldBlurredHeader,
-                largeEpisodeImage = largeEpisodeImage,
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
                 seasonsPerRow = seasonsPerRow,
@@ -82,12 +79,6 @@ class CustomizationDataStoreImpl(
     override suspend fun setOldBlurredHeader(blurred: Boolean) {
         customizationDataStore.edit { preferences ->
             preferences[Keys.OLD_BLURRED_HEADER] = blurred
-        }
-    }
-
-    override suspend fun setLargeEpisodeImage(large: Boolean) {
-        customizationDataStore.edit { preferences ->
-            preferences[Keys.LARGE_EPISODE_IMAGE] = large
         }
     }
 

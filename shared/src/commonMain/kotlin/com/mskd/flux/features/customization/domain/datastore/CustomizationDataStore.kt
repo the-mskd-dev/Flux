@@ -14,7 +14,6 @@ interface CustomizationDataStore {
 
     suspend fun setWaveProgress(waveProgress: Boolean)
     suspend fun setOldBlurredHeader(blurred: Boolean)
-    suspend fun setLargeEpisodeImage(large: Boolean)
 
     suspend fun setItemsPerRow(count: Int)
     suspend fun setItemsCorners(corners: Int)
@@ -26,7 +25,6 @@ interface CustomizationDataStore {
         val color: Int? = null,
         val waveProgress: Boolean = true,
         val oldBlurredHeader: Boolean = false,
-        val largeEpisodeImage: Boolean = false,
         val itemsPerRow: Int = 3,
         val itemsCorners: Int = 24,
         val seasonsPerRow: Int = 3,

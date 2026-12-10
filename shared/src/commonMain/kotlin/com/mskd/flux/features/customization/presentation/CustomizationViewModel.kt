@@ -43,7 +43,6 @@ class CustomizationViewModel(
             color = customization.color,
             waveProgress = customization.waveProgress,
             oldBlurredHeader = customization.oldBlurredHeader,
-            largeEpisodeImage = customization.largeEpisodeImage,
             itemsPerRow = customization.itemsPerRow,
             itemsCorners = customization.itemsCorners,
             seasonsPerRow = customization.seasonsPerRow,
@@ -87,7 +86,6 @@ class CustomizationViewModel(
             is CustomizationIntent.SetSeasonsPerRowValue -> setSeasonsPerRowValue(count = intent.count)
             is CustomizationIntent.OnWaveProgressCheck -> setWaveProgress(waveProgress = intent.checked)
             is CustomizationIntent.OnOldBlurredHeaderCheck -> setOldBlurredHeader(blurred = intent.checked)
-            is CustomizationIntent.OnLargeEpisodeImageCheck -> setLargeEpisodeImage(large = intent.checked)
             is CustomizationIntent.SetNavigationStyle -> setNavigationStyle(style = intent.style)
         }
     }
@@ -200,10 +198,6 @@ class CustomizationViewModel(
 
     private suspend fun setOldBlurredHeader(blurred: Boolean) {
         customizationDataStore.setOldBlurredHeader(blurred)
-    }
-
-    private suspend fun setLargeEpisodeImage(large: Boolean) {
-        customizationDataStore.setLargeEpisodeImage(large)
     }
 
     private suspend fun setItemsPerRowValue(count: Int) {

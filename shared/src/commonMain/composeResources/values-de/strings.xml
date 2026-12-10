@@ -145,7 +145,6 @@
     </plurals>
     <string name="read_more">Mehr anzeigen</string>
     <string name="read_less">Weniger anzeigen</string>
-    <string name="large_episode_image">Großes Bild für Episoden</string>
     <string name="items_per_row">Elemente pro Reihe</string>
     <string name="items_per_row_desc">Anzahl der Elemente pro Reihe (für Startseite und Suche)</string>
     <string name="seasons_per_row">Staffeln pro Reihe</string>

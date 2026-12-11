@@ -6,7 +6,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -81,18 +80,18 @@ fun SeasonScreenContent(
 
             val episode = content.selectedEpisode
 
-            key(episode.id) {
-                OverviewItem(
-                    title = episode.title,
-                    description = episode.description,
-                    topDetails = { EpisodesDetails(episode = episode) },
-                    subtitle = { MediaDetails(media = episode) },
-                    isSpoiler = content.isOverviewSpoiler,
-                    isBlurred = content.isOverviewBlurred,
-                    isTitleSpoiler = true,
-                    onToggleSpoiler = { sendIntent(SeasonIntent.ToggleOverviewSpoiler) },
-                )
-            }
+            OverviewItem(
+                title = episode.title,
+                description = episode.description,
+                fixedCollapsedHeight = true,
+                contentKey = episode.id,
+                topDetails = { EpisodesDetails(episode = episode) },
+                subtitle = { MediaDetails(media = episode) },
+                isSpoiler = content.isOverviewSpoiler,
+                isBlurred = content.isOverviewBlurred,
+                isTitleSpoiler = true,
+                onToggleSpoiler = { sendIntent(SeasonIntent.ToggleOverviewSpoiler) },
+            )
 
         }
 

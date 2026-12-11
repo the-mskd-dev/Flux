@@ -1,9 +1,11 @@
 package com.mskd.flux.ui.media
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,12 +35,16 @@ import flux.shared.generated.resources.season
 import flux.shared.generated.resources.summary
 import org.jetbrains.compose.resources.stringResource
 
+private const val COLLAPSED_DESCRIPTION_LINES = 2
+
 @Composable
 fun OverviewItem(
     modifier: Modifier = Modifier,
     title: String,
     description: String,
     fixedSize: Boolean = false,
+    fixedCollapsedHeight: Boolean = false,
+    contentKey: Any? = null,
     isSpoiler: Boolean = false,
     isBlurred: Boolean = false,
     // Blur the title with the description, when the title itself is a spoiler (an Episode title).
@@ -46,9 +54,11 @@ fun OverviewItem(
     subtitle: @Composable () -> Unit = {}
 ) {
 
-    var expanded by remember { mutableStateOf(fixedSize) }
+    var expanded by remember(contentKey, fixedSize) { mutableStateOf(fixedSize) }
     var isOverflowing by remember { mutableStateOf(false) }
+    val showReadMore = (isOverflowing || expanded) && !fixedSize
     val isHidden = isBlurred && !expanded
+    val readMoreAlpha by animateFloatAsState(if (showReadMore) 1f else 0f)
 
     FluxBox(
         modifier = modifier.fillMaxWidth(),
@@ -66,12 +76,19 @@ fun OverviewItem(
 
                 topDetails()
 
-                Text.Content.Title(
+                Text.Adaptive(
                     modifier = Modifier
                         .fillMaxWidth()
                         .blurText(blurred = isTitleSpoiler && isHidden),
                     text = title,
                     color = MaterialTheme.colorScheme.onSurface,
+                    style = Text.Style.contentTitle(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(
+                        maxFontSize = Text.Style.contentTitle().fontSize,
+                        minFontSize = Text.Style.contentBody().fontSize
+                    ),
                 )
 
                 subtitle()
@@ -88,10 +105,11 @@ fun OverviewItem(
                         onToggle = onToggleSpoiler
                     )
                     .blurText(blurred = isHidden),
-                text = description.ifEmpty { stringResource(Res.string.no_summary) },
+                text = description.ifBlank { stringResource(Res.string.no_summary) },
                 textAlign = TextAlign.Left,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = if (expanded) Int.MAX_VALUE else 4,
+                minLines = if (fixedCollapsedHeight) COLLAPSED_DESCRIPTION_LINES else 1,
+                maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_DESCRIPTION_LINES,
                 overflow = if (expanded) TextOverflow.Clip else TextOverflow.Ellipsis,
                 onTextLayout = { result ->
                     if (!expanded) {
@@ -100,9 +118,16 @@ fun OverviewItem(
                 }
             )
 
-            if ((isOverflowing || expanded) && !fixedSize) {
+            if (showReadMore || (fixedCollapsedHeight && !fixedSize)) {
                 ReadMoreButton(
-                    modifier = Modifier.align(Alignment.End),
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .alpha(if (fixedCollapsedHeight) readMoreAlpha else 1f)
+                        .then(
+                            if (showReadMore) Modifier
+                            else Modifier.clearAndSetSemantics {}
+                        ),
+                    enabled = showReadMore,
                     onClick = { expanded = !expanded },
                     isExpanded = expanded
                 )

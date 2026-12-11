@@ -55,6 +55,7 @@ fun FluxIconButton(
 fun ReadMoreButton(
     modifier: Modifier = Modifier,
     isExpanded: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
 
@@ -64,7 +65,7 @@ fun ReadMoreButton(
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .clickable { onClick() }
+            .then(if (enabled) Modifier.clickable { onClick() } else Modifier)
             .padding(horizontal = Design.Space.small, vertical = Design.Space.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Design.Space.small)

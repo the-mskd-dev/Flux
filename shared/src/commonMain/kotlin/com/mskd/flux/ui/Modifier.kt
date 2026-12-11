@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.blur.ProgressiveBlur
 import com.mskd.flux.ui.motion.Motion
@@ -240,8 +239,7 @@ fun Modifier.selectionShadow(
     isSelected: Boolean = true,
     shape: Shape,
     radius: Dp = 14.dp,
-    offsetY: Dp = 6.dp,
-    alpha: Float = 0.45f,
+    alpha: Float = 1f,
     colors: List<Color> = listOf(
         MaterialTheme.colorScheme.primary,
         MaterialTheme.colorScheme.secondary,
@@ -264,10 +262,6 @@ fun Modifier.selectionShadow(
         transitionSpec = { Motion.defaultEffects() },
         label = "selection_shadow_radius"
     ) { selected -> if (selected) radius else 0.dp }
-    val shadowOffsetY by transition.animateDp(
-        transitionSpec = { Motion.defaultSpatial() },
-        label = "selection_shadow_offset_y"
-    ) { selected -> if (selected) offsetY else 0.dp }
 
     return if (shadowAlpha > 0f) {
         this.dropShadow(
@@ -275,8 +269,8 @@ fun Modifier.selectionShadow(
             shadow = Shadow(
                 radius = shadowRadius.coerceAtLeast(0.dp),
                 brush = shadowBrush,
-                offset = DpOffset(x = 0.dp, y = shadowOffsetY),
                 alpha = shadowAlpha.coerceIn(0f, 1f),
+                spread = 2.dp
             )
         )
     } else {

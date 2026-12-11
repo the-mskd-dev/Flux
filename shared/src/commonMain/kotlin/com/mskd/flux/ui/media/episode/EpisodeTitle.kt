@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.mskd.flux.core.model.artwork.Episode
@@ -27,21 +28,23 @@ fun EpisodeTitle(
 
         if (episode.number >= 0 && !episode.isUnknown) {
             Text.Card.Title(
+                modifier = Modifier.alpha(if (isSelected)1F else .6f),
                 text =  "${episode.number}.",
                 textAlign = TextAlign.Start,
-                color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onBackground
             )
         }
 
         Text.Card.Title(
             modifier = Modifier
                 .weight(1f)
-                .blurText(blurred = isBlurred),
+                .blurText(blurred = isBlurred)
+                .alpha(if (isSelected) 1f else .6f),
             text =  episode.title,
             textAlign = TextAlign.Start,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onBackground
         )
 
     }

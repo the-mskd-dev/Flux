@@ -21,15 +21,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.core.model.artwork.Episode
+import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
-import com.mskd.flux.ui.media.MediaDetailsVertical
+import com.mskd.flux.ui.media.MediaDetailsItems
 import com.mskd.flux.ui.media.MediaThumbnail
 import com.mskd.flux.ui.text.Text
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.episode
+import flux.shared.generated.resources.season
+import flux.shared.generated.resources.season_and_episode
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun UnknownItem(
@@ -79,7 +85,7 @@ fun UnknownItem(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
-                MediaDetailsVertical(media = media)
+                UnknownDetails(media = media)
 
             }
 
@@ -92,6 +98,33 @@ fun UnknownItem(
             onDismissRequest = { showMenu = false },
             sendIntent = sendIntent
         )
+
+    }
+
+}
+
+@Composable
+fun UnknownDetails(media: Media) {
+
+    Column {
+
+        if (media is Episode && media.isUnknown) {
+
+            val seasonAndEpisode = when {
+                (media.season >= 0 && media.number >= 0) -> stringResource(Res.string.season_and_episode, media.season, media.number)
+                media.season >= 0 -> stringResource(Res.string.season, media.season)
+                media.number >= 0 -> stringResource(Res.string.episode, media.number)
+                else -> null
+            }
+
+            Text.Card.Label(
+                text = seasonAndEpisode?.lowercase(),
+                color = MaterialTheme.colorScheme.secondary,
+            )
+
+        }
+
+        MediaDetailsItems(media = media)
 
     }
 

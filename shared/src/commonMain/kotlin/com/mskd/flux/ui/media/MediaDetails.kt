@@ -42,54 +42,6 @@ fun MediaDetails(media: Media) {
         horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
     ) {
 
-        media.releaseDate?.formattedText?.let {
-
-            MediaDetailItem(
-                painter = painterResource(Res.drawable.ic_date),
-                text = it,
-            )
-
-        }
-
-        if (media.duration > 0L) {
-            MediaDetailItem(
-                painter = painterResource(Res.drawable.ic_time),
-                text = media.duration.coerceAtLeast(1_000L).timeDescription(),
-            )
-        }
-
-        if (media.artworkId != Artwork.UNKNOWN_ID) {
-            MediaDetailItem(
-                painter = painterResource(Res.drawable.ic_star),
-                text = "${media.voteAverage.toRating}/10",
-            )
-        }
-
-    }
-
-}
-
-@Composable
-fun MediaDetailsVertical(media: Media) {
-
-    Column {
-
-        if (media is Episode && media.isUnknown) {
-
-            val seasonAndEpisode = when {
-                (media.season >= 0 && media.number >= 0) -> stringResource(Res.string.season_and_episode, media.season, media.number)
-                media.season >= 0 -> stringResource(Res.string.season, media.season)
-                media.number >= 0 -> stringResource(Res.string.episode, media.number)
-                else -> null
-            }
-
-            Text.Card.Label(
-                text = seasonAndEpisode?.lowercase(),
-                color = MaterialTheme.colorScheme.secondary,
-            )
-
-        }
-
         MediaDetailsItems(media = media)
 
     }
@@ -145,20 +97,10 @@ fun MediaDetailItem(
 
 @Preview
 @Composable
-fun MediaDetailsVertical_Preview() {
+fun MediaDetails_Preview() {
     FluxTheme {
-        MediaDetailsVertical(
+        MediaDetails(
             media = MediaMockups.episode1
-        )
-    }
-}
-
-@Preview
-@Composable
-fun MediaDetailsVertical_Unknown_Preview() {
-    FluxTheme {
-        MediaDetailsVertical(
-            media = MediaMockups.unknownEpisode
         )
     }
 }

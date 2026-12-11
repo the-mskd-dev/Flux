@@ -62,7 +62,6 @@ class CustomizationViewModelTest : FunSpec({
             initialState.color shouldBe expectedState.color
             initialState.waveProgress shouldBe expectedState.waveProgress
             initialState.oldBlurredHeader shouldBe expectedState.oldBlurredHeader
-            initialState.largeEpisodeImage shouldBe expectedState.largeEpisodeImage
             initialState.itemsPerRow shouldBe expectedState.itemsPerRow
             initialState.itemsCorners shouldBe expectedState.itemsCorners
             initialState.seasonsPerRow shouldBe expectedState.seasonsPerRow
@@ -80,7 +79,6 @@ class CustomizationViewModelTest : FunSpec({
             Arb.int().orNull(),
             Arb.boolean(),
             Arb.boolean(),
-            Arb.boolean(),
             Arb.int(),
             Arb.int(),
             Arb.int(),
@@ -90,7 +88,6 @@ class CustomizationViewModelTest : FunSpec({
             color,
             waveProgress,
             oldBlurredHeader,
-            largeEpisodeImage,
             itemsPerRow,
             itemsCorners,
             seasonsPerRow,
@@ -102,7 +99,6 @@ class CustomizationViewModelTest : FunSpec({
                 color = color,
                 waveProgress = waveProgress,
                 oldBlurredHeader = oldBlurredHeader,
-                largeEpisodeImage = largeEpisodeImage,
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
                 seasonsPerRow = seasonsPerRow,
@@ -118,7 +114,6 @@ class CustomizationViewModelTest : FunSpec({
                 state.color shouldBe color
                 state.waveProgress shouldBe waveProgress
                 state.oldBlurredHeader shouldBe oldBlurredHeader
-                state.largeEpisodeImage shouldBe largeEpisodeImage
                 state.itemsPerRow shouldBe itemsPerRow
                 state.itemsCorners shouldBe itemsCorners
                 state.seasonsPerRow shouldBe seasonsPerRow
@@ -302,29 +297,6 @@ class CustomizationViewModelTest : FunSpec({
 
                 // Then
                 coVerify { customizationDataStore.setOldBlurredHeader(check) }
-
-                cancelAndConsumeRemainingEvents()
-            }
-
-        }
-
-    }
-
-    test("OnLargeEpisodeImageCheck - should call datastore setLargeEpisodeImage") {
-
-        checkAll(
-            Exhaustive.boolean()
-        ) { check ->
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(CustomizationIntent.OnLargeEpisodeImageCheck(check))
-
-                // Then
-                coVerify { customizationDataStore.setLargeEpisodeImage(check) }
 
                 cancelAndConsumeRemainingEvents()
             }

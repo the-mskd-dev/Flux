@@ -7,7 +7,6 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.core.State
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.artwork.presentation.ArtworkViewModel
 import com.mskd.flux.features.catalog.domain.coordinator.CatalogSyncCoordinator
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
@@ -52,7 +51,7 @@ class MovieViewModel(
         tokenAndSync,
         getPeopleUseCase(artworkId = artworkId),
         dialog,
-    ) { artworkState, (tokenAvailable, syncing), people, dialog ->
+    ) { artworkState, [tokenAvailable, syncing], people, dialog ->
 
         when (artworkState) {
             is State.Loading -> MovieUiState(state = State.Loading)
@@ -65,7 +64,6 @@ class MovieViewModel(
                     state = State.Content(
                         MovieContent(
                             fullMovie = fullMovie,
-                            overview = ArtworkOverviewContent.MovieOverview(movie = fullMovie.movie, genres = fullMovie.genres),
                             people = people,
                             identification = IdentificationAvailability.of(
                                 artwork = fullMovie.artwork,

@@ -170,6 +170,7 @@ internal fun FluxDialogContent(
 
             Column(modifier = Modifier
                 .weight(1f, fill = false)
+                .fillMaxWidth()
                 .padding(all = Design.Space.medium)
                 .clip(Design.Dialog.shape)
                 .background(Design.Dialog.background())

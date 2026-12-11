@@ -144,7 +144,6 @@
     </plurals>
     <string name="read_more">더 보기</string>
     <string name="read_less">접기</string>
-    <string name="large_episode_image">에피소드용 대형 이미지</string>
     <string name="items_per_row">한 줄당 항목 수</string>
     <string name="items_per_row_desc">한 줄에 표시할 항목 수 (홈 및 검색용)</string>
     <string name="seasons_per_row">한 줄당 시즌 수</string>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,9 +28,14 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalUiShapes
-import com.mskd.flux.ui.media.MediaDetailsVertical
+import com.mskd.flux.ui.media.MediaDetailItem
+import com.mskd.flux.ui.media.MediaDetailsItems
 import com.mskd.flux.ui.media.MediaThumbnail
 import com.mskd.flux.ui.text.Text
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.episode
+import flux.shared.generated.resources.season
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun UnknownItem(
@@ -79,7 +85,7 @@ fun UnknownItem(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
-                MediaDetailsVertical(media = media)
+                UnknownDetails(media = media)
 
             }
 
@@ -92,6 +98,35 @@ fun UnknownItem(
             onDismissRequest = { showMenu = false },
             sendIntent = sendIntent
         )
+
+    }
+
+}
+
+@Composable
+fun UnknownDetails(media: Episode) {
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
+    ) {
+
+        if (media.season > 0) {
+            MediaDetailItem(
+                painter = null,
+                text = stringResource(Res.string.season, media.season)
+            )
+        }
+
+        if (media.number > 0) {
+            MediaDetailItem(
+                painter = null,
+                text = stringResource(Res.string.episode, media.number)
+            )
+        }
+
+        MediaDetailsItems(media = media)
 
     }
 

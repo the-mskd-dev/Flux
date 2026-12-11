@@ -11,7 +11,6 @@ import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.core.State
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
 import com.mskd.flux.features.artwork.fake.FakeObserveArtworkUseCase
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.catalog.domain.coordinator.CatalogSyncCoordinator
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.player.domain.playback.PlaybackLaunch
@@ -189,6 +188,88 @@ class SeasonViewModelTest : FunSpec({
 
     }
 
+    context("episode selection") {
+
+        test("selects the episode without launching playback or emitting events") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.event.test {
+                    viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                    expectNoEvents()
+                }
+                content().selectedEpisode shouldBe MediaMockups.episode2
+                coVerify(exactly = 0) { playbackLaunch.play(any(), any()) }
+            }
+        }
+
+        test("hides previously revealed episode spoilers when selecting another episode") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                val initial = content()
+                initial.isOverviewBlurred shouldBe true
+                initial.isArtworkImageBlurred shouldBe true
+                initial.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                val revealed = content()
+                revealed.isOverviewBlurred shouldBe false
+                revealed.isArtworkImageBlurred shouldBe false
+                revealed.blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
+
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                val updated = content()
+                updated.selectedEpisode shouldBe MediaMockups.episode2
+                updated.isOverviewBlurred shouldBe true
+                updated.isArtworkImageBlurred shouldBe true
+                updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode1))
+                val backToFirst = content()
+                backToFirst.selectedEpisode shouldBe MediaMockups.episode1
+                backToFirst.isOverviewBlurred shouldBe true
+                backToFirst.isArtworkImageBlurred shouldBe true
+                backToFirst.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+            }
+        }
+
+        test("keeps the current episode revealed when selecting the same episode again") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                content().isOverviewBlurred shouldBe false
+
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode1))
+                val afterSameSelect = current()
+                afterSameSelect.isOverviewBlurred shouldBe false
+                afterSameSelect.blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
+            }
+        }
+
+        test("hides previously revealed episode spoilers when playing another episode") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+            coEvery { playbackLaunch.play(media = MediaMockups.episode2, forceInternal = false) } returns
+                PlaybackOutcome.HandedToExternalPlayer
+
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                content().blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
+
+                viewModel.handleIntent(SeasonIntent.PlayMedia(media = MediaMockups.episode2))
+                val updated = content()
+                updated.selectedEpisode shouldBe MediaMockups.episode2
+                updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+            }
+        }
+
+    }
+
     context("watch status") {
 
         test("marks the first episode as watched without asking for the previous ones") {
@@ -321,20 +402,6 @@ class SeasonViewModelTest : FunSpec({
 
     }
 
-    context("episode description") {
-
-        test("expands then collapses") {
-            viewModel.uiState.test {
-                expectMostRecentItem()
-                viewModel.handleIntent(SeasonIntent.ExpandEpisodeDescription(episode = MediaMockups.episode1))
-                content().expandedEpisodeId shouldBe MediaMockups.episode1.id
-                viewModel.handleIntent(SeasonIntent.CollapseEpisodeDescription)
-                content().expandedEpisodeId shouldBe null
-            }
-        }
-
-    }
-
     context("spoiler masking") {
 
         val settingsFlow = MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
@@ -382,26 +449,15 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
-        test("toggling reveals then hides an episode, the spoiler ids staying listed") {
+        test("toggling overview reveals then hides the selected episode, keeping it marked as spoiler") {
             open()
             viewModel.uiState.test {
                 content().blurredEpisodeIds shouldBe seasonIds
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(ep1))
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 val revealed = content()
                 revealed.blurredEpisodeIds shouldBe seasonIds - ep1.id
-                revealed.spoilerEpisodeIds shouldBe seasonIds
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(ep1))
-                content().blurredEpisodeIds shouldBe seasonIds
-            }
-        }
-
-        test("an expanded episode is readable, and masked again once collapsed") {
-            open()
-            viewModel.uiState.test {
-                content()
-                viewModel.handleIntent(SeasonIntent.ExpandEpisodeDescription(ep1))
-                content().blurredEpisodeIds shouldBe seasonIds - ep1.id
-                viewModel.handleIntent(SeasonIntent.CollapseEpisodeDescription)
+                revealed.isOverviewSpoiler shouldBe true
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 content().blurredEpisodeIds shouldBe seasonIds
             }
         }
@@ -410,7 +466,7 @@ class SeasonViewModelTest : FunSpec({
             open()
             viewModel.uiState.test {
                 content().isArtworkImageBlurred shouldBe true
-                viewModel.handleIntent(SeasonIntent.ToggleEpisodeSpoiler(ep1))
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 content().isArtworkImageBlurred shouldBe false
             }
         }
@@ -457,14 +513,6 @@ class SeasonViewModelTest : FunSpec({
 
         val started = MediaMockups.episodes.map { if (it.id == MediaMockups.episode1.id) it.copy(status = Status.WATCHED) else it }
 
-        test("a season entirely to watch shows its description, masked as a spoiler") {
-            open()
-            val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.Summary(MediaMockups.season1.description)
-            content.isOverviewSpoiler shouldBe true
-            content.isOverviewBlurred shouldBe true
-        }
-
         test("toggling reveals then hides the season description") {
             open()
             viewModel.uiState.test {
@@ -480,7 +528,6 @@ class SeasonViewModelTest : FunSpec({
             open(episodes = started)
             viewModel.uiState.test {
                 var content = content()
-                content.overview shouldBe ArtworkOverviewContent.EpisodeOverview(started[1])
                 content.isOverviewBlurred shouldBe true
                 content.isArtworkImageBlurred shouldBe true
 
@@ -495,27 +542,7 @@ class SeasonViewModelTest : FunSpec({
             val episodes = MediaMockups.episodes.map { if (it.id == MediaMockups.episode1.id) it.copy(status = Status.IS_WATCHING) else it }
             open(episodes = episodes)
             val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.EpisodeOverview(episodes[0])
             content.isOverviewBlurred shouldBe false
-        }
-
-        test("a season entirely watched shows its description, readable") {
-            open(episodes = MediaMockups.episodes.map { it.copy(status = Status.WATCHED) })
-            val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.Summary(MediaMockups.season1.description)
-            content.isOverviewBlurred shouldBe false
-        }
-
-        test("a season without description falls back to the readable show description") {
-            open(seasons = listOf(MediaMockups.season1.copy(description = "")))
-            val content = loaded()
-            content.overview shouldBe ArtworkOverviewContent.Summary("Show description")
-            content.isOverviewBlurred shouldBe false
-        }
-
-        test("no description at all yields no summary") {
-            open(seasons = listOf(MediaMockups.season1.copy(description = "")), description = "")
-            loaded().overview shouldBe ArtworkOverviewContent.Summary(null)
         }
 
         test("the season description is readable when the option is disabled") {

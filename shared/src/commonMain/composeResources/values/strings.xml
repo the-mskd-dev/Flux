@@ -163,7 +163,6 @@
     </plurals>
     <string name="read_more">Read more</string>
     <string name="read_less">Read less</string>
-    <string name="large_episode_image">Large image for episodes</string>
     <string name="items_per_row">Items per row</string>
     <string name="items_per_row_desc">Number of items per row (for home and search)</string>
     <string name="seasons_per_row">Seasons per row</string>

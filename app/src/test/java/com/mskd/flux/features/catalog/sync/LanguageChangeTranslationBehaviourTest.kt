@@ -8,8 +8,8 @@ import com.mskd.flux.core.model.language.Language
 import com.mskd.flux.core.network.tmdb.data.TMDB_MAX_REQUESTS
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.history.data.model.HistoryEntity
-import io.kotest.core.spec.style.FunSpec
 import com.mskd.flux.utils.extensions.minToMs
+import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual

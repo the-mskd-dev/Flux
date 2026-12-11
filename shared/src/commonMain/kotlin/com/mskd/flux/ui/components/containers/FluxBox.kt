@@ -37,7 +37,7 @@ fun FluxBox(
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .background(background)
             .animateContentSize(
-                animationSpec = Motion.defaultSpatial(),
+                animationSpec = Motion.fastSpatial(),
                 alignment = Alignment.TopCenter,
             )
             .padding(

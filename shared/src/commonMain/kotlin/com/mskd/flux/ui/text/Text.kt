@@ -55,13 +55,17 @@ object Text {
         @Composable
         fun dialogBody() = MaterialTheme.typography.bodyMedium
         @Composable
-        fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+        fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum").copy(fontWeight = FontWeight.W500)
         @Composable
         fun buttonNavigationBarItem() = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.W500)
         @Composable
         fun buttonChip() = MaterialTheme.typography.bodyMedium
+
         @Composable
-        fun buttonChipSmall() = MaterialTheme.typography.bodySmall
+        fun labelMedium() = MaterialTheme.typography.labelMedium
+
+        @Composable
+        fun labelSmall() = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.W300)
 
     }
 
@@ -623,6 +627,52 @@ object Text {
         ) {
 
             val style = Style.buttonChip()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                modifier = modifier,
+                text = text,
+                color = textColor,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+        }
+
+    }
+
+    object Label {
+
+        @Composable
+        fun Medium(
+            text: String,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+        ) {
+
+            val style = Style.labelMedium()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                modifier = modifier,
+                text = text,
+                color = textColor,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+        }
+
+        @Composable
+        fun Small(
+            text: String,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+        ) {
+
+            val style = Style.labelSmall()
             val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
 
             Text(

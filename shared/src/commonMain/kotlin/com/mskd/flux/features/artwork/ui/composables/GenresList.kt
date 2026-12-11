@@ -1,0 +1,59 @@
+package com.mskd.flux.features.artwork.ui.composables
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.mskd.flux.core.model.artwork.Genre
+import com.mskd.flux.mockups.DetailsMockup
+import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.components.InfoTag
+import com.mskd.flux.ui.text.Text
+
+@Composable
+fun GenresList(
+    genres: List<Genre>,
+    startPadding: Dp = 0.dp,
+    endPadding: Dp = 0.dp,
+) {
+
+    val start = startPadding + Design.Space.medium
+    val end = endPadding + Design.Space.medium
+
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .bleedHorizontal(start = start, end = end),
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
+        contentPadding = PaddingValues(start = start, end = end)
+    ) {
+
+        items(items = genres, key = { it.id }) { genre ->
+            InfoTag(
+                text = genre.name,
+                textStyle = Text.Style.labelMedium(),
+                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
+
+    }
+
+}
+
+@Preview
+@Composable
+fun GenresList_Preview() {
+    FluxThemePreview {
+        GenresList(genres = DetailsMockup.allGenres)
+    }
+}

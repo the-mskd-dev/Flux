@@ -1,7 +1,6 @@
 package com.mskd.flux.ui.media
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.core.model.artwork.Artwork
-import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
@@ -23,15 +21,10 @@ import com.mskd.flux.utils.extensions.releaseDate
 import com.mskd.flux.utils.extensions.timeDescription
 import com.mskd.flux.utils.extensions.toRating
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.episode
 import flux.shared.generated.resources.ic_date
 import flux.shared.generated.resources.ic_rating
-import flux.shared.generated.resources.ic_star
 import flux.shared.generated.resources.ic_time
-import flux.shared.generated.resources.season
-import flux.shared.generated.resources.season_and_episode
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MediaDetails(media: Media) {

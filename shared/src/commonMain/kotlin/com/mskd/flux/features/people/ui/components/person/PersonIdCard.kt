@@ -2,13 +2,10 @@ package com.mskd.flux.features.people.ui.components.person
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,7 +19,6 @@ import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.InfoTag
-import com.mskd.flux.ui.components.buttons.SmallButton
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.image.FluxImage
 import com.mskd.flux.ui.image.rememberIconPlaceholderPainter

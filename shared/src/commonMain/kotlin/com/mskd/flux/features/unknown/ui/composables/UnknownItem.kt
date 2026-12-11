@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.core.model.artwork.Episode
-import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
 import com.mskd.flux.features.unknown.presentation.UnknownIntent
 import com.mskd.flux.mockups.MediaMockups
@@ -36,7 +35,6 @@ import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.episode
 import flux.shared.generated.resources.season
-import flux.shared.generated.resources.season_and_episode
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

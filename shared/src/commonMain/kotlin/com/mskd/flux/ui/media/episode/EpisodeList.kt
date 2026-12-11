@@ -18,7 +18,6 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.cast
 import flux.shared.generated.resources.episodes
 import org.jetbrains.compose.resources.stringResource
 

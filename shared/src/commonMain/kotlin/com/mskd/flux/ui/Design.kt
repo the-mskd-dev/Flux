@@ -24,10 +24,12 @@ object Design {
 
     object Ratio {
 
+        const val portrait = 4f / 5f
         const val square = 1f
-        const val imax = 1.43f/1f
-        const val rectangle = 6f/5f
-        const val landscape = 16f/9f
+        const val imax = 1.43f / 1f
+        const val rectangle = 6f / 5f
+        const val landscape = 16f / 9f
+        const val ultrawide = 21f / 9f
 
     }
 

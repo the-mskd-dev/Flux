@@ -187,8 +187,6 @@ fun ArtworkStatusButton(
     onClick: () -> Unit
 ) {
 
-    val buttonSize = ButtonDefaults.MediumContainerHeight
-
     val transition = updateTransition(
         targetState = watched,
         label = "artwork_status_button"
@@ -210,7 +208,7 @@ fun ArtworkStatusButton(
     Box(
         modifier = modifier
             .expressivePress()
-            .size(buttonSize)
+            .size(50.dp)
             .clip(RoundedCornerShape(corners))
             .clickable { onClick() }
             .background(background),

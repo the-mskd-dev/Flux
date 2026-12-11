@@ -31,6 +31,7 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun InfoTag(
+    modifier: Modifier = Modifier,
     text: String,
     painter: Painter? = null,
     textStyle: TextStyle = Text.Style.labelMedium(),
@@ -40,7 +41,7 @@ fun InfoTag(
 ) {
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .clip(CircleShape)
             .background(backgroundColor)
             .padding(paddingValues),

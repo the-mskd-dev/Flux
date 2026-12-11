@@ -32,10 +32,7 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_person
 
 @Composable
-fun PersonIdCard(
-    details: PersonDetails,
-    onBack: () -> Unit
-) {
+fun PersonIdCard(details: PersonDetails) {
 
     val placeholder: Painter = rememberIconPlaceholderPainter(icon = Res.drawable.ic_person)
 
@@ -49,28 +46,13 @@ fun PersonIdCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                SmallButton(
-                    onClick = onBack,
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    contentDescription = "back button"
+            details.knownForDepartment?.let {
+                InfoTag(
+                    modifier = Modifier.align(Alignment.End),
+                    text = it,
+                    backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                 )
-
-                details.knownForDepartment?.let {
-                    InfoTag(
-                        text = it,
-                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                }
-
             }
 
 
@@ -117,7 +99,6 @@ fun PersonIdCard_Preview() {
     FluxThemePreview {
         PersonIdCard(
             details = PeopleMockup.toPersonDetails(),
-            onBack = {}
         )
     }
 }

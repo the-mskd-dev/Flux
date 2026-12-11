@@ -80,7 +80,7 @@ fun MediaDetailsItems(media: Media) {
 
 @Composable
 fun MediaDetailItem(
-    painter: Painter,
+    painter: Painter?,
     text: String,
 ) {
 

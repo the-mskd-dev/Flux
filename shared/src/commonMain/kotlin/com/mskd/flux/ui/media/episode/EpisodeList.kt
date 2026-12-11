@@ -19,6 +19,7 @@ import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.cast
+import flux.shared.generated.resources.episodes
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -48,7 +49,7 @@ fun EpisodesList(
 
         Text.Content.Title(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.cast),
+            text = stringResource(Res.string.episodes),
             color = MaterialTheme.colorScheme.onBackground
         )
 

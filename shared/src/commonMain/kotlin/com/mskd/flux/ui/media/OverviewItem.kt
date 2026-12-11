@@ -142,7 +142,7 @@ fun OverviewItem(
 @Composable
 fun EpisodesDetails(episode: Episode) {
 
-    Row(horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Design.Space.small)) {
         Text.Content.Label(
             text = stringResource(Res.string.season, episode.season).uppercase(),
             color = MaterialTheme.colorScheme.primary,

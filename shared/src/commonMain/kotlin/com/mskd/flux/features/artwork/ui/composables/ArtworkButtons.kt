@@ -1,15 +1,21 @@
 package com.mskd.flux.features.artwork.ui.composables
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.animateInt
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,23 +23,28 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.components.ProgressStatusBar
-import com.mskd.flux.ui.components.buttons.FluxTextButton
+import com.mskd.flux.ui.components.containers.ExpressiveRow
+import com.mskd.flux.ui.motion.Motion
+import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
-import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.extensions.timeDescription
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.content_unavailable
+import flux.shared.generated.resources.ic_check
 import flux.shared.generated.resources.ic_play
 import flux.shared.generated.resources.ic_replay
+import flux.shared.generated.resources.ic_visibility
 import flux.shared.generated.resources.mark_as_not_watched
 import flux.shared.generated.resources.mark_as_watched
 import flux.shared.generated.resources.play
@@ -60,8 +71,9 @@ fun ArtworkButtons(
     }
 
     Column(
-        modifier = modifier.width(250.dp),
+        modifier = modifier.width(300.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Design.Space.small)
     ) {
 
         MediaStatusProgression(
@@ -69,53 +81,64 @@ fun ArtworkButtons(
             media = media
         )
 
-        ToggleButton(
-            modifier = Modifier
-                .padding(top = Design.Space.small)
-                .height(buttonHeight)
-                .fillMaxWidth(),
-            checked = media.status == Status.WATCHED,
-            enabled = media.isAvailable,
-            onCheckedChange = { onPlay(media) },
-            colors = ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                checkedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                checkedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            ),
-            shapes = ToggleButtonShapes(
-                shape = CircleShape,
-                pressedShape = MaterialTheme.shapes.medium,
-                checkedShape = MaterialTheme.shapes.small,
-            ),
-            content = {
+        ExpressiveRow(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
+        ) {
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ButtonDefaults.iconSpacingFor(buttonHeight))
-                ) {
-                    if (media.isAvailable) {
-                        Icon(
-                            modifier = Modifier.size(ButtonDefaults.iconSizeFor(buttonHeight)),
-                            painter = painterResource(if (media.status == Status.WATCHED) Res.drawable.ic_replay else Res.drawable.ic_play),
-                            contentDescription = "Play button"
+            val [play, status] = createRefs()
+
+            ToggleButton(
+                modifier = Modifier
+                    .height(buttonHeight)
+                    .weight(1f)
+                    .expressiveSideBounce(ref = play),
+                checked = media.status == Status.WATCHED,
+                enabled = media.isAvailable,
+                onCheckedChange = { onPlay(media) },
+                colors = ToggleButtonDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    checkedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                shapes = ToggleButtonShapes(
+                    shape = CircleShape,
+                    pressedShape = MaterialTheme.shapes.large,
+                    checkedShape = MaterialTheme.shapes.large,
+                ),
+                content = {
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(ButtonDefaults.iconSpacingFor(buttonHeight))
+                    ) {
+                        if (media.isAvailable) {
+                            Icon(
+                                modifier = Modifier.size(ButtonDefaults.iconSizeFor(buttonHeight)),
+                                painter = painterResource(if (media.status == Status.WATCHED) Res.drawable.ic_replay else Res.drawable.ic_play),
+                                contentDescription = "Play button"
+                            )
+                        }
+                        Text.Button.Default(
+                            text = text,
                         )
                     }
-                    androidx.compose.material3.Text(
-                        text = text,
-                        style = ButtonDefaults.textStyleFor(buttonHeight)
-                    )
+
                 }
+            )
 
-            }
-        )
+            ArtworkStatusButton(
+                modifier = Modifier.expressiveSideBounce(
+                    ref = status,
+                    left = play
+                ),
+                watched = media.status == Status.WATCHED,
+                onClick = { onChangeWatchStatus(media) }
+            )
 
-
-        FluxTextButton(
-            text = stringResource(if (media.status == Status.WATCHED) Res.string.mark_as_not_watched else Res.string.mark_as_watched),
-            height = buttonHeight,
-            onClick = { onChangeWatchStatus(media) }
-        )
+        }
 
     }
 
@@ -157,10 +180,57 @@ fun MediaStatusProgression(
 
 }
 
-@FluxPreview
+@Composable
+fun ArtworkStatusButton(
+    modifier: Modifier = Modifier,
+    watched: Boolean,
+    onClick: () -> Unit
+) {
+
+    val buttonSize = ButtonDefaults.MediumContainerHeight
+
+    val transition = updateTransition(
+        targetState = watched,
+        label = "artwork_status_button"
+    )
+
+    val background by transition.animateColor(
+        transitionSpec = { Motion.fastEffects() },
+    ) { if (it) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondaryContainer }
+
+    val iconTint by transition.animateColor(
+        transitionSpec = { Motion.fastEffects() },
+    ) { if (it) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSecondaryContainer }
+
+    val corners by transition.animateInt(
+        transitionSpec = { Motion.fastSpatial() },
+    ) { if (it) 50 else 30 }
+
+
+    Box(
+        modifier = modifier
+            .expressivePress()
+            .size(buttonSize)
+            .clip(RoundedCornerShape(corners))
+            .clickable { onClick() }
+            .background(background),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Icon(
+            painter = painterResource(if (watched) Res.drawable.ic_check else Res.drawable.ic_visibility),
+            tint = iconTint,
+            contentDescription = stringResource(if (watched) Res.string.mark_as_not_watched else Res.string.mark_as_watched)
+        )
+
+    }
+
+}
+
+@Preview
 @Composable
 fun ArtworkButtons_Preview() {
-    FluxTheme {
+    MaterialTheme {
         ArtworkButtons(
             media = MediaMockups.episode1,
             onPlay = {},
@@ -169,10 +239,10 @@ fun ArtworkButtons_Preview() {
     }
 }
 
-@FluxPreview
+@Preview
 @Composable
 fun ArtworkButtonsWatching_Preview() {
-    FluxTheme {
+    MaterialTheme {
         ArtworkButtons(
             media = MediaMockups.episode1.copy(
                 currentTime = (MediaMockups.episode1.duration / 2f).toLong(),
@@ -184,10 +254,10 @@ fun ArtworkButtonsWatching_Preview() {
     }
 }
 
-@FluxPreview
+@Preview
 @Composable
 fun ArtworkButtonsWatched_Preview() {
-    FluxTheme {
+    MaterialTheme {
         ArtworkButtons(
             media = MediaMockups.episode1.copy(status = Status.WATCHED),
             onPlay = {},
@@ -196,10 +266,10 @@ fun ArtworkButtonsWatched_Preview() {
     }
 }
 
-@FluxPreview
+@Preview
 @Composable
 fun ArtworkButtonsUnavailable_Preview() {
-    FluxTheme {
+    MaterialTheme {
         ArtworkButtons(
             media = MediaMockups.episode1.copy(isAvailable = false),
             onPlay = {},

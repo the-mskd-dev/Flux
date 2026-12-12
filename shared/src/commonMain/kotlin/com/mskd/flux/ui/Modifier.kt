@@ -237,7 +237,7 @@ fun Modifier.bleedHorizontal(
 @Composable
 fun Modifier.selectionShadow(
     isSelected: Boolean = true,
-    shape: Shape,
+    shape: Shape = LocalUiShapes.current.corners,
     radius: Dp = 14.dp,
     alpha: Float = 1f,
     spread: Dp = 2.dp,

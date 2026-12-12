@@ -3,14 +3,15 @@ package com.mskd.flux.features.setup.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -23,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +42,7 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.fillMaxWidthWithLimit
+import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_flux
@@ -81,6 +82,8 @@ fun SetupScreenContent(
     sendIntent: (SetupIntent) -> Unit
 ) {
 
+    BackGesture { sendIntent(SetupIntent.OnBack) }
+
     Box(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -88,39 +91,41 @@ fun SetupScreenContent(
         contentAlignment = Alignment.Center
     ) {
 
-        Image(
-            modifier = Modifier
-                .sizeIn(maxWidth = 600.dp, maxHeight = 600.dp)
-                .fillMaxSize()
-                .alpha(.15f),
-            painter = painterResource(Res.drawable.ic_flux),
-            contentDescription = "logo",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-        )
-
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidthWithLimit()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .padding(
-                    start = Design.Space.medium,
-                    end = Design.Space.medium,
                     top = Design.Space.medium,
                     bottom = 88.dp
                 ),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.large)
         ) {
+
+            Image(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = Design.Space.medium),
+                painter = painterResource(Res.drawable.ic_flux),
+                contentDescription = "logo",
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            )
 
             AnimatedContent(
                 targetState = state.screen
             ) { screen ->
 
-                when (screen) {
-                    SetupScreen.WELCOME -> SetupWelcomeContent()
-                    SetupScreen.SOURCES -> SetupSourcesContent(
-                        systemFoldersEnabled = state.systemFoldersEnabled,
-                        sendIntent = sendIntent
-                    )
+                Box(
+                    modifier = Modifier.padding(horizontal = Design.Space.medium)
+                ) {
+                    when (screen) {
+                        SetupScreen.WELCOME -> SetupWelcomeContent()
+                        SetupScreen.SOURCES -> SetupSourcesContent(
+                            systemFoldersEnabled = state.systemFoldersEnabled,
+                            sendIntent = sendIntent
+                        )
+                    }
                 }
 
             }

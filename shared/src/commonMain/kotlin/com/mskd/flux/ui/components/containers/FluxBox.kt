@@ -26,12 +26,13 @@ fun FluxBox(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     background: Color = MaterialTheme.colorScheme.surfaceContainer,
+    pressedScale: Float = Motion.PRESSED_SCALE,
     content: @Composable BoxScope.() -> Unit,
 ) {
 
     Box(
         modifier = modifier
-            .expressivePress(enabled = onClick != null)
+            .expressivePress(enabled = onClick != null, pressedScale = pressedScale)
             .expressiveBounceOnSizeChange()
             .clip(LocalUiShapes.current.corners)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)

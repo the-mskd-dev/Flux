@@ -10,6 +10,7 @@ data class SetupUiState(
 )
 
 sealed interface SetupIntent {
+    data object OnBack: SetupIntent
     data object OnNextButton: SetupIntent
     data class EnableSystemFolders(val enabled: Boolean): SetupIntent
 }

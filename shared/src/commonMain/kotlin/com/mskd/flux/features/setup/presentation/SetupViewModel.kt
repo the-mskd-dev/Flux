@@ -35,6 +35,7 @@ class SetupViewModel(
 
     fun handleIntent(intent: SetupIntent) = viewModelScope.launch {
         when(intent) {
+            SetupIntent.OnBack -> onBack()
             SetupIntent.OnNextButton -> onNextButton()
             is SetupIntent.EnableSystemFolders -> enableSystemFolders(enabled = intent.enabled)
         }
@@ -52,6 +53,15 @@ class SetupViewModel(
     //endregion
 
     //region Private Methods
+
+    private fun onBack() {
+
+        val currentState = _uiState.value
+
+        if (currentState.screen == SetupScreen.SOURCES)
+            _uiState.update { it.copy(screen = SetupScreen.WELCOME) }
+
+    }
 
     private suspend fun onNextButton() {
 

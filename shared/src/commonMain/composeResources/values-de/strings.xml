@@ -35,15 +35,21 @@
     <string name="welcome_description">Sagen Sie herkömmlichen Dateimanagern Lebewohl und genießen Sie ein modernes, nahtloses Wiedergabeerlebnis für alle Ihre Filme, Serien und Animes!</string>
     <string-array name="welcome_features">
         <item>Ruft automatisch Cover, Zusammenfassungen und Details über TMDB ab</item>
-        <item>Wählen Sie Ihren Player: Nutzen Sie den integrierten Player oder Ihren bevorzugten externen Player</item>
-        <item>Entwickelt mit Material 3 Expressive und Material You für einen flüssigen, dynamischen Look, der sich an Ihr Gerät anpasst</item>
+        <item>Nutzen Sie den integrierten Player oder Ihren bevorzugten externen Player</item>
+        <item>Ein ausdrucksstarker, moderner und dynamischer Look, der sich an Ihr Gerät anpasst</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>Umfangreiche Metadaten über TMDB</item>
+        <item>Wählen Sie Ihren Player</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">Standard</string>
     <string name="setup_sources_default_desc">Die Ordner %1$s und %2$s werden als Standarddateiquellen verwendet. Wenn Sie möchten, können Sie später neue Ordner hinzufügen.</string>
     <string name="setup_sources_custom_title">Brauch</string>
     <string name="setup_sources_custom_desc">Wählen Sie direkt Ihre Quellordner aus</string>
     <string name="setup_sources_title">Greife auf deine Videos zu</string>
-    <string name="setup_sources_desc">Um deine Videos anzuzeigen und abzuspielen, benötigt Flux Zugriff auf die Dateien deines Geräts.\nKeine Sorge, wir erfassen oder teilen keine persönlichen Daten.</string>
+    <string name="setup_sources_desc">Um deine Videos anzuzeigen und abzuspielen, benötigt Flux Zugriff auf die Dateien deines Geräts.</string>
+    <string name="setup_sources_privacy">Keine persönlichen Daten erhoben oder geteilt</string>
     <string name="empty_catalog">Deine Mediathek ist leer</string>
     <string name="empty_catalog_desc">Stelle zu Beginn sicher, dass deine Videodateien korrekt benannt sind. So kann die App sie automatisch sortieren.</string>
     <string name="refresh">Aktualisieren</string>
@@ -294,4 +300,5 @@
     <string name="subtitle_appearance_text_only_note">Diese Einstellungen gelten nur für Textuntertitel. Untertitel, die als Bilder eingebettet sind, behalten ihr ursprüngliches Aussehen.</string>
     <string name="unknown_info_title">Nicht zugeordnete Videos</string>
     <string name="unknown_info_desc">Diese Videos konnten nicht automatisch einem Film oder einer Serie zugeordnet werden. Tippe hier für weitere Informationen.</string>
+    <string name="selected">Ausgewählt</string>
 </resources>

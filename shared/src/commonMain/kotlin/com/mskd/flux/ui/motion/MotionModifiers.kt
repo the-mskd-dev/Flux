@@ -47,9 +47,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Press scale of expressive controls when held down. */
-const val PRESS_SCALE = 0.85f
-
 /**
  * Observes press, release, and cancellation on this modifier without consuming pointer events.
  *
@@ -136,7 +133,7 @@ internal fun Modifier.observeExpressivePress(
 fun Modifier.expressivePress(
     enabled: Boolean = true,
     interactionSource: InteractionSource? = null,
-    pressedScale: Float = PRESS_SCALE,
+    pressedScale: Float = Motion.PRESSED_SCALE,
     spring: FluxSpring = Motion.press
 ): Modifier {
     if (!Motion.expressiveBounceEnabled) return this
@@ -174,7 +171,7 @@ fun Modifier.expressivePress(
 fun Modifier.expressiveBounceOnChange(
     state: Any?,
     enabled: Boolean = true,
-    pressedScale: Float = PRESS_SCALE,
+    pressedScale: Float = Motion.PRESSED_SCALE,
     animationSpec: FiniteAnimationSpec<Float> = Motion.slowEffects()
 ): Modifier {
     if (!Motion.expressiveBounceEnabled) return this

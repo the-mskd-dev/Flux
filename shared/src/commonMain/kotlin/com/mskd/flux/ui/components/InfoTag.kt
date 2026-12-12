@@ -29,22 +29,29 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_location
 import org.jetbrains.compose.resources.painterResource
 
+
+sealed class InfoTagStyle(val textStyle: @Composable () -> TextStyle, val paddingValues: PaddingValues) {
+    object Small : InfoTagStyle(textStyle = { Text.Style.labelSmall() }, paddingValues = PaddingValues(vertical = Design.Space.extraSmall, horizontal = Design.Space.small))
+    object Medium : InfoTagStyle(textStyle = { Text.Style.labelMedium() }, paddingValues = PaddingValues(vertical = Design.Space.small, horizontal = Design.Space.medium))
+}
+
 @Composable
 fun InfoTag(
     modifier: Modifier = Modifier,
     text: String,
     painter: Painter? = null,
-    textStyle: TextStyle = Text.Style.labelMedium(),
+    style: InfoTagStyle = InfoTagStyle.Medium,
     backgroundColor: Color = MaterialTheme.colorScheme.tertiary,
     contentColor: Color = MaterialTheme.colorScheme.onTertiary,
-    paddingValues: PaddingValues = PaddingValues(vertical = Design.Space.small, horizontal = Design.Space.medium)
 ) {
+
+    val textStyle = style.textStyle()
 
     Row(
         modifier = modifier
             .clip(CircleShape)
             .background(backgroundColor)
-            .padding(paddingValues),
+            .padding(style.paddingValues),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
     ) {

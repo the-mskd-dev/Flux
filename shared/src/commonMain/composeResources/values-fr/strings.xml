@@ -35,15 +35,21 @@
     <string name="welcome_description">Dites adieu aux gestionnaires de fichiers classiques et profitez d'une expérience de visionnage moderne et fluide pour tous vos films, séries et animes !</string>
     <string-array name="welcome_features">
         <item>Récupère automatiquement les affiches, résumés et détails grâce à TMDB</item>
-        <item>Choisissez votre lecteur : utilisez le lecteur intégré ou votre lecteur externe préféré</item>
-        <item>Conçu avec Material 3 Expressive et Material You pour un design fluide et dynamique qui s'adapte à votre appareil</item>
+        <item>Utilisez le lecteur intégré ou votre lecteur externe préféré</item>
+        <item>Un design expressif, moderne et dynamique qui s'adapte à votre appareil</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>Métadonnées enrichies via TMDB</item>
+        <item>Choisissez votre lecteur</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">Défaut</string>
     <string name="setup_sources_default_desc">Les dossiers %1$s et %2$s sont utilisés comme sources de fichiers par défaut. Vous pouvez ajouter de nouveaux dossiers plus tard si vous le souhaitez.</string>
     <string name="setup_sources_custom_title">Coutume</string>
     <string name="setup_sources_custom_desc">Choisissez directement vos dossiers sources</string>
     <string name="setup_sources_title">Choisissez vos sources</string>
-    <string name="setup_sources_desc">Pour afficher et lire vos vidéos, Flux a besoin d’accéder aux fichiers de votre appareil. Cependant, c'est à vous de décider de choisir vos sources afin que vous puissiez garder le contrôle de vos données.\nPar ailleurs, nous ne collectons ni ne partageons aucune donnée personnelle.</string>
+    <string name="setup_sources_desc">Pour afficher et lire vos vidéos, Flux a besoin d’accéder aux fichiers de votre appareil. Cependant, c'est à vous de décider de choisir vos sources afin que vous puissiez garder le contrôle de vos données.</string>
+    <string name="setup_sources_privacy">Aucune donnée personnelle collectée ni partagée</string>
     <string name="empty_catalog">Votre librairie est vide</string>
     <string name="empty_catalog_desc">Pour commencer, assurez-vous que vos fichiers vidéo sont bien nommés. Cela permet à l’application de les organiser automatiquement.</string>
     <string name="refresh">Actualiser</string>
@@ -298,4 +304,5 @@
     <string name="play_store_promo_title">Flux sur le Play Store</string>
     <string name="unknown_info_title">Vidéos non identifiées</string>
     <string name="unknown_info_desc">Ces vidéos n'ont pas pu être associées automatiquement à un film ou une série. Appuyez ici pour plus d'informations.</string>
+    <string name="selected">Sélectionné</string>
 </resources>

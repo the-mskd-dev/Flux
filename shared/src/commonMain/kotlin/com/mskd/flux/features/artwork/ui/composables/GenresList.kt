@@ -17,7 +17,6 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.components.InfoTag
-import com.mskd.flux.ui.text.Text
 
 @Composable
 fun GenresList(
@@ -40,7 +39,6 @@ fun GenresList(
         items(items = genres, key = { it.id }) { genre ->
             InfoTag(
                 text = genre.name,
-                textStyle = Text.Style.labelMedium(),
                 backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
             )

@@ -35,15 +35,21 @@
     <string name="welcome_description">단순한 파일 관리자는 이제 안녕! 모든 영화, TV 프로그램, 애니메이션을 현대적이고 매끄러운 감상 환경에서 즐겨보세요!</string>
     <string-array name="welcome_features">
         <item>TMDB를 사용하여 포스터, 줄거리, 상세 정보를 자동으로 가져옵니다</item>
-        <item>플레이어 선택: 내장 플레이어 또는 선호하는 외부 플레이어를 사용할 수 있습니다</item>
-        <item>Material 3 Expressive 및 Material You로 제작되어 기기에 맞게 적응하는 부드럽고 동적인 디자인을 제공합니다</item>
+        <item>내장 플레이어 또는 선호하는 외부 플레이어를 사용할 수 있습니다</item>
+        <item>기기에 맞게 적응하는 표현력 있고 현대적이며 동적인 디자인</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>TMDB를 통한 풍부한 메타데이터</item>
+        <item>플레이어 선택</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">기본</string>
     <string name="setup_sources_default_desc">%1$s 및 %2$s 폴더가 기본 파일 소스로 사용됩니다. 원하는 경우 나중에 새 폴더를 추가할 수 있습니다.</string>
     <string name="setup_sources_custom_title">관습</string>
     <string name="setup_sources_custom_desc">소스 폴더를 직접 선택하세요</string>
     <string name="setup_sources_title">동영상 접근 권한</string>
-    <string name="setup_sources_desc">동영상을 표시하고 재생하려면 Flux가 기기의 파일에 접근해야 합니다.\n개인정보는 수집하거나 공유되지 않으니 안심하세요.</string>
+    <string name="setup_sources_desc">동영상을 표시하고 재생하려면 Flux가 기기의 파일에 접근해야 합니다.</string>
+    <string name="setup_sources_privacy">개인정보 수집 및 공유 없음</string>
     <string name="empty_catalog">라이브러리가 비어 있습니다</string>
     <string name="empty_catalog_desc">시작하려면 동영상 파일 이름이 올바르게 지정되었는지 확인하세요. 이를 통해 앱이 동영상을 자동으로 정리할 수 있습니다.</string>
     <string name="refresh">새로고침</string>
@@ -293,4 +299,5 @@
     <string name="subtitle_appearance_text_only_note">이 설정은 텍스트 자막에만 적용됩니다. 이미지 형태로 포함된 자막은 원래 모양을 유지합니다.</string>
     <string name="unknown_info_title">일치하지 않는 동영상</string>
     <string name="unknown_info_desc">이 동영상은 영화나 시리즈에 자동으로 연결할 수 없었습니다. 자세한 정보를 보려면 여기를 탭하세요.</string>
+    <string name="selected">선택됨</string>
 </resources>

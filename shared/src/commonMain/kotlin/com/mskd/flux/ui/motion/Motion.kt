@@ -92,6 +92,8 @@ val LocalFluxMotionScheme: ProvidableCompositionLocal<FluxMotionScheme> =
 
 object Motion {
 
+    const val PRESSED_SCALE = .9f
+
     val Expressive: FluxMotionScheme = FluxMotionScheme.Expressive
     val Standard: FluxMotionScheme = FluxMotionScheme.Standard
 

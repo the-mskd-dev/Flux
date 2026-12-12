@@ -240,6 +240,7 @@ fun Modifier.selectionShadow(
     shape: Shape,
     radius: Dp = 14.dp,
     alpha: Float = 1f,
+    spread: Dp = 2.dp,
     colors: List<Color> = listOf(
         MaterialTheme.colorScheme.primary,
         MaterialTheme.colorScheme.secondary,
@@ -270,7 +271,7 @@ fun Modifier.selectionShadow(
                 radius = shadowRadius.coerceAtLeast(0.dp),
                 brush = shadowBrush,
                 alpha = shadowAlpha.coerceIn(0f, 1f),
-                spread = 2.dp
+                spread = spread
             )
         )
     } else {

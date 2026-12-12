@@ -2,7 +2,9 @@ package com.mskd.flux.navigation.ui.navigationBar
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +39,7 @@ import com.mskd.flux.navigation.domain.isSameTabAs
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.selectionShadow
 import com.mskd.flux.ui.text.Text
 import org.jetbrains.compose.resources.painterResource
 
@@ -94,10 +97,10 @@ fun FluxNavigationBarPillItem(
 ) {
 
     val backgroundColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+        targetValue = if (selected) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+        targetValue = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
     )
 
     Row(

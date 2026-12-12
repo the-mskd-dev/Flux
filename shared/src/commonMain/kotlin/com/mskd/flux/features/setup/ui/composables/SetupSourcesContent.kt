@@ -22,6 +22,8 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.ic_folder_custom
+import flux.shared.generated.resources.ic_folder_system
 import flux.shared.generated.resources.setup_sources_custom_desc
 import flux.shared.generated.resources.setup_sources_custom_title
 import flux.shared.generated.resources.setup_sources_default_desc
@@ -80,8 +82,8 @@ fun SetupSourcesContent(
                 SetupItem(
                     title = stringResource(Res.string.setup_sources_default_title),
                     content = stringResource(Res.string.setup_sources_default_desc),
-                    selected = systemFoldersEnabled,
-                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) },
+                    selected = !systemFoldersEnabled,
+                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = false)) },
                     icon = {
                         Icon(painter = painterResource(Res.drawable.ic_folder_custom), contentDescription = null)
                     }

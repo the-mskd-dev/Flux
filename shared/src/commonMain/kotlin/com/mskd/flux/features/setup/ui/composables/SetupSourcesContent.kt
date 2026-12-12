@@ -74,8 +74,12 @@ fun SetupSourcesContent(
                     content = stringResource(Res.string.setup_sources_default_desc),
                     selected = systemFoldersEnabled,
                     onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) },
-                    icon = {
-                        Icon(painter = painterResource(Res.drawable.ic_folder_system), contentDescription = null)
+                    icon = { color ->
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_folder_system),
+                            tint = color,
+                            contentDescription = null
+                        )
                     }
                 )
 
@@ -84,8 +88,12 @@ fun SetupSourcesContent(
                     content = stringResource(Res.string.setup_sources_default_desc),
                     selected = !systemFoldersEnabled,
                     onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = false)) },
-                    icon = {
-                        Icon(painter = painterResource(Res.drawable.ic_folder_custom), contentDescription = null)
+                    icon = { color ->
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_folder_custom),
+                            tint = color,
+                            contentDescription = null
+                        )
                     }
                 )
                 /*SetupSourcesItem(

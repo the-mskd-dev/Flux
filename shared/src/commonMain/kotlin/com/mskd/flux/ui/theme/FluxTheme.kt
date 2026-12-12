@@ -24,7 +24,9 @@ import com.mskd.flux.ui.modal.dialog.FluxDialogHost
 import com.mskd.flux.ui.modal.scrim.FluxScrimHost
 import com.mskd.flux.ui.motion.FluxMotionScheme
 import com.mskd.flux.ui.motion.LocalFluxMotionScheme
+import com.mskd.flux.ui.motion.LocalSystemReducedMotion
 import com.mskd.flux.ui.motion.Motion
+import com.mskd.flux.ui.motion.isSystemReducedMotionEnabled
 import com.mskd.flux.ui.text.LocalEmphasizedTypography
 import com.mskd.flux.ui.text.fluxEmphasizedTypography
 import com.mskd.flux.ui.text.fluxTypography
@@ -35,9 +37,16 @@ fun FluxTheme(
     isOnline: Boolean = true,
     customization: CustomizationDataStore.State = CustomizationDataStore.State(),
     systemBarsAppearance: SystemBarsAppearanceState = remember { SystemBarsAppearanceState() },
-    motionScheme: FluxMotionScheme = Motion.Expressive,
+    motionScheme: FluxMotionScheme? = null,
     content: @Composable () -> Unit
 ) {
+
+    val systemReducedMotion = isSystemReducedMotionEnabled()
+    val resolvedMotionScheme = motionScheme ?: if (customization.reduceAnimations || systemReducedMotion) {
+        Motion.Standard
+    } else {
+        Motion.Expressive
+    }
 
     val colorScheme = createColorScheme(
         theme = customization.uiTheme,
@@ -66,12 +75,13 @@ fun FluxTheme(
         LocalEmphasizedTypography provides fluxEmphasizedTypography(),
         LocalModalHost provides modalHost,
         LocalSystemBarsAppearance provides systemBarsAppearance,
-        LocalFluxMotionScheme provides motionScheme
+        LocalSystemReducedMotion provides systemReducedMotion,
+        LocalFluxMotionScheme provides resolvedMotionScheme
     ) {
 
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = motionScheme,
+            motionScheme = resolvedMotionScheme,
             typography = fluxTypography(),
         ) {
 

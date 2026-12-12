@@ -191,6 +191,9 @@
     <string name="pill">Píldora</string>
     <string name="bottom_bar">barra inferior</string>
     <string name="top_bar">barra superior</string>
+    <string name="reduce_animations">Reducir animaciones</string>
+    <string name="reduce_animations_desc">Desactiva los efectos de rebote</string>
+    <string name="reduce_animations_system_desc">Activado por los ajustes del sistema</string>
     <string name="continue_watching">Continuar viendo</string>
     <string name="show_details">Mostrar detalles</string>
 

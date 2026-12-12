@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -41,6 +42,7 @@ data class FluxSpring(
      * From x(t) = v0 / wd * e^(-z*w*t) * sin(wd*t), whose first extreme is at tan(wd*t) = wd / (z*w).
      */
     fun impulseVelocity(peak: Float): Float {
+        if (dampingRatio >= 1f) return 0f
         val w = sqrt(stiffness)
         val decay = dampingRatio * w
         val wd = w * sqrt(1f - dampingRatio * dampingRatio)
@@ -51,6 +53,7 @@ data class FluxSpring(
 
 @Immutable
 interface FluxMotionScheme : MotionScheme {
+    val expressiveBounceEnabled: Boolean
     val press: FluxSpring
     val contentSize: FluxSpring
     val neighborBounce: FluxSpring
@@ -58,6 +61,7 @@ interface FluxMotionScheme : MotionScheme {
 
     companion object {
         val Expressive: FluxMotionScheme = ExpressiveFluxMotionScheme
+        val Standard: FluxMotionScheme = StandardFluxMotionScheme
     }
 }
 
@@ -65,10 +69,22 @@ private object ExpressiveFluxMotionScheme :
     FluxMotionScheme,
     MotionScheme by MotionScheme.expressive() {
 
+    override val expressiveBounceEnabled: Boolean = true
     override val press = FluxSpring(dampingRatio = 0.35f, stiffness = 800f)
     override val contentSize = FluxSpring(dampingRatio = 0.5f, stiffness = 350f)
     override val neighborBounce = FluxSpring(dampingRatio = 0.48f, stiffness = 450f)
     override val sizeBounce = FluxSpring(dampingRatio = 0.48f, stiffness = 180f)
+}
+
+private object StandardFluxMotionScheme :
+    FluxMotionScheme,
+    MotionScheme by MotionScheme.standard() {
+
+    override val expressiveBounceEnabled: Boolean = false
+    override val press = FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 800f)
+    override val contentSize = FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 350f)
+    override val neighborBounce = FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 450f)
+    override val sizeBounce = FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 180f)
 }
 
 val LocalFluxMotionScheme: ProvidableCompositionLocal<FluxMotionScheme> =
@@ -77,11 +93,17 @@ val LocalFluxMotionScheme: ProvidableCompositionLocal<FluxMotionScheme> =
 object Motion {
 
     val Expressive: FluxMotionScheme = FluxMotionScheme.Expressive
+    val Standard: FluxMotionScheme = FluxMotionScheme.Standard
 
     val scheme: FluxMotionScheme
         @Composable
         @ReadOnlyComposable
         get() = LocalFluxMotionScheme.current
+
+    val expressiveBounceEnabled: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = scheme.expressiveBounceEnabled
 
     val press: FluxSpring
         @Composable

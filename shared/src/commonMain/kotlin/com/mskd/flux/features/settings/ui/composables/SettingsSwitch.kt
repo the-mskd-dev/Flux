@@ -19,6 +19,7 @@ fun SettingsSwitch(
     text: String,
     subText: String? = null,
     checked: Boolean,
+    enabled: Boolean = true,
     painter: Painter? = null,
     iconColor: Color = MaterialTheme.colorScheme.onTertiaryContainer,
     iconBackgroundColor: Color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 1f),
@@ -28,6 +29,7 @@ fun SettingsSwitch(
 
     ListItem(
         onClick = { onCheckedChange(!checked) },
+        enabled = enabled,
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -39,7 +41,7 @@ fun SettingsSwitch(
         supportingContent = {
             Text.List.Body(
                 text = subText.uppercaseFirstLetter(),
-                color = subTextColor,
+                color = if (enabled) subTextColor else subTextColor.copy(alpha = 0.38f),
             )
         },
         leadingContent = painter?.let {
@@ -62,6 +64,7 @@ fun SettingsSwitch(
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
+                enabled = enabled,
             )
         }
     )

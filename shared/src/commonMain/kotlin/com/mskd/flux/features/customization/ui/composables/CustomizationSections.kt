@@ -7,6 +7,7 @@ import com.mskd.flux.features.settings.ui.composables.SettingsItem
 import com.mskd.flux.features.settings.ui.composables.SettingsSection
 import com.mskd.flux.features.settings.ui.composables.SettingsSwitch
 import com.mskd.flux.ui.UiCommon
+import com.mskd.flux.ui.motion.LocalSystemReducedMotion
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.accent_color
 import flux.shared.generated.resources.accent_color_desc
@@ -17,6 +18,9 @@ import flux.shared.generated.resources.items
 import flux.shared.generated.resources.items_per_row
 import flux.shared.generated.resources.navigation_style
 import flux.shared.generated.resources.old_blurred_header
+import flux.shared.generated.resources.reduce_animations
+import flux.shared.generated.resources.reduce_animations_desc
+import flux.shared.generated.resources.reduce_animations_system_desc
 import flux.shared.generated.resources.seasons_per_row
 import flux.shared.generated.resources.wave_progress
 import org.jetbrains.compose.resources.stringResource
@@ -75,6 +79,18 @@ fun CustomizationGlobalSection(
             text = stringResource(Res.string.navigation_style),
             subText = state.navigationStyle.description.resolve(),
             onClick = { sendIntent(CustomizationIntent.ShowNavigationStyleDialog) }
+        )
+
+        val isSystemReducedMotion = LocalSystemReducedMotion.current
+        SettingsSwitch(
+            text = stringResource(Res.string.reduce_animations),
+            subText = stringResource(
+                if (isSystemReducedMotion) Res.string.reduce_animations_system_desc
+                else Res.string.reduce_animations_desc
+            ),
+            checked = state.reduceAnimations || isSystemReducedMotion,
+            enabled = !isSystemReducedMotion,
+            onCheckedChange = { sendIntent(CustomizationIntent.OnReduceAnimationsCheck(it)) },
         )
 
     }

@@ -19,6 +19,7 @@ interface CustomizationDataStore {
     suspend fun setItemsCorners(corners: Int)
     suspend fun setSeasonsPerRow(count: Int)
     suspend fun setNavigationStyle(style: NavigationStyle)
+    suspend fun setReduceAnimations(reduceAnimations: Boolean)
 
     data class State(
         val uiTheme: UiCommon.THEME = UiCommon.THEME.SYSTEM,
@@ -28,7 +29,8 @@ interface CustomizationDataStore {
         val itemsPerRow: Int = 3,
         val itemsCorners: Int = 24,
         val seasonsPerRow: Int = 3,
-        val navigationStyle: NavigationStyle = NavigationStyle.PILL
+        val navigationStyle: NavigationStyle = NavigationStyle.PILL,
+        val reduceAnimations: Boolean = false
     )
 
 }

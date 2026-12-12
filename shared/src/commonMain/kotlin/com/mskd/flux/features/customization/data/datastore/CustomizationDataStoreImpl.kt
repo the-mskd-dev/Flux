@@ -28,6 +28,7 @@ class CustomizationDataStoreImpl(
         val ITEMS_CORNERS = intPreferencesKey("items_corners")
         val SEASONS_PER_ROW = intPreferencesKey("seasons_per_row")
         val NAVIGATION_STYLE = intPreferencesKey("navigation_style")
+        val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
     }
 
     override val flow: Flow<CustomizationDataStore.State> = customizationDataStore.data
@@ -42,6 +43,7 @@ class CustomizationDataStoreImpl(
             val itemsCorners = preferences[Keys.ITEMS_CORNERS] ?: 24
             val seasonsPerRow = preferences[Keys.SEASONS_PER_ROW] ?: 3
             val navigationStyle = preferences[Keys.NAVIGATION_STYLE]?.let { NavigationStyle.fromOrdinal(it) } ?: NavigationStyle.PILL
+            val reduceAnimations = preferences[Keys.REDUCE_ANIMATIONS] ?: false
 
             CustomizationDataStore.State(
                 uiTheme = uiTheme,
@@ -51,7 +53,8 @@ class CustomizationDataStoreImpl(
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
                 seasonsPerRow = seasonsPerRow,
-                navigationStyle = navigationStyle
+                navigationStyle = navigationStyle,
+                reduceAnimations = reduceAnimations
             )
         }
 
@@ -103,6 +106,12 @@ class CustomizationDataStoreImpl(
     override suspend fun setNavigationStyle(style: NavigationStyle) {
         customizationDataStore.edit { preferences ->
             preferences[Keys.NAVIGATION_STYLE] = style.ordinal
+        }
+    }
+
+    override suspend fun setReduceAnimations(reduceAnimations: Boolean) {
+        customizationDataStore.edit { preferences ->
+            preferences[Keys.REDUCE_ANIMATIONS] = reduceAnimations
         }
     }
 

@@ -190,6 +190,9 @@
     <string name="pill">알약</string>
     <string name="bottom_bar">하단 바</string>
     <string name="top_bar">상단 바</string>
+    <string name="reduce_animations">애니메이션 줄이기</string>
+    <string name="reduce_animations_desc">바운스 효과 비활성화</string>
+    <string name="reduce_animations_system_desc">시스템 설정에 의해 활성화됨</string>
     <string name="continue_watching">이어보기</string>
     <string name="show_details">상세정보 보기</string>
 

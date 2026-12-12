@@ -192,6 +192,9 @@
     <string name="pill">Pilule</string>
     <string name="bottom_bar">Barre inférieure</string>
     <string name="top_bar">Barre supérieure</string>
+    <string name="reduce_animations">Réduire les animations</string>
+    <string name="reduce_animations_desc">Désactive les effets de rebond</string>
+    <string name="reduce_animations_system_desc">Activé par les paramètres système</string>
     <string name="continue_watching">Reprendre la lecture</string>
     <string name="show_details">Afficher les détails</string>
 

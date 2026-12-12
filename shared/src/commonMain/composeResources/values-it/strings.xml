@@ -191,6 +191,9 @@
     <string name="pill">Pillola</string>
     <string name="bottom_bar">Barra inferiore</string>
     <string name="top_bar">Barra superiore</string>
+    <string name="reduce_animations">Riduci animazioni</string>
+    <string name="reduce_animations_desc">Disattiva gli effetti di rimbalzo</string>
+    <string name="reduce_animations_system_desc">Attivato dalle impostazioni di sistema</string>
     <string name="continue_watching">Continua a guardare</string>
     <string name="show_details">Mostra dettagli</string>
 

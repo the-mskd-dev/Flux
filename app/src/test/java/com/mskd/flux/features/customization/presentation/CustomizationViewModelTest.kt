@@ -66,6 +66,7 @@ class CustomizationViewModelTest : FunSpec({
             initialState.itemsCorners shouldBe expectedState.itemsCorners
             initialState.seasonsPerRow shouldBe expectedState.seasonsPerRow
             initialState.navigationStyle shouldBe expectedState.navigationStyle
+            initialState.reduceAnimations shouldBe expectedState.reduceAnimations
             initialState.dialog shouldBe null
         }
 
@@ -118,6 +119,31 @@ class CustomizationViewModelTest : FunSpec({
                 state.itemsCorners shouldBe itemsCorners
                 state.seasonsPerRow shouldBe seasonsPerRow
                 state.navigationStyle shouldBe navigationStyle
+
+                cancelAndConsumeRemainingEvents()
+            }
+
+        }
+
+    }
+
+    test("UiState should react to reduceAnimations DataStore change") {
+
+        checkAll(
+            Exhaustive.boolean()
+        ) { reduceAnimations ->
+
+            // Given
+            dataStoreFlow.value = CustomizationDataStore.State(
+                reduceAnimations = reduceAnimations
+            )
+
+            // When
+            viewModel.uiState.test {
+                val state = awaitItem()
+
+                // Then
+                state.reduceAnimations shouldBe reduceAnimations
 
                 cancelAndConsumeRemainingEvents()
             }
@@ -391,6 +417,29 @@ class CustomizationViewModelTest : FunSpec({
 
                 // Then
                 coVerify { customizationDataStore.setNavigationStyle(style) }
+
+                cancelAndConsumeRemainingEvents()
+            }
+
+        }
+
+    }
+
+    test("OnReduceAnimationsCheck - should call datastore setReduceAnimations") {
+
+        checkAll(
+            Exhaustive.boolean()
+        ) { check ->
+
+            // Given
+            viewModel.uiState.test {
+                awaitItem()
+
+                // When
+                viewModel.handleIntent(CustomizationIntent.OnReduceAnimationsCheck(check))
+
+                // Then
+                coVerify { customizationDataStore.setReduceAnimations(check) }
 
                 cancelAndConsumeRemainingEvents()
             }

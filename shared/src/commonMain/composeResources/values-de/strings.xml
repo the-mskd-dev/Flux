@@ -191,6 +191,9 @@
     <string name="pill">Pille</string>
     <string name="bottom_bar">Untere Leiste</string>
     <string name="top_bar">Obere Leiste</string>
+    <string name="reduce_animations">Animationen reduzieren</string>
+    <string name="reduce_animations_desc">Deaktiviert Sprungeffekte</string>
+    <string name="reduce_animations_system_desc">Durch Systemeinstellungen aktiviert</string>
     <string name="continue_watching">Weiterschauen</string>
     <string name="show_details">Details anzeigen</string>
 

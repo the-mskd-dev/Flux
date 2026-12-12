@@ -209,6 +209,9 @@
     <string name="pill">Pill</string>
     <string name="bottom_bar">Bottom bar</string>
     <string name="top_bar">Top bar</string>
+    <string name="reduce_animations">Reduce animations</string>
+    <string name="reduce_animations_desc">Disable bounce effects</string>
+    <string name="reduce_animations_system_desc">Enabled by system settings</string>
     <string name="continue_watching">Continue watching</string>
     <string name="show_details">Show details</string>
 

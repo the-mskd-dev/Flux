@@ -47,6 +47,7 @@ class CustomizationViewModel(
             itemsCorners = customization.itemsCorners,
             seasonsPerRow = customization.seasonsPerRow,
             navigationStyle = customization.navigationStyle,
+            reduceAnimations = customization.reduceAnimations,
             dialog = dialog
         )
     }.stateIn(
@@ -87,6 +88,7 @@ class CustomizationViewModel(
             is CustomizationIntent.OnWaveProgressCheck -> setWaveProgress(waveProgress = intent.checked)
             is CustomizationIntent.OnOldBlurredHeaderCheck -> setOldBlurredHeader(blurred = intent.checked)
             is CustomizationIntent.SetNavigationStyle -> setNavigationStyle(style = intent.style)
+            is CustomizationIntent.OnReduceAnimationsCheck -> setReduceAnimations(reduceAnimations = intent.checked)
         }
     }
 
@@ -213,6 +215,10 @@ class CustomizationViewModel(
     private suspend fun setSeasonsPerRowValue(count: Int) {
         customizationDataStore.setSeasonsPerRow(count)
         hideDialog()
+    }
+
+    private suspend fun setReduceAnimations(reduceAnimations: Boolean) {
+        customizationDataStore.setReduceAnimations(reduceAnimations)
     }
 
     //endregion

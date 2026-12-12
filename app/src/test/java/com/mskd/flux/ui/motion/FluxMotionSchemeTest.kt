@@ -1,5 +1,6 @@
 package com.mskd.flux.ui.motion
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -35,6 +36,7 @@ class FluxMotionSchemeTest : FunSpec({
         val scheme = FluxMotionScheme.Expressive
 
         Motion.Expressive shouldBe scheme
+        scheme.expressiveBounceEnabled shouldBe true
         scheme.press shouldBe FluxSpring(dampingRatio = 0.35f, stiffness = 800f)
         scheme.contentSize shouldBe FluxSpring(dampingRatio = 0.5f, stiffness = 350f)
         scheme.neighborBounce shouldBe FluxSpring(dampingRatio = 0.48f, stiffness = 450f)
@@ -51,5 +53,32 @@ class FluxMotionSchemeTest : FunSpec({
         fluxScheme.fastEffectsSpec<Float>() shouldBe m3Expressive.fastEffectsSpec<Float>()
         fluxScheme.defaultEffectsSpec<Float>() shouldBe m3Expressive.defaultEffectsSpec<Float>()
         fluxScheme.slowEffectsSpec<Float>() shouldBe m3Expressive.slowEffectsSpec<Float>()
+    }
+
+    test("FluxMotionScheme.Standard disables expressive bounce and uses non-bouncy springs") {
+        val scheme = FluxMotionScheme.Standard
+
+        Motion.Standard shouldBe scheme
+        scheme.expressiveBounceEnabled shouldBe false
+        scheme.press shouldBe FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 800f)
+        scheme.contentSize shouldBe FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 350f)
+        scheme.neighborBounce shouldBe FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 450f)
+        scheme.sizeBounce shouldBe FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 180f)
+    }
+
+    test("FluxMotionScheme.Standard delegates all 6 M3 specs identically to MotionScheme.standard()") {
+        val fluxScheme = FluxMotionScheme.Standard
+        val m3Standard = MotionScheme.standard()
+
+        fluxScheme.fastSpatialSpec<Float>() shouldBe m3Standard.fastSpatialSpec<Float>()
+        fluxScheme.defaultSpatialSpec<Float>() shouldBe m3Standard.defaultSpatialSpec<Float>()
+        fluxScheme.slowSpatialSpec<Float>() shouldBe m3Standard.slowSpatialSpec<Float>()
+        fluxScheme.fastEffectsSpec<Float>() shouldBe m3Standard.fastEffectsSpec<Float>()
+        fluxScheme.defaultEffectsSpec<Float>() shouldBe m3Standard.defaultEffectsSpec<Float>()
+        fluxScheme.slowEffectsSpec<Float>() shouldBe m3Standard.slowEffectsSpec<Float>()
+    }
+
+    test("FluxSpring.impulseVelocity returns 0f for non-under-damped springs") {
+        FluxSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 450f).impulseVelocity(4.5f) shouldBe 0f
     }
 })

@@ -284,7 +284,7 @@ private class ExpressiveRowScopeInstance(
         enabled: Boolean,
         interactionSource: InteractionSource?
     ): Modifier {
-        if (ref == null && left == null && right == null) return this
+        if (!Motion.expressiveBounceEnabled || (ref == null && left == null && right == null)) return this
 
         val state = if (ref != null) {
             DisposableEffect(motion, ref) {
@@ -337,7 +337,7 @@ private class ExpressiveRowScopeInstance(
         right: ExpressiveRef?,
         enabled: Boolean
     ): Modifier {
-        if (left == null && right == null) return this
+        if (!Motion.expressiveBounceEnabled || (left == null && right == null)) return this
 
         var previousState by remember { mutableStateOf(state) }
         val currentEnabled by rememberUpdatedState(enabled)

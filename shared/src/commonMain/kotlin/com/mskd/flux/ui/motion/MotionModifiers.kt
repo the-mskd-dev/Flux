@@ -139,6 +139,7 @@ fun Modifier.expressivePress(
     pressedScale: Float = PRESS_SCALE,
     spring: FluxSpring = Motion.press
 ): Modifier {
+    if (!Motion.expressiveBounceEnabled) return this
 
     var isPressed by remember { mutableStateOf(false) }
 
@@ -176,6 +177,8 @@ fun Modifier.expressiveBounceOnChange(
     pressedScale: Float = PRESS_SCALE,
     animationSpec: FiniteAnimationSpec<Float> = Motion.slowEffects()
 ): Modifier {
+    if (!Motion.expressiveBounceEnabled) return this
+
     val bounceScale = remember { Animatable(1f) }
     var previousState by remember { mutableStateOf(state) }
     val currentEnabled by rememberUpdatedState(enabled)
@@ -552,6 +555,9 @@ private class ExpressiveSizeBounceNode(
 
     fun resolveSpring(): FluxSpring = spring ?: currentValueOf(LocalFluxMotionScheme).sizeBounce
 
+    private fun isExpressiveBounceEnabled(): Boolean =
+        currentValueOf(LocalFluxMotionScheme).expressiveBounceEnabled
+
     override fun onReset() {
         state?.reset()
         state = null
@@ -569,7 +575,11 @@ private class ExpressiveSizeBounceNode(
         val placeable = measurable.measure(constraints)
         val measuredSize = IntSize(placeable.width, placeable.height)
 
-        if (isLookingAhead) {
+        if (isLookingAhead || !isExpressiveBounceEnabled()) {
+            if (!isLookingAhead) {
+                state?.reset()
+                state = null
+            }
             return layout(measuredSize.width, measuredSize.height) {
                 placeable.place(0, 0)
             }

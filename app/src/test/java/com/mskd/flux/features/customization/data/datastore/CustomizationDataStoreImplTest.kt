@@ -166,5 +166,23 @@ class CustomizationDataStoreImplTest : FunSpec({
         }
     }
 
+    test("setReduceAnimations should update value in flow") {
+
+        // Given
+        val newValue = !CustomizationDataStore.State().reduceAnimations
+        customizationDataStore.flow.test {
+            awaitItem()
+
+            // When
+            customizationDataStore.setReduceAnimations(newValue)
+
+            // Then
+            val updated = awaitItem()
+            updated.reduceAnimations shouldBe newValue
+
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
 
 })

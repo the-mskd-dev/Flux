@@ -99,8 +99,6 @@ fun SetupScreenContent(
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .padding(
-                    start = Design.Space.medium,
-                    end = Design.Space.medium,
                     top = Design.Space.medium,
                     bottom = 88.dp
                 ),
@@ -108,7 +106,9 @@ fun SetupScreenContent(
         ) {
 
             Image(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = Design.Space.medium),
                 painter = painterResource(Res.drawable.ic_flux),
                 contentDescription = "logo",
                 colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
@@ -118,12 +118,16 @@ fun SetupScreenContent(
                 targetState = state.screen
             ) { screen ->
 
-                when (screen) {
-                    SetupScreen.WELCOME -> SetupWelcomeContent()
-                    SetupScreen.SOURCES -> SetupSourcesContent(
-                        systemFoldersEnabled = state.systemFoldersEnabled,
-                        sendIntent = sendIntent
-                    )
+                Box(
+                    modifier = Modifier.padding(horizontal = Design.Space.medium)
+                ) {
+                    when (screen) {
+                        SetupScreen.WELCOME -> SetupWelcomeContent()
+                        SetupScreen.SOURCES -> SetupSourcesContent(
+                            systemFoldersEnabled = state.systemFoldersEnabled,
+                            sendIntent = sendIntent
+                        )
+                    }
                 }
 
             }

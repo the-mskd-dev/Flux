@@ -112,6 +112,8 @@ class SeasonViewModel(
 
             // Other
             is SeasonIntent.SelectEpisode -> selectEpisode(episodeId = intent.episode.id)
+            SeasonIntent.SelectPreviousEpisode -> selectAdjacentEpisode(offset = -1)
+            SeasonIntent.SelectNextEpisode -> selectAdjacentEpisode(offset = 1)
             SeasonIntent.ToggleOverviewSpoiler -> toggleOverviewSpoiler()
         }
     }
@@ -239,6 +241,14 @@ class SeasonViewModel(
                 dialog = null,
             )
         }
+    }
+
+    private fun selectAdjacentEpisode(offset: Int) {
+        val content = seasonContent ?: return
+        val currentIndex = content.episodes.indexOfFirst { it.id == content.selectedEpisode.id }
+        if (currentIndex < 0) return
+        val targetEpisode = content.episodes.getOrNull(currentIndex + offset) ?: return
+        selectEpisode(episodeId = targetEpisode.id)
     }
 
     private fun selectEpisode(episodeId: Long) {

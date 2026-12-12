@@ -268,6 +268,55 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
+        test("SelectNextEpisode selects the next episode and hides previously revealed spoilers") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                content().isOverviewBlurred shouldBe false
+
+                viewModel.handleIntent(SeasonIntent.SelectNextEpisode)
+                val updated = content()
+                updated.selectedEpisode shouldBe MediaMockups.episode2
+                updated.isOverviewBlurred shouldBe true
+                updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+            }
+        }
+
+        test("SelectNextEpisode does nothing when already on the last episode") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                content().selectedEpisode shouldBe MediaMockups.episode2
+
+                viewModel.handleIntent(SeasonIntent.SelectNextEpisode)
+                current().selectedEpisode shouldBe MediaMockups.episode2
+            }
+        }
+
+        test("SelectPreviousEpisode selects the previous episode") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                content().selectedEpisode shouldBe MediaMockups.episode2
+
+                viewModel.handleIntent(SeasonIntent.SelectPreviousEpisode)
+                content().selectedEpisode shouldBe MediaMockups.episode1
+            }
+        }
+
+        test("SelectPreviousEpisode does nothing when already on the first episode") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                current().selectedEpisode shouldBe MediaMockups.episode1
+
+                viewModel.handleIntent(SeasonIntent.SelectPreviousEpisode)
+                current().selectedEpisode shouldBe MediaMockups.episode1
+            }
+        }
+
     }
 
     context("watch status") {

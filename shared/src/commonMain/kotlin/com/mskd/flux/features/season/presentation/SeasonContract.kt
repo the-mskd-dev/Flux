@@ -62,6 +62,8 @@ sealed interface SeasonIntent {
 
     // Episode
     data class SelectEpisode(val episode: Episode) : SeasonIntent
+    data object SelectPreviousEpisode : SeasonIntent
+    data object SelectNextEpisode : SeasonIntent
     data object ToggleOverviewSpoiler : SeasonIntent
 }
 

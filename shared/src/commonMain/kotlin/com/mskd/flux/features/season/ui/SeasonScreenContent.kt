@@ -1,14 +1,26 @@
 package com.mskd.flux.features.season.ui
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
@@ -47,8 +59,37 @@ fun SeasonScreenContent(
 ) {
 
     var showMenu by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
 
-    ArtworkScaffold(
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .focusRequester(focusRequester)
+            .focusable()
+            .onPreviewKeyEvent { keyEvent ->
+                if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (showMenu || content.dialog != null) return@onPreviewKeyEvent false
+
+                when (keyEvent.key) {
+                    Key.DirectionLeft -> {
+                        sendIntent(SeasonIntent.SelectPreviousEpisode)
+                        true
+                    }
+
+                    Key.DirectionRight -> {
+                        sendIntent(SeasonIntent.SelectNextEpisode)
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+    ) {
+        ArtworkScaffold(
         fullArtwork = content.fullShow,
         selectedMedia = content.selectedEpisode,
         pageType = ArtworkPageType.SEASON,
@@ -108,6 +149,7 @@ fun SeasonScreenContent(
 
         }
 
+    }
     }
 
     FluxDialog(

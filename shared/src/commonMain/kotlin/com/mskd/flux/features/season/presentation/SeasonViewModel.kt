@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -59,7 +60,7 @@ class SeasonViewModel(
     private val _userState = MutableStateFlow(UserState())
 
     override val uiState: StateFlow<SeasonUiState> = combine(
-        observedArtwork,
+        observedArtwork.onEach(::ensureSelectedEpisode),
         settingsDataStore.flow,
         _userState,
     ) { artworkState, settings, userState ->
@@ -119,13 +120,28 @@ class SeasonViewModel(
 
     //region Private Methods
 
+    private fun FullArtwork.FullShow.seasonEpisodes(): List<Episode> =
+        episodes.filter { it.season == season }.sortedBy { it.number }
+
+    /** Locks the initial episode selection on arrival (or recovers if the selected episode disappears). */
+    private fun ensureSelectedEpisode(artworkState: State<FullArtwork>) {
+        val fullShow = (artworkState as? State.Content)?.content as? FullArtwork.FullShow ?: return
+        val episodes = fullShow.seasonEpisodes()
+        if (episodes.any { it.id == _userState.value.selectedEpisodeId }) return
+        val initialEpisode = episodes.firstEpisodeToWatch() ?: return
+        _userState.update { state ->
+            if (episodes.any { it.id == state.selectedEpisodeId }) state
+            else state.copy(selectedEpisodeId = initialEpisode.id)
+        }
+    }
+
     private fun buildContent(
         fullShow: FullArtwork.FullShow,
         blurSpoilers: Boolean,
         userState: UserState,
     ): State<SeasonContent> {
 
-        val episodes = fullShow.episodes.filter { it.season == season }.sortedBy { it.number }
+        val episodes = fullShow.seasonEpisodes()
         val selectedEpisode = episodes.firstOrNull { it.id == userState.selectedEpisodeId }
             ?: episodes.firstEpisodeToWatch()
             ?: return State.Error()

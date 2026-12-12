@@ -64,7 +64,10 @@ fun SetupItem(
     ) { if (it) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer }
 
     FluxBox(
-        modifier = Modifier.selectionShadow(isSelected = selected),
+        modifier = Modifier.selectionShadow(
+            isSelected = selected,
+            spread = 0.dp
+        ),
         background = backgroundColor,
         onClick = onClick,
         pressedScale = .95f

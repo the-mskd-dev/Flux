@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +38,9 @@ fun EpisodesList(
 
     if (episodes.isEmpty()) return
 
+    val selectedIndex = episodes.indexOfFirst { it.id == selectedMediaId }.coerceAtLeast(0)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+
     val start = startPadding + Design.Space.medium
     val end = endPadding + Design.Space.medium
 
@@ -53,6 +57,7 @@ fun EpisodesList(
         )
 
         LazyRow(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .bleedHorizontal(start = start, end = end),

@@ -97,10 +97,10 @@ fun FluxNavigationBarPillItem(
 ) {
 
     val backgroundColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent
+        targetValue = if (selected) MaterialTheme.colorScheme.tertiary else Color.Transparent
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+        targetValue = if (selected) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurface
     )
 
     Row(

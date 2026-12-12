@@ -20,15 +20,18 @@ import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.setup.presentation.SetupIntent
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.components.InfoTag
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_folder_custom
 import flux.shared.generated.resources.ic_folder_system
+import flux.shared.generated.resources.ic_shield
 import flux.shared.generated.resources.setup_sources_custom_desc
 import flux.shared.generated.resources.setup_sources_custom_title
 import flux.shared.generated.resources.setup_sources_default_desc
 import flux.shared.generated.resources.setup_sources_default_title
 import flux.shared.generated.resources.setup_sources_desc
+import flux.shared.generated.resources.setup_sources_privacy
 import flux.shared.generated.resources.setup_sources_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -83,6 +86,14 @@ fun SetupSourcesContent(
                     contentDescription = null
                 )
             }
+        )
+
+        InfoTag(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            painter = painterResource(Res.drawable.ic_shield),
+            text = stringResource(Res.string.setup_sources_privacy),
+            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         )
 
     }

@@ -48,7 +48,8 @@
     <string name="setup_sources_custom_title">Costumbre</string>
     <string name="setup_sources_custom_desc">Elija sus carpetas de origen directamente</string>
     <string name="setup_sources_title">Accede a tus vídeos</string>
-    <string name="setup_sources_desc">Para mostrar y reproducir tus vídeos, Flux necesita acceso a los archivos de tu dispositivo.\nNo te preocupes, no recopilamos ni compartimos ningún dato personal.</string>
+    <string name="setup_sources_desc">Para mostrar y reproducir tus vídeos, Flux necesita acceso a los archivos de tu dispositivo.</string>
+    <string name="setup_sources_privacy">No se recopilan ni comparten datos personales</string>
     <string name="empty_catalog">Tu biblioteca está vacía</string>
     <string name="empty_catalog_desc">Para empezar, asegúrate de que tus archivos de vídeo estén nombrados correctamente. Esto permite que la aplicación los organice automáticamente.</string>
     <string name="refresh">Actualizar</string>

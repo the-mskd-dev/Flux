@@ -48,7 +48,8 @@
     <string name="setup_sources_custom_title">관습</string>
     <string name="setup_sources_custom_desc">소스 폴더를 직접 선택하세요</string>
     <string name="setup_sources_title">동영상 접근 권한</string>
-    <string name="setup_sources_desc">동영상을 표시하고 재생하려면 Flux가 기기의 파일에 접근해야 합니다.\n개인정보는 수집하거나 공유되지 않으니 안심하세요.</string>
+    <string name="setup_sources_desc">동영상을 표시하고 재생하려면 Flux가 기기의 파일에 접근해야 합니다.</string>
+    <string name="setup_sources_privacy">개인정보 수집 및 공유 없음</string>
     <string name="empty_catalog">라이브러리가 비어 있습니다</string>
     <string name="empty_catalog_desc">시작하려면 동영상 파일 이름이 올바르게 지정되었는지 확인하세요. 이를 통해 앱이 동영상을 자동으로 정리할 수 있습니다.</string>
     <string name="refresh">새로고침</string>

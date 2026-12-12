@@ -49,7 +49,8 @@
     <string name="setup_sources_custom_title">Custom</string>
     <string name="setup_sources_custom_desc">Choose your source folders directly</string>
     <string name="setup_sources_title">Access your videos</string>
-    <string name="setup_sources_desc">To display and play your videos, Flux needs access to files on your device. However, you choose your sources so you can maintain control over your data.\nFurthermore, we do not collect or share any personal data.</string>
+    <string name="setup_sources_desc">To display and play your videos, Flux needs access to files on your device. However, you choose your sources so you can maintain control over your data.</string>
+    <string name="setup_sources_privacy">No personal data collected or shared</string>
     <string name="empty_catalog">Your library is empty</string>
     <string name="empty_catalog_desc">To get started, make sure your video files are properly named. This allows the app to organize them automatically.</string>
     <string name="refresh">Refresh</string>

@@ -59,7 +59,7 @@ fun FluxNavigationBarPill(
                 .padding(bottom = Design.Space.medium),
             shadowElevation = Design.Elevation.navigationBar,
             shape = CircleShape,
-            color = NavigationBarDefaults.containerColor,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = NavigationBarDefaults.Elevation
         ) {
 
@@ -93,38 +93,37 @@ fun FluxNavigationBarPillItem(
 
 ) {
 
-    val colors = NavigationBarItemDefaults.colors()
-    val animatedBackgroundColor by animateColorAsState(
-        targetValue = if (selected) colors.selectedIndicatorColor else Color.Transparent
+    val backgroundColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     )
-    val animatedTextColor by animateColorAsState(
-        targetValue = if (selected) colors.selectedTextColor else colors.unselectedTextColor
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     Row(
         modifier = Modifier
             .clip(CircleShape)
             .clickable { onClick() }
-            .background(animatedBackgroundColor)
+            .background(backgroundColor)
             .padding(all = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall)
     ) {
 
+        Icon(
+            painter = icon,
+            tint = contentColor,
+            contentDescription = label
+        )
+
         AnimatedVisibility(
             visible = selected
         ) {
-            Icon(
-                painter = icon,
-                tint = colors.selectedIconColor,
-                contentDescription = label
+            Text.Button.NavigationBarItem(
+                text = label,
+                color = contentColor
             )
         }
-
-        Text.Button.NavigationBarItem(
-            text = label,
-            color = animatedTextColor
-        )
 
     }
 

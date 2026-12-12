@@ -2,7 +2,6 @@ package com.mskd.flux.ui.media
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -15,7 +14,6 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.components.InfoTag
 import com.mskd.flux.ui.components.InfoTagStyle
-import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.extensions.formattedText
 import com.mskd.flux.utils.extensions.releaseDate

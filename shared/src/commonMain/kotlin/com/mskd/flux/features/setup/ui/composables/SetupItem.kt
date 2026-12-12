@@ -1,8 +1,6 @@
 package com.mskd.flux.features.setup.ui.composables
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColor
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,16 +20,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.LocalUiShapes
-import com.mskd.flux.ui.components.InfoTag
-import com.mskd.flux.ui.components.InfoTagStyle
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.motion.Motion
 import com.mskd.flux.ui.selectionShadow
 import com.mskd.flux.ui.text.Text
-import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.selected
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SetupItem(

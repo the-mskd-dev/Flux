@@ -17,7 +17,6 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.components.InfoTag
-import com.mskd.flux.ui.text.Text
 
 @Composable
 fun GenresList(

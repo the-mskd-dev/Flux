@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
@@ -26,7 +27,7 @@ import com.mskd.flux.ui.text.Text
 @Composable
 fun SetupItem(
     title: String,
-    content: String,
+    description: AnnotatedString,
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
     icon: @Composable (Color) -> Unit
@@ -54,7 +55,7 @@ fun SetupItem(
     ) { if (it) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer }
 
     FluxBox(
-        background = backgroundColor.copy(alpha = .8f),
+        background = backgroundColor,
         onClick = onClick
     ) {
 
@@ -83,8 +84,9 @@ fun SetupItem(
                     color = contentColor
                 )
 
-                Text.Content.Body(
-                    text = content,
+                Text.Annotated(
+                    text = description,
+                    style = Text.Style.contentBody(),
                     color = contentColor
                 )
 

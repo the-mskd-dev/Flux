@@ -3,7 +3,9 @@ package com.mskd.flux.features.setup.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -42,6 +44,7 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.fillMaxWidthWithLimit
+import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_flux
@@ -81,6 +84,8 @@ fun SetupScreenContent(
     sendIntent: (SetupIntent) -> Unit
 ) {
 
+    BackGesture { sendIntent(SetupIntent.OnBack) }
+
     Box(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -88,17 +93,7 @@ fun SetupScreenContent(
         contentAlignment = Alignment.Center
     ) {
 
-        Image(
-            modifier = Modifier
-                .sizeIn(maxWidth = 600.dp, maxHeight = 600.dp)
-                .fillMaxSize()
-                .alpha(.15f),
-            painter = painterResource(Res.drawable.ic_flux),
-            contentDescription = "logo",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-        )
-
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidthWithLimit()
                 .verticalScroll(rememberScrollState())
@@ -109,7 +104,15 @@ fun SetupScreenContent(
                     top = Design.Space.medium,
                     bottom = 88.dp
                 ),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.large)
         ) {
+
+            Image(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                painter = painterResource(Res.drawable.ic_flux),
+                contentDescription = "logo",
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            )
 
             AnimatedContent(
                 targetState = state.screen

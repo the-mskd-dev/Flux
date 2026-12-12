@@ -39,80 +39,51 @@ fun SetupSourcesContent(
     sendIntent: (SetupIntent) -> Unit
 ) {
 
-    Box(
+    Column(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
     ) {
 
-        Column(
+        Text.MainTitle(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            text = stringResource(Res.string.setup_sources_title),
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Text.Content.Body(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.large)
-        ) {
+            text = stringResource(Res.string.setup_sources_desc),
+            color = MaterialTheme.colorScheme.onBackground
+        )
 
-            Text.MainTitle(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.setup_sources_title),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Text.Content.Body(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.setup_sources_desc),
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(Design.Space.listItem)
-            ) {
-
-                SetupItem(
-                    title = stringResource(Res.string.setup_sources_default_title),
-                    content = stringResource(Res.string.setup_sources_default_desc),
-                    selected = systemFoldersEnabled,
-                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) },
-                    icon = { color ->
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_folder_system),
-                            tint = color,
-                            contentDescription = null
-                        )
-                    }
+        SetupItem(
+            title = stringResource(Res.string.setup_sources_default_title),
+            description = sourcesAnnotatedString(Res.string.setup_sources_default_desc),
+            selected = systemFoldersEnabled,
+            onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) },
+            icon = { color ->
+                Icon(
+                    painter = painterResource(Res.drawable.ic_folder_system),
+                    tint = color,
+                    contentDescription = null
                 )
-
-                SetupItem(
-                    title = stringResource(Res.string.setup_sources_default_title),
-                    content = stringResource(Res.string.setup_sources_default_desc),
-                    selected = !systemFoldersEnabled,
-                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = false)) },
-                    icon = { color ->
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_folder_custom),
-                            tint = color,
-                            contentDescription = null
-                        )
-                    }
-                )
-                /*SetupSourcesItem(
-                    title = stringResource(Res.string.setup_sources_default_title),
-                    description = sourcesAnnotatedString(Res.string.setup_sources_default_desc),
-                    isSelected = systemFoldersEnabled,
-                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) }
-                )
-
-                SetupSourcesItem(
-                    title = stringResource(Res.string.setup_sources_custom_title),
-                    description = AnnotatedString(stringResource(Res.string.setup_sources_custom_desc)),
-                    isSelected = !systemFoldersEnabled,
-                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = false)) }
-                )*/
-
             }
+        )
 
-        }
+        SetupItem(
+            title = stringResource(Res.string.setup_sources_custom_title),
+            description = AnnotatedString(stringResource(Res.string.setup_sources_custom_desc)),
+            selected = !systemFoldersEnabled,
+            onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = false)) },
+            icon = { color ->
+                Icon(
+                    painter = painterResource(Res.drawable.ic_folder_custom),
+                    tint = color,
+                    contentDescription = null
+                )
+            }
+        )
 
     }
 

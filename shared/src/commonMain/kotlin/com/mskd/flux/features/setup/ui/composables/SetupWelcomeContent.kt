@@ -4,40 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.AnnotatedString
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.LocalUiShapes
-import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.ic_play
 import flux.shared.generated.resources.welcome
 import flux.shared.generated.resources.welcome_description
 import flux.shared.generated.resources.welcome_features
 import flux.shared.generated.resources.welcome_features_titles
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -47,10 +28,10 @@ fun SetupWelcomeContent() {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
-
     ) {
 
         Text.MainTitle(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
             text = stringResource(Res.string.welcome),
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -72,7 +53,7 @@ fun SetupWelcomeContent() {
 
             SetupItem(
                 title = title,
-                content = features.getOrNull(index).orEmpty(),
+                description = AnnotatedString(features.getOrNull(index).orEmpty()),
                 icon = {
                     Text.Content.Body(
                         text = icons.getOrNull(index) ?: "✨",

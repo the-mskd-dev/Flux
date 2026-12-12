@@ -56,7 +56,8 @@ fun SetupItem(
 
     FluxBox(
         background = backgroundColor,
-        onClick = onClick
+        onClick = onClick,
+        pressedScale = .95f
     ) {
 
         Row(

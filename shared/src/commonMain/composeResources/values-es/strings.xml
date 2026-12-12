@@ -35,8 +35,13 @@
     <string name="welcome_description">¡Di adiós a los administradores de archivos convencionales y disfruta de una experiencia de reproducción moderna y fluida para todas tus películas, series y animes!</string>
     <string-array name="welcome_features">
         <item>Obtiene automáticamente carátulas, sinopsis y detalles usando TMDB</item>
-        <item>Elige tu reproductor: puedes usar el reproductor integrado o tu reproductor externo favorito</item>
-        <item>Diseñado con Material 3 Expressive y Material You para un aspecto fluido y dinámico que se adapta a tu dispositivo</item>
+        <item>Puedes usar el reproductor integrado o tu reproductor externo favorito</item>
+        <item>Un aspecto expresivo, moderno y dinámico que se adapta a tu dispositivo</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>Metadatos enriquecidos vía TMDB</item>
+        <item>Elige tu reproductor</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">Por defecto</string>
     <string name="setup_sources_default_desc">Las carpetas %1$s y %2$s se utilizan como fuentes de archivos predeterminadas. Puede agregar nuevas carpetas más tarde si lo desea.</string>

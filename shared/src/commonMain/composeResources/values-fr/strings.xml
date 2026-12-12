@@ -35,8 +35,13 @@
     <string name="welcome_description">Dites adieu aux gestionnaires de fichiers classiques et profitez d'une expérience de visionnage moderne et fluide pour tous vos films, séries et animes !</string>
     <string-array name="welcome_features">
         <item>Récupère automatiquement les affiches, résumés et détails grâce à TMDB</item>
-        <item>Choisissez votre lecteur : utilisez le lecteur intégré ou votre lecteur externe préféré</item>
-        <item>Conçu avec Material 3 Expressive et Material You pour un design fluide et dynamique qui s'adapte à votre appareil</item>
+        <item>Utilisez le lecteur intégré ou votre lecteur externe préféré</item>
+        <item>Un design expressif, moderne et dynamique qui s'adapte à votre appareil</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>Métadonnées enrichies via TMDB</item>
+        <item>Choisissez votre lecteur</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">Défaut</string>
     <string name="setup_sources_default_desc">Les dossiers %1$s et %2$s sont utilisés comme sources de fichiers par défaut. Vous pouvez ajouter de nouveaux dossiers plus tard si vous le souhaitez.</string>

@@ -35,8 +35,13 @@
     <string name="welcome_description">通常のファイルマネージャーとはサヨナラ！映画、ドラマ、アニメをモダンでスムーズな視聴体験でお楽しみください。</string>
     <string-array name="welcome_features">
         <item>TMDBを使用して、カバー画像、あらすじ、詳細情報を自動取得します</item>
-        <item>プレーヤーの選択：内蔵プレーヤーとお好みの外部プレーヤーを選択できます</item>
-        <item>Material 3 ExpressiveとMaterial Youを採用し、お使いのデバイスに馴染むスムーズで動的なデザインを実現しています</item>
+        <item>内蔵プレーヤーまたはお好みの外部プレーヤーを使用できます</item>
+        <item>お使いのデバイスに馴染む、表現力豊かでモダンかつ動的なデザイン</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>TMDBによる豊富なメタデータ</item>
+        <item>プレーヤーを選択</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">デフォルト</string>
     <string name="setup_sources_default_desc">%1$s フォルダーと %2$s フォルダーは、デフォルトのファイル ソースとして使用されます。必要に応じて、後で新しいフォルダーを追加できます。</string>

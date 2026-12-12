@@ -35,8 +35,13 @@
     <string name="welcome_description">단순한 파일 관리자는 이제 안녕! 모든 영화, TV 프로그램, 애니메이션을 현대적이고 매끄러운 감상 환경에서 즐겨보세요!</string>
     <string-array name="welcome_features">
         <item>TMDB를 사용하여 포스터, 줄거리, 상세 정보를 자동으로 가져옵니다</item>
-        <item>플레이어 선택: 내장 플레이어 또는 선호하는 외부 플레이어를 사용할 수 있습니다</item>
-        <item>Material 3 Expressive 및 Material You로 제작되어 기기에 맞게 적응하는 부드럽고 동적인 디자인을 제공합니다</item>
+        <item>내장 플레이어 또는 선호하는 외부 플레이어를 사용할 수 있습니다</item>
+        <item>기기에 맞게 적응하는 표현력 있고 현대적이며 동적인 디자인</item>
+    </string-array>
+    <string-array name="welcome_features_titles">
+        <item>TMDB를 통한 풍부한 메타데이터</item>
+        <item>플레이어 선택</item>
+        <item>Material 3 Expressive</item>
     </string-array>
     <string name="setup_sources_default_title">기본</string>
     <string name="setup_sources_default_desc">%1$s 및 %2$s 폴더가 기본 파일 소스로 사용됩니다. 원하는 경우 나중에 새 폴더를 추가할 수 있습니다.</string>

@@ -268,6 +268,55 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
+        test("SelectNextEpisode selects the next episode and hides previously revealed spoilers") {
+            every { settingsDataStore.flow } returns MutableStateFlow(SettingsDataStore.State(blurSpoilers = true))
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
+                content().isOverviewBlurred shouldBe false
+
+                viewModel.handleIntent(SeasonIntent.SelectNextEpisode)
+                val updated = content()
+                updated.selectedEpisode shouldBe MediaMockups.episode2
+                updated.isOverviewBlurred shouldBe true
+                updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
+            }
+        }
+
+        test("SelectNextEpisode does nothing when already on the last episode") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                content().selectedEpisode shouldBe MediaMockups.episode2
+
+                viewModel.handleIntent(SeasonIntent.SelectNextEpisode)
+                current().selectedEpisode shouldBe MediaMockups.episode2
+            }
+        }
+
+        test("SelectPreviousEpisode selects the previous episode") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
+                content().selectedEpisode shouldBe MediaMockups.episode2
+
+                viewModel.handleIntent(SeasonIntent.SelectPreviousEpisode)
+                content().selectedEpisode shouldBe MediaMockups.episode1
+            }
+        }
+
+        test("SelectPreviousEpisode does nothing when already on the first episode") {
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                current().selectedEpisode shouldBe MediaMockups.episode1
+
+                viewModel.handleIntent(SeasonIntent.SelectPreviousEpisode)
+                current().selectedEpisode shouldBe MediaMockups.episode1
+            }
+        }
+
     }
 
     context("watch status") {
@@ -320,6 +369,70 @@ class SeasonViewModelTest : FunSpec({
                 expectMostRecentItem()
                 viewModel.handleIntent(SeasonIntent.ChangeWatchStatus(media = MediaMockups.episode3))
                 content().dialog shouldBe SeasonPageDialog.EpisodeStatusConfirmation(episode = MediaMockups.episode3)
+            }
+        }
+
+        test("marking the initially selected episode as watched keeps it selected") {
+            val artworkFlow = MutableStateFlow<State<FullArtwork>>(State.Content(MediaMockups.fullShow))
+            observeArtworkUseCase = mockk { every { this@mockk(any()) } returns artworkFlow }
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            val watchedEpisode1 = MediaMockups.episode1.copy(status = Status.WATCHED)
+            coEvery { progressTracker.setWatched(media = MediaMockups.episode1, watched = true) } coAnswers {
+                artworkFlow.value = State.Content(
+                    MediaMockups.fullShow.copy(
+                        episodes = MediaMockups.episodes.map {
+                            if (it.id == MediaMockups.episode1.id) watchedEpisode1 else it
+                        }.toImmutableList()
+                    )
+                )
+            }
+
+            viewModel.uiState.test {
+                content().selectedEpisode shouldBe MediaMockups.episode1
+
+                viewModel.handleIntent(SeasonIntent.ChangeWatchStatus(media = MediaMockups.episode1))
+                content().selectedEpisode shouldBe watchedEpisode1
+            }
+        }
+
+        test("changing watch status of another episode keeps the initially selected episode") {
+            val watchedEpisode1 = MediaMockups.episode1.copy(status = Status.WATCHED)
+            val startedShow = MediaMockups.fullShow.copy(
+                episodes = MediaMockups.episodes.map {
+                    if (it.id == MediaMockups.episode1.id) watchedEpisode1 else it
+                }.toImmutableList()
+            )
+            val artworkFlow = MutableStateFlow<State<FullArtwork>>(State.Content(startedShow))
+            observeArtworkUseCase = mockk { every { this@mockk(any()) } returns artworkFlow }
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            coEvery { progressTracker.setWatched(media = watchedEpisode1, watched = false) } coAnswers {
+                artworkFlow.value = State.Content(MediaMockups.fullShow)
+            }
+
+            viewModel.uiState.test {
+                content().selectedEpisode shouldBe MediaMockups.episode2
+
+                viewModel.handleIntent(SeasonIntent.ChangeWatchStatus(media = watchedEpisode1))
+                content().selectedEpisode shouldBe MediaMockups.episode2
+            }
+        }
+
+        test("re-selects the first episode to watch if the currently selected episode disappears") {
+            val artworkFlow = MutableStateFlow<State<FullArtwork>>(State.Content(MediaMockups.fullShow))
+            observeArtworkUseCase = mockk { every { this@mockk(any()) } returns artworkFlow }
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                content().selectedEpisode shouldBe MediaMockups.episode1
+
+                artworkFlow.value = State.Content(
+                    MediaMockups.fullShow.copy(
+                        episodes = listOf(MediaMockups.episode2, MediaMockups.episode3).toImmutableList()
+                    )
+                )
+                content().selectedEpisode shouldBe MediaMockups.episode2
             }
         }
 

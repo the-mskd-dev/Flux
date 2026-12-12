@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import flux.shared.generated.resources.setup_sources_default_desc
 import flux.shared.generated.resources.setup_sources_default_title
 import flux.shared.generated.resources.setup_sources_desc
 import flux.shared.generated.resources.setup_sources_title
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -65,7 +67,26 @@ fun SetupSourcesContent(
                 verticalArrangement = Arrangement.spacedBy(Design.Space.listItem)
             ) {
 
-                SetupSourcesItem(
+                SetupItem(
+                    title = stringResource(Res.string.setup_sources_default_title),
+                    content = stringResource(Res.string.setup_sources_default_desc),
+                    selected = systemFoldersEnabled,
+                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) },
+                    icon = {
+                        Icon(painter = painterResource(Res.drawable.ic_folder_system), contentDescription = null)
+                    }
+                )
+
+                SetupItem(
+                    title = stringResource(Res.string.setup_sources_default_title),
+                    content = stringResource(Res.string.setup_sources_default_desc),
+                    selected = systemFoldersEnabled,
+                    onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = true)) },
+                    icon = {
+                        Icon(painter = painterResource(Res.drawable.ic_folder_custom), contentDescription = null)
+                    }
+                )
+                /*SetupSourcesItem(
                     title = stringResource(Res.string.setup_sources_default_title),
                     description = sourcesAnnotatedString(Res.string.setup_sources_default_desc),
                     isSelected = systemFoldersEnabled,
@@ -77,7 +98,7 @@ fun SetupSourcesContent(
                     description = AnnotatedString(stringResource(Res.string.setup_sources_custom_desc)),
                     isSelected = !systemFoldersEnabled,
                     onClick = { sendIntent(SetupIntent.EnableSystemFolders(enabled = false)) }
-                )
+                )*/
 
             }
 

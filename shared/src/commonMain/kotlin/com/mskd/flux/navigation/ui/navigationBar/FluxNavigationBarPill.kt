@@ -108,7 +108,7 @@ fun FluxNavigationBarPillItem(
             .clip(CircleShape)
             .clickable { onClick() }
             .background(backgroundColor)
-            .padding(all = 10.dp),
+            .padding(all = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Design.Space.extraSmall)
     ) {

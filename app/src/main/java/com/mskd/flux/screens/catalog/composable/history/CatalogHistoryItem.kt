@@ -1,10 +1,8 @@
 package com.mskd.flux.screens.catalog.composable.history
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -102,28 +100,39 @@ fun CatalogHistoryItem(
                 }
             )
 
+            val backgroundColor = Color.Black
+            val scrimBrush = remember(backgroundColor) {
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.00f to backgroundColor.copy(alpha = 0f),
+                        0.10f to backgroundColor.copy(alpha = 0.03f),
+                        0.20f to backgroundColor.copy(alpha = 0.12f),
+                        0.32f to backgroundColor.copy(alpha = 0.32f),
+                        0.45f to backgroundColor.copy(alpha = 0.58f),
+                        0.60f to backgroundColor.copy(alpha = 0.80f),
+                        0.76f to backgroundColor.copy(alpha = 0.93f),
+                        0.90f to backgroundColor.copy(alpha = 0.98f),
+                        1.00f to backgroundColor,
+                    )
+                )
+            }
+
             Column(
                 modifier = Modifier
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.background.copy(alpha = .05f),
-                                //MaterialTheme.colorScheme.background.copy(alpha = .1f),
-                                //MaterialTheme.colorScheme.background.copy(alpha = .5f),
-                                //MaterialTheme.colorScheme.background.copy(alpha = .7f),
-                                //MaterialTheme.colorScheme.background.copy(alpha = .9f),
-                                MaterialTheme.colorScheme.background,
-                            ),
-                        )
-                    )
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .padding(all = Design.Space.small),
+                    .background(brush = scrimBrush)
+                    .padding(
+                        start = Design.Space.small,
+                        top = 40.dp,
+                        end = Design.Space.small,
+                        bottom = Design.Space.small,
+                    ),
             ) {
 
                 Text.Card.Title(
                     modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.White,
                     text = entry.title,
                     overflow = TextOverflow.Ellipsis,
                     lineHeight = 16.sp,
@@ -143,7 +152,7 @@ fun CatalogHistoryItem(
 
                 Text.Card.Label(
                     text = description,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

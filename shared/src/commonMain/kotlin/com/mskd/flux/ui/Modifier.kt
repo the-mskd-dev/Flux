@@ -66,10 +66,11 @@ fun Modifier.blurForeground(
     radius: Dp = HazeBlurDefaults.blurRadius,
     performanceMode: HazePerformanceMode? = null,
     expandLayerBounds: Boolean = true,
-    progressive: ProgressiveBlur? = null
+    progressive: ProgressiveBlur? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surface
 ) = this.hazeBlur(
     input = HazeInput.Sources(state),
-    style = HazeBlurStyle.Material3 {
+    style = HazeBlurStyle.Material3(containerColor = containerColor) {
         alpha(alpha)
         blurRadius(radius)
         when (progressive) {

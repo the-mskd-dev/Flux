@@ -41,11 +41,11 @@ fun SetupItem(
 
     val backgroundColor by transition.animateColor(
         transitionSpec = { Motion.defaultEffects() },
-    ) { if (it) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer }
+    ) { if (it) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer }
 
     val contentColor by transition.animateColor(
         transitionSpec = { Motion.defaultEffects() },
-    ) { if (it) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer }
+    ) { if (it) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface }
 
     val iconBackground by transition.animateColor(
         transitionSpec = { Motion.defaultEffects() },

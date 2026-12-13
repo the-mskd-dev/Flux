@@ -59,7 +59,7 @@ fun CatalogHistoryItem(
         shape = shape,
         onClick = { sendIntent(CatalogIntent.PlayMedia(media = media)) },
         shadowElevation = Design.Elevation.itemShadow,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
 
         Column(
@@ -126,7 +126,7 @@ fun CatalogHistoryItem(
 
                     Text.Card.Label(
                         text = description,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

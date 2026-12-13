@@ -69,7 +69,7 @@ fun SetupSourcesItem_Unselected_Preview() {
     FluxThemePreview {
         Box(
             modifier = Modifier
-                .background(color = MaterialTheme.colorScheme.surfaceContainer)
+                .background(color = MaterialTheme.colorScheme.background)
                 .padding(all = Design.Space.medium)
             ,
             contentAlignment = Alignment.Center

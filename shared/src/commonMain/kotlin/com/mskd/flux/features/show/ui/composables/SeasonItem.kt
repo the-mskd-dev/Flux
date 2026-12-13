@@ -116,7 +116,7 @@ fun SeasonItem(
             Text.Adaptive(
                 modifier = Modifier.fillMaxWidth(),
                 text = season.title.ifEmpty { stringResource(Res.string.season, season.season) },
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
                 textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis,

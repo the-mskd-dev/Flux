@@ -1,12 +1,15 @@
 package com.mskd.flux.screens.catalog.composable.history
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
@@ -23,8 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.features.catalog.presentation.CatalogIntent
 import com.mskd.flux.features.history.data.mapper.toHistoryEntry
@@ -62,93 +68,92 @@ fun CatalogHistoryItem(
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
 
-        Column(
+        Box(
             modifier = Modifier
+                .clip(shape)
                 .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(all = Design.Space.small),
-            verticalArrangement = Arrangement.spacedBy(Design.Space.small)
+                .aspectRatio(Design.Ratio.landscape),
+            contentAlignment = Alignment.BottomCenter
         ) {
 
-            Box(
+            FluxImage(
+                modifier = Modifier.fillMaxSize(),
+                media = media,
+                contentDescription = media.title,
+                videoFrame = true
+            )
+
+            IconButton(
+                modifier = Modifier.align(Alignment.TopEnd),
+                onClick = { showMenu = true },
+                content = {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "menu button"
+                    )
+
+                    CatalogHistoryMenu(
+                        isVisible = showMenu,
+                        entry = entry,
+                        onDismissRequest = { showMenu = false },
+                        sendIntent = sendIntent
+                    )
+
+                }
+            )
+
+            Column(
                 modifier = Modifier
-                    .clip(shape)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.background.copy(alpha = .05f),
+                                //MaterialTheme.colorScheme.background.copy(alpha = .1f),
+                                //MaterialTheme.colorScheme.background.copy(alpha = .5f),
+                                //MaterialTheme.colorScheme.background.copy(alpha = .7f),
+                                //MaterialTheme.colorScheme.background.copy(alpha = .9f),
+                                MaterialTheme.colorScheme.background,
+                            ),
+                        )
+                    )
                     .fillMaxWidth()
-                    .aspectRatio(Design.Ratio.landscape),
-                contentAlignment = Alignment.BottomCenter
+                    .wrapContentHeight()
+                    .padding(all = Design.Space.small),
             ) {
 
-                FluxImage(
-                    modifier = Modifier.fillMaxSize(),
-                    media = media,
-                    contentDescription = media.title,
-                    videoFrame = true
+                Text.Card.Title(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    text = entry.title,
+                    overflow = TextOverflow.Ellipsis,
+                    lineHeight = 16.sp,
+                    maxLines = 1
                 )
+
+                val remainingTime = (media.duration - media.currentTime).coerceAtLeast(0L).timeDescription(withoutSeconds = true)
+                val description = buildString {
+
+                    if (media is Episode) {
+                        append("S${media.season}:E${media.number}")
+                        append(" • ")
+                    }
+
+                    append(stringResource(Res.string.remaining_time, remainingTime))
+                }
+
+                Text.Card.Label(
+                    text = description,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(Design.Space.extraSmall))
 
                 ProgressStatusBar(
                     modifier = Modifier.fillMaxWidth(),
                     isVisible = true,
                     progress = { media.progressPercent },
-                )
-
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Design.Space.small),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Design.Space.extraSmall),
-                ) {
-
-                    Text.Card.Title(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        text = entry.title,
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1
-                    )
-
-                    val remainingTime = (media.duration - media.currentTime).coerceAtLeast(0L).timeDescription(withoutSeconds = true)
-                    val description = buildString {
-
-                        if (media is Episode) {
-                            append("S${media.season}:E${media.number}")
-                            append(" • ")
-                        }
-
-                        append(stringResource(Res.string.remaining_time, remainingTime))
-                    }
-
-                    Text.Card.Label(
-                        text = description,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                }
-
-                IconButton(
-                    onClick = { showMenu = true },
-                    content = {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "menu button"
-                        )
-
-                        CatalogHistoryMenu(
-                            isVisible = showMenu,
-                            entry = entry,
-                            onDismissRequest = { showMenu = false },
-                            sendIntent = sendIntent
-                        )
-
-                    }
                 )
 
             }

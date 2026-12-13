@@ -1,6 +1,7 @@
 package com.mskd.flux.screens.catalog.composable.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,10 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -41,6 +38,7 @@ import com.mskd.flux.ui.LocalUiShapes
 import com.mskd.flux.ui.components.ProgressStatusBar
 import com.mskd.flux.ui.fillMaxWidthWithLimit
 import com.mskd.flux.ui.image.FluxImage
+import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.utils.extensions.timeDescription
 import flux.shared.generated.resources.Res
@@ -59,9 +57,15 @@ fun CatalogHistoryItem(
     val shape = LocalUiShapes.current.corners
 
     Surface(
-        modifier = modifier.fillMaxWidthWithLimit(fraction = .8f, max = 450.dp),
+        modifier = modifier
+            .clip(shape)
+            .expressivePress(pressedScale = .95f)
+            .fillMaxWidthWithLimit(fraction = .8f, max = 450.dp)
+            .combinedClickable(
+                onClick = { sendIntent(CatalogIntent.PlayMedia(media = media)) },
+                onLongClick = { showMenu = true }
+            ),
         shape = shape,
-        onClick = { sendIntent(CatalogIntent.PlayMedia(media = media)) },
         shadowElevation = Design.Elevation.itemShadow,
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
@@ -79,25 +83,6 @@ fun CatalogHistoryItem(
                 media = media,
                 contentDescription = media.title,
                 videoFrame = true
-            )
-
-            IconButton(
-                modifier = Modifier.align(Alignment.TopEnd),
-                onClick = { showMenu = true },
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "menu button"
-                    )
-
-                    CatalogHistoryMenu(
-                        isVisible = showMenu,
-                        entry = entry,
-                        onDismissRequest = { showMenu = false },
-                        sendIntent = sendIntent
-                    )
-
-                }
             )
 
             val backgroundColor = Color.Black
@@ -170,6 +155,13 @@ fun CatalogHistoryItem(
         }
 
     }
+
+    CatalogHistoryMenu(
+        isVisible = showMenu,
+        entry = entry,
+        onDismissRequest = { showMenu = false },
+        sendIntent = sendIntent
+    )
 
 }
 

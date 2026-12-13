@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.motion.expressivePress
 
@@ -27,6 +28,7 @@ fun SmallButton(
     onClick: () -> Unit,
     imageVector: ImageVector,
     enabled: Boolean = true,
+    size: DpSize = IconButtonDefaults.smallContainerSize(),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     contentDescription: String
@@ -36,7 +38,7 @@ fun SmallButton(
         modifier = modifier
             .expressivePress(enabled = enabled)
             .clip(CircleShape)
-            .size(IconButtonDefaults.smallContainerSize())
+            .size(size)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {

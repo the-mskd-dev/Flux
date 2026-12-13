@@ -49,7 +49,6 @@ import com.mskd.flux.features.catalog.presentation.CatalogIntent
 import com.mskd.flux.features.catalog.presentation.CatalogMessageState
 import com.mskd.flux.features.catalog.presentation.CatalogState
 import com.mskd.flux.features.catalog.presentation.CatalogViewModel
-import com.mskd.flux.features.history.data.mapper.toHistoryEntry
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.mockups.DetailsMockup
 import com.mskd.flux.mockups.MediaMockups
@@ -357,9 +356,9 @@ fun CatalogScreen_Preview() {
         Surface {
             CatalogContent(
                 state = CatalogState.Content(
-                    artworks = MediaMockups.artworks.toImmutableList(),
+                    artworks = MediaMockups.identifiedArtworks.toImmutableList(),
                     genres = DetailsMockup.allGenres.toImmutableList(),
-                    history = MediaMockups.allMedias.map { it.toHistoryEntry() }.toImmutableList(),
+                    history = MediaMockups.historyEntries.toImmutableList(),
                     isRefreshing = false,
                     tokenIsMissing = false,
                     privateFolderEnabled = true,

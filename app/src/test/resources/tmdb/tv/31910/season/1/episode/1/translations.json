@@ -1,0 +1,35 @@
+{
+  "id": 761472,
+  "translations": [
+    {
+      "iso_3166_1": "US",
+      "iso_639_1": "en",
+      "name": "English",
+      "english_name": "English",
+      "data": {
+        "name": "Homecoming",
+        "overview": "A figure passes through the gates. It's an older Naruto, who has returned from a long training journey with Jiraiya. Naruto Uzumaki is back!"
+      }
+    },
+    {
+      "iso_3166_1": "FR",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+        "name": "Retour au pays",
+        "overview": "Après plus de deux ans passés en entrainement, Naruto est de retour au village de Konoha, accompagné de son ami Jiraya."
+      }
+    },
+    {
+      "iso_3166_1": "CA",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+        "name": "",
+        "overview": ""
+      }
+    }
+  ]
+}

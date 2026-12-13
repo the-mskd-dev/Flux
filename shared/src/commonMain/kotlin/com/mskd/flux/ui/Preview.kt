@@ -5,17 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
-import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.ui.theme.FluxTheme
@@ -90,9 +85,7 @@ fun FluxThemePreview(
     content: @Composable () -> Unit
 ) {
 
-    val previewHandler = remember {
-        AsyncImagePreviewHandler { ColorImage(Color.DarkGray.toArgb()) }
-    }
+    val previewHandler = rememberPreviewImageHandler()
 
     CompositionLocalProvider(LocalAsyncImagePreviewHandler provides previewHandler) {
         FluxTheme(customization = customization) {

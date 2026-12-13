@@ -10,13 +10,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.features.people.domain.model.PersonDetails
 import com.mskd.flux.features.people.presentation.PeopleIntent
 import com.mskd.flux.features.people.ui.components.person.PersonArtworks
 import com.mskd.flux.features.people.ui.components.person.PersonIdCard
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.FluxScaffold
 import com.mskd.flux.ui.media.OverviewItem
@@ -69,7 +69,7 @@ fun PersonScreenContent(
 
 }
 
-@Preview
+@FluxPreview
 @Composable
 fun PersonScreenContent_Preview() {
     FluxThemePreview {

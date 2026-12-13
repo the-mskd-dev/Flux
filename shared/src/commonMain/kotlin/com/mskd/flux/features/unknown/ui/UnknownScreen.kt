@@ -37,6 +37,7 @@ import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.Route.Player
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalBottomBarPadding
 import com.mskd.flux.ui.components.ErrorScreen
 import com.mskd.flux.ui.components.FluxScaffold
@@ -201,7 +202,7 @@ fun UnknownScreenContent(
 @FluxPreview
 @Composable
 fun UnknownScreen_Preview() {
-    FluxTheme {
+    FluxThemePreview {
         UnknownScreenContent(
             medias = MediaMockups.episodesWithStatus,
             searchQuery = "",

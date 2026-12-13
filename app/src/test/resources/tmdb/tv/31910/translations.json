@@ -1,0 +1,53 @@
+{
+  "id": 31910,
+  "translations": [
+    {
+      "iso_3166_1": "US",
+      "iso_639_1": "en",
+      "name": "English",
+      "english_name": "English",
+      "data": {
+        "name": "Naruto Shippūden",
+        "overview": "After 2 and a half years Naruto finally returns to his village of Konoha, and sets about putting his ambitions to work. It will not be easy though as he has amassed a few more dangerous enemies, in the likes of the shinobi organization; Akatsuki.",
+        "homepage": "",
+        "tagline": ""
+      }
+    },
+    {
+      "iso_3166_1": "FR",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+        "name": "Naruto Shippuden",
+        "overview": "Cela fait désormais trois ans que Naruto est parti de Konoha en entraînement spécial avec le Sannin légendaire Jiraya, avec toujours en tête son fol espoir de retrouver son ami Sasuke et de le ramener parmi les siens au village. Cette suite des aventures du ninja à la tignasse dorée reprend avec son retour dans le village de Konoha, marquées par diverses retrouvailles avec ses amis de toujours et le danger imminent que représente l'organisation Akatsuki à son encontre... ",
+        "homepage": "",
+        "tagline": ""
+      }
+    },
+    {
+      "iso_3166_1": "CA",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+        "name": "Naruto Shippuden",
+        "overview": "",
+        "homepage": "",
+        "tagline": ""
+      }
+    },
+    {
+      "iso_3166_1": "DE",
+      "iso_639_1": "de",
+      "name": "Deutsch",
+      "english_name": "German",
+      "data": {
+        "name": "Naruto Shippuden",
+        "overview": "Naruto Shippuuden knüpft direkt an die Rückkehr Narutos und seines Lehrers Jiraiyas von ihrer Trainingsreise an. Zweieinhalb Jahre sind seitdem vergangen. In Shippuuden erlangt die geheime Ninja-Organisation Akatsuki mehr und mehr an Bedeutung, denn diese ist hinter Naruto bzw. dem in ihm wohnenden Dämon her. Zusammen mit seiner Freundin Sakura und dem Meister Kakashi ruft Naruto das Team Kakashi ins Leben. Und so nimmt der Kampf zwischen den beiden rivalisierenden Teams seinen Lauf.",
+        "homepage": "",
+        "tagline": ""
+      }
+    }
+  ]
+}

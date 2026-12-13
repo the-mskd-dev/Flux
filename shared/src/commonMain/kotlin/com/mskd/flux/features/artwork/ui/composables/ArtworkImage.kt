@@ -49,7 +49,6 @@ import com.mskd.flux.ui.blurContent
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
 import com.mskd.flux.ui.image.FluxImage
 import com.mskd.flux.ui.image.Image
-import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.extensions.tmdbImage
 
 private const val MAX_BLURRED_POSTER_HEIGHT_FRACTION = 0.65f
@@ -258,7 +257,7 @@ fun ArtworkImageBlurred(
 @FluxPreview
 @Composable
 fun ArtworkImage_Full_Preview() {
-    FluxTheme {
+    FluxThemePreview {
         ArtworkImageFull(
             modifier = Modifier.aspectRatio(6f / 5f),
             fullArtwork = MediaMockups.fullShow,

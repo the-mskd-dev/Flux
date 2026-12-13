@@ -16,13 +16,13 @@ import com.mskd.flux.features.movie.presentation.MovieContent
 import com.mskd.flux.features.movie.presentation.MovieIntent
 import com.mskd.flux.features.movie.presentation.MoviePageDialog
 import com.mskd.flux.features.people.ui.components.people.PeopleList
-import com.mskd.flux.mockups.MediaMockups
+import com.mskd.flux.mockups.MovieMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.MediaDetails
 import com.mskd.flux.ui.media.OverviewItem
-import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.summary
 import kotlinx.collections.immutable.toImmutableList
@@ -112,13 +112,13 @@ fun MovieScreenContent(
 @Composable
 fun MovieScreenContent_Preview() {
 
-    val fullMovie = MediaMockups.fullMovie
+    val fullMovie = MovieMockups.fullSpiderManBrandNewDay
 
-    FluxTheme {
+    FluxThemePreview {
         MovieScreenContent(
             content = MovieContent(
                 fullMovie = fullMovie,
-                people = PeopleMockup.cast.toImmutableList(),
+                people = PeopleMockup.forArtwork(fullMovie.artwork.id).toImmutableList(),
             ),
             sendIntent = {}
         )

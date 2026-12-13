@@ -41,17 +41,17 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("during a Language change, every Artwork has its Logo searched again in the new data language without details calls") {
 
         // Given
-        englishCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
-        logoOf(27205L) shouldBe "/inception-en.png"
-        logoOf(1396L) shouldBe "/breaking-bad-textless.png"
+        englishCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
+        logoOf(372058L) shouldBe "/your-name-en.png"
+        logoOf(31910L) shouldBe "/naruto-textless.png"
 
         // When: switching to French
         harness.settings.setDataLanguage(Language.FRENCH)
         harness.languageChangeSync()
 
         // Then: Inception gets its French Logo
-        logoOf(27205L) shouldBe "/inception-fr-best.png"
-        logoOf(1396L) shouldBe "/breaking-bad-textless.png"
+        logoOf(372058L) shouldBe "/your-name-fr-best.png"
+        logoOf(31910L) shouldBe "/naruto-textless.png"
         harness.tmdb.callCount("movie/{id}") shouldBe 0
         harness.tmdb.callCount("tv/{id}") shouldBe 0
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
@@ -60,8 +60,8 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.settings.setDataLanguage(Language.GERMAN)
         harness.languageChangeSync()
 
-        // Then: Breaking Bad gets its German Logo
-        logoOf(1396L) shouldBe "/breaking-bad-de.png"
+        // Then: Naruto Shippūden gets its German Logo
+        logoOf(31910L) shouldBe "/naruto-de.png"
         harness.tmdb.callCount("movie/{id}") shouldBe 0
         harness.tmdb.callCount("tv/{id}") shouldBe 0
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
@@ -71,16 +71,16 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("during a Light sync, only Artwork never searched before are searched for a Logo") {
 
         // Given
-        englishCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
-        harness.catalog.setArtworkLogo(artworkId = 1396L, logoPath = null)
+        englishCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
+        harness.catalog.setArtworkLogo(artworkId = 31910L, logoPath = null)
         harness.settings.setDataLanguage(Language.GERMAN)
 
         // When
         harness.lightSync()
 
-        // Then: Inception keeps its English Logo without an images lookup; Breaking Bad is backfilled in German
-        logoOf(27205L) shouldBe "/inception-en.png"
-        logoOf(1396L) shouldBe "/breaking-bad-de.png"
+        // Then: Inception keeps its English Logo without an images lookup; Naruto Shippūden is backfilled in German
+        logoOf(372058L) shouldBe "/your-name-en.png"
+        logoOf(31910L) shouldBe "/naruto-de.png"
         harness.tmdb.callCount("movie/{id}/images") shouldBe 0
         harness.tmdb.callCount("tv/{id}/images") shouldBe 1
 
@@ -89,17 +89,17 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("a Private Artwork gets its new Logo during a Language change") {
 
         // Given
-        englishCatalog("Inception (2010).mkv")
-        harness.catalog.setArtworkPrivate(artworkId = 27205L, isPrivate = true)
+        englishCatalog("Your Name (2016).mkv")
+        harness.catalog.setArtworkPrivate(artworkId = 372058L, isPrivate = true)
 
         // When
         harness.settings.setDataLanguage(Language.FRENCH)
         harness.languageChangeSync()
 
         // Then
-        val inception = harness.catalog.getArtwork(artworkId = 27205L)!!
-        inception.logoPath shouldBe "/inception-fr-best.png"
-        inception.isPrivate shouldBe true
+        val yourName = harness.catalog.getArtwork(artworkId = 372058L)!!
+        yourName.logoPath shouldBe "/your-name-fr-best.png"
+        yourName.isPrivate shouldBe true
 
     }
 
@@ -143,15 +143,15 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("a failed Logo lookup keeps the previous Logo, does not stop other Artwork, and records no Failed file") {
 
         // Given
-        englishCatalog("Inception (2010).mkv", "Forgotten Tale (2015).mkv")
-        harness.tmdb.failEndpoint("movie/27205/images")
+        englishCatalog("Your Name (2016).mkv", "Forgotten Tale (2015).mkv")
+        harness.tmdb.failEndpoint("movie/372058/images")
 
         // When
         harness.settings.setDataLanguage(Language.FRENCH)
         harness.languageChangeSync()
 
         // Then
-        logoOf(27205L) shouldBe "/inception-en.png"
+        logoOf(372058L) shouldBe "/your-name-en.png"
         logoOf(990002L) shouldBe "/forgotten-tale-fr.png"
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -160,7 +160,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("a network failure keeps the previous Logos without recording any Failed file") {
 
         // Given
-        englishCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
+        englishCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
         harness.tmdb.cutNetwork()
 
         // When
@@ -168,8 +168,8 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.languageChangeSync()
 
         // Then
-        logoOf(27205L) shouldBe "/inception-en.png"
-        logoOf(1396L) shouldBe "/breaking-bad-textless.png"
+        logoOf(372058L) shouldBe "/your-name-en.png"
+        logoOf(31910L) shouldBe "/naruto-textless.png"
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -177,7 +177,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("without a TMDB token, no Logo lookups are fired and previous Logos are preserved cleanly") {
 
         // Given
-        englishCatalog("Inception (2010).mkv")
+        englishCatalog("Your Name (2016).mkv")
         harness.token.saveToken("")
 
         // When
@@ -185,7 +185,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.languageChangeSync()
 
         // Then
-        logoOf(27205L) shouldBe "/inception-en.png"
+        logoOf(372058L) shouldBe "/your-name-en.png"
         imagesCallCount() shouldBe 0
         harness.tmdb.totalCallCount shouldBe 0
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
@@ -195,10 +195,10 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("Custom images (Backdrop, Poster, and Logo) are preserved during a Language change and a custom Logo skips the Logo lookup") {
 
         // Given
-        englishCatalog("Inception (2010).mkv", "Forgotten Tale (2015).mkv")
-        harness.catalog.setArtworkCustomBackdrop(artworkId = 27205L, path = "/custom-backdrop.jpg")
-        harness.catalog.setArtworkCustomPoster(artworkId = 27205L, path = "/custom-poster.jpg")
-        harness.catalog.setArtworkCustomLogo(artworkId = 27205L, path = "/custom-logo.png")
+        englishCatalog("Your Name (2016).mkv", "Forgotten Tale (2015).mkv")
+        harness.catalog.setArtworkCustomBackdrop(artworkId = 372058L, path = "/custom-backdrop.jpg")
+        harness.catalog.setArtworkCustomPoster(artworkId = 372058L, path = "/custom-poster.jpg")
+        harness.catalog.setArtworkCustomLogo(artworkId = 372058L, path = "/custom-logo.png")
         harness.catalog.setArtworkCustomBackdrop(artworkId = 990002L, path = "/tale-backdrop.jpg")
         harness.catalog.setArtworkCustomPoster(artworkId = 990002L, path = "/tale-poster.jpg")
 
@@ -207,12 +207,12 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.languageChangeSync()
 
         // Then
-        val inception = harness.catalog.getArtwork(artworkId = 27205L)!!
-        harness.tmdb.callCount("movie/27205/images") shouldBe 0
-        inception.logoPath shouldBe "/inception-en.png"
-        inception.customBackdropPath shouldBe "/custom-backdrop.jpg"
-        inception.customPosterPath shouldBe "/custom-poster.jpg"
-        inception.customLogoPath shouldBe "/custom-logo.png"
+        val yourName = harness.catalog.getArtwork(artworkId = 372058L)!!
+        harness.tmdb.callCount("movie/372058/images") shouldBe 0
+        yourName.logoPath shouldBe "/your-name-en.png"
+        yourName.customBackdropPath shouldBe "/custom-backdrop.jpg"
+        yourName.customPosterPath shouldBe "/custom-poster.jpg"
+        yourName.customLogoPath shouldBe "/custom-logo.png"
 
         val forgottenTale = harness.catalog.getArtwork(artworkId = 990002L)!!
         forgottenTale.logoPath shouldBe "/forgotten-tale-fr.png"
@@ -224,7 +224,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("the new Logo is not overwritten by the translated Artwork saved during a Language change") {
 
         // Given
-        englishCatalog("Breaking Bad S01E01.mkv")
+        englishCatalog("Naruto Shippuden S01E01.mkv")
         // The translation is slow to come: a Logo saved meanwhile would be overwritten by the translated Artwork
         harness.tmdb.pause("tv/{id}/translations")
 
@@ -247,16 +247,16 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.awaitIdle()
 
         // Then
-        val breakingBad = harness.catalog.getArtwork(artworkId = 1396L)!!
-        breakingBad.description shouldBe "Walter White, ein Chemielehrer, beginnt Methamphetamin herzustellen."
-        breakingBad.logoPath shouldBe "/breaking-bad-de.png"
+        val narutoShippuden = harness.catalog.getArtwork(artworkId = 31910L)!!
+        narutoShippuden.description shouldBe "Naruto Shippuuden knüpft direkt an die Rückkehr Narutos und seines Lehrers Jiraiyas von ihrer Trainingsreise an. Zweieinhalb Jahre sind seitdem vergangen. In Shippuuden erlangt die geheime Ninja-Organisation Akatsuki mehr und mehr an Bedeutung, denn diese ist hinter Naruto bzw. dem in ihm wohnenden Dämon her. Zusammen mit seiner Freundin Sakura und dem Meister Kakashi ruft Naruto das Team Kakashi ins Leben. Und so nimmt der Kampf zwischen den beiden rivalisierenden Teams seinen Lauf."
+        narutoShippuden.logoPath shouldBe "/naruto-de.png"
 
     }
 
     test("the images are prefetched once the Logos are updated, so they are available offline") {
 
         // Given
-        englishCatalog("Inception (2010).mkv")
+        englishCatalog("Your Name (2016).mkv")
         val prefetchesBefore = harness.prefetch.prefetchCount
         harness.tmdb.pause("movie/{id}/images")
 
@@ -275,7 +275,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.awaitIdle()
 
         // Then
-        logoOf(27205L) shouldBe "/inception-fr-best.png"
+        logoOf(372058L) shouldBe "/your-name-fr-best.png"
         harness.prefetch.prefetchCount shouldBe prefetchesBefore + 1
 
     }
@@ -283,7 +283,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
     test("Sync progress declares and completes units for Logo lookups during a Language change") {
 
         // Given
-        englishCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv", "Forgotten Tale (2015).mkv")
+        englishCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv", "Forgotten Tale (2015).mkv")
         val statesBefore = harness.states.size
         harness.tmdb.pause("tv/{id}/images")
 
@@ -292,7 +292,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.requestLanguageChangeSync()
         withTimeout(10.seconds) {
             while (
-                logoOf(27205L) != "/inception-fr-best.png" ||
+                logoOf(372058L) != "/your-name-fr-best.png" ||
                 logoOf(990002L) != "/forgotten-tale-fr.png" ||
                 harness.tmdb.callCount("tv/{id}/images") == 0
             ) {
@@ -305,7 +305,7 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
         harness.awaitIdle()
 
         // Then
-        logoOf(1396L) shouldBe "/breaking-bad-textless.png"
+        logoOf(31910L) shouldBe "/naruto-textless.png"
         val progresses = harness.states.drop(statesBefore).filterIsInstance<SyncState.Syncing>().map { it.progress }
         progresses.zipWithNext().all { (previous, next) -> next >= previous } shouldBe true
         progresses.distinct().size shouldBeGreaterThan 1

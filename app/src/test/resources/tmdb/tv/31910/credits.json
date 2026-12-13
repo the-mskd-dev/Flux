@@ -1,0 +1,85 @@
+{
+  "id": 31910,
+  "cast": [
+    {
+      "adult": false,
+      "gender": 1,
+      "id": 82055,
+      "known_for_department": "Acting",
+      "name": "Junko Takeuchi",
+      "original_name": "竹内順子",
+      "popularity": 2.793,
+      "profile_path": "/zNjrblq3xS1idpCsmSl5P5eTon7.jpg",
+      "character": "Naruto Uzumaki (voice)",
+      "credit_id": "5ff624b17e9d5f004132bc25",
+      "order": 0
+    },
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 82056,
+      "known_for_department": "Acting",
+      "name": "Noriaki Sugiyama",
+      "original_name": "杉山紀彰",
+      "popularity": 2.8928,
+      "profile_path": "/szqqQ8T0gzuSxjU2rnWcthsaSJT.jpg",
+      "character": "Sasuke Uchiha (voice)",
+      "credit_id": "5258a109760ee34661652268",
+      "order": 1
+    },
+    {
+      "adult": false,
+      "gender": 1,
+      "id": 82057,
+      "known_for_department": "Acting",
+      "name": "Chie Nakamura",
+      "original_name": "中村千絵",
+      "popularity": 2.3633,
+      "profile_path": "/evB6vKUbm0CKgBcgikPeFXdwd29.jpg",
+      "character": "Sakura Haruno (voice)",
+      "credit_id": "5ff624f59a9f9a0040873e67",
+      "order": 2
+    },
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 89968,
+      "known_for_department": "Acting",
+      "name": "Kazuhiko Inoue",
+      "original_name": "井上和彦",
+      "popularity": 4.7256,
+      "profile_path": "/3BpYtYRiLAmTNbCm2LXlXnkMRit.jpg",
+      "character": "Kakashi Hatake (voice)",
+      "credit_id": "5258a108760ee34661651c8c",
+      "order": 3
+    }
+  ],
+  "crew": [
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 1937937,
+      "known_for_department": "Production",
+      "name": "Makoto Hijikata",
+      "original_name": "土方真",
+      "popularity": 0.5233,
+      "profile_path": null,
+      "credit_id": "6784495d218fd57acf4f1ea2",
+      "department": "Production",
+      "job": "Producer"
+    },
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 555546,
+      "known_for_department": "Art",
+      "name": "Shigenori Takada",
+      "original_name": "高田茂祝",
+      "popularity": 0.8427,
+      "profile_path": null,
+      "credit_id": "65a9b0a96af8f80132be2623",
+      "department": "Art",
+      "job": "Art Direction"
+    }
+  ]
+}

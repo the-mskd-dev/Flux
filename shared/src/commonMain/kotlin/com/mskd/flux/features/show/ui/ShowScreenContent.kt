@@ -20,12 +20,12 @@ import com.mskd.flux.features.show.presentation.ShowIntent
 import com.mskd.flux.features.show.ui.composables.SeasonDialog
 import com.mskd.flux.features.show.ui.composables.SeasonsList
 import com.mskd.flux.features.show.ui.composables.ShowDropDownMenu
-import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PeopleMockup
-import com.mskd.flux.ui.PortraitPreview
+import com.mskd.flux.mockups.ShowMockups
+import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.OverviewItem
-import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.summary
 import org.jetbrains.compose.resources.stringResource
@@ -125,13 +125,13 @@ fun ShowScreenContent(
 
 }
 
-@PortraitPreview
+@FluxPreview
 @Composable
 fun ShowScreenContent_Preview() {
-    FluxTheme {
+    FluxThemePreview {
         ShowScreenContent(
-            fullShow = MediaMockups.fullShow,
-            people = PeopleMockup.all,
+            fullShow = ShowMockups.fullNarutoShippudenWithStatus,
+            people = PeopleMockup.forArtwork(ShowMockups.narutoShippudenArtwork.id),
             dialog = null,
             sendIntent = {}
         )

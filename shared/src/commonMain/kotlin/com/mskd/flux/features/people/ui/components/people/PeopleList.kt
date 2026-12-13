@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Person
+import com.mskd.flux.mockups.MovieMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
@@ -88,7 +89,7 @@ fun PeopleList_Preview() {
             .padding(vertical = Design.Space.medium)
         ) {
             PeopleList(
-                people = PeopleMockup.all,
+                people = PeopleMockup.forArtwork(MovieMockups.avengersInfinityWarArtwork.id),
                 onClick = {}
             )
         }

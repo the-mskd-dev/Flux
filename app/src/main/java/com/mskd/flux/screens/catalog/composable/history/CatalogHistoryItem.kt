@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.features.catalog.presentation.CatalogIntent
-import com.mskd.flux.features.history.data.mapper.toHistoryEntry
 import com.mskd.flux.features.history.domain.model.HistoryEntry
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
@@ -170,10 +169,7 @@ fun CatalogHistoryItem(
 fun CatalogHistoryItem_Preview() {
     FluxThemePreview {
         CatalogHistory(
-            entries = MediaMockups
-                .allMedias
-                .distinctBy { it.artworkId }
-                .map { it.toHistoryEntry() }
+            entries = MediaMockups.historyEntries
         ) { }
     }
 }

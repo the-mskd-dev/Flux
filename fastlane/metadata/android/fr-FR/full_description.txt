@@ -1,0 +1,31 @@
+Flux est un lecteur vidéo hors-ligne et une médiathèque locale 100 % libre et open-source (FOSS) pour Android. Il analyse vos dossiers et organise vos films, séries TV et animés dans un catalogue moderne. Aucun serveur ni compte requis.
+
+Propulsé par The Movie Database (TMDB), Flux récupère automatiquement les affiches officielles, fonds d'écran, logos, synopsis, guides d'épisodes, dates de sortie, notes et distributions. Cette version F-Droid est entièrement gratuite, sans publicité, sans traceur, sans télémétrie et sans aucune dépendance propriétaire Google ou Firebase.
+
+📂 MÉDIATHÈQUE LOCALE & SYNCHRONISATION TMDB
+- Catalogue unifié : Regroupez vos films, séries et animés stockés localement dans une seule bibliothèque claire.
+- Métadonnées TMDB complètes : Affiches haute résolution, résumés, détails des épisodes, genres, notes et casting récupérés automatiquement.
+- Identification exacte & visuels personnalisés : Associez vos fichiers avec la balise {tmdb-ID}, corrigez manuellement une fiche et choisissez vos affiches préférées.
+- Protection anti-spoilers : Floutez les titres et synopsis des épisodes non vus pour éviter toute révélation.
+- Recherche & filtres rapides : Filtrez par genre, type de média, tri et mode d'affichage personnalisable.
+
+▶️ LECTEUR VIDÉO INTÉGRÉ & LECTEURS EXTERNES
+- Lecture fluide : Moteur Media3 / ExoPlayer intégré avec prise en charge étendue des codecs et formats vidéo.
+- Audio & sous-titres : Changez de piste audio ou de sous-titres à la volée et ajustez le décalage de synchronisation des sous-titres.
+- Chapitres & vitesse de lecture : Naviguez par chapitres, réglez la vitesse de 0,25x à 2x ou maintenez appuyé pour un boost instantané à 2x.
+- Historique & reprise : Suivi automatique de la progression pour reprendre exactement là où vous vous êtes arrêté.
+- Lecteur externe : Ouvrez n'importe quelle vidéo dans votre lecteur tiers préféré en un geste.
+
+🎨 DESIGN MATERIAL 3 & 100 % FOSS
+- Material 3 Expressive : Interface adaptative moderne avec couleurs dynamiques Material You accordées à votre fond d'écran.
+- Respect de la vie privée : Aucune publicité, aucune télémétrie, aucun SDK propriétaire et aucun compte requis. Vos fichiers restent sur votre appareil.
+
+💖 SOUTENIR LE PROJET
+Si vous appréciez Flux, vous pouvez soutenir son développement en achetant l'édition Supporter sur le Google Play Store ou via GitHub Sponsors. Merci beaucoup ! 🙏
+
+---
+
+📜 MENTIONS LÉGALES & CRÉDITS
+
+Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+Distribué sous licence GNU General Public License v3.0 (GPL-3.0).

@@ -1,1 +1,1 @@
-Modern local video player and library for your movies, TV shows, and anime.
+Offline Material 3 video player & TMDB media library for movies, TV & anime.

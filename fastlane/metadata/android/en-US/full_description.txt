@@ -1,16 +1,27 @@
-Flux is a modern, 100% open-source media library and video player for Android, built to organize your local movies, TV shows, and anime. It scans your offline video files and fetches rich metadata (posters, synopses, episode details, genres, and ratings) from The Movie Database (TMDB).
+Flux is a 100% free and open-source (FOSS) offline video player and local media library for Android. It scans your device folders and transforms your movies, TV shows, and anime into a clean, browsable catalog—with no media server or account required.
 
-This F-Droid build is completely free, ad-free, tracker-free, and contains zero proprietary Google dependencies.
+Powered by The Movie Database (TMDB), Flux automatically fetches official posters, backdrops, logos, plot synopses, episode guides, release dates, ratings, and cast details. This F-Droid build is completely free, ad-free, tracker-free, and contains zero proprietary Google or Firebase dependencies.
 
-🎬 KEY FEATURES
+📂 LOCAL MEDIA LIBRARY & TMDB SYNC
+- Unified Catalog: Organize local movies, TV shows, and anime in one searchable library.
+- Rich TMDB Metadata: Automatic high-resolution posters, backdrops, summaries, episode info, genres, ratings, and cast & crew.
+- Exact Matching & Custom Artwork: Pin exact titles with {tmdb-ID} tags, manually re-identify files, and choose your favorite posters or backdrops.
+- Spoiler Protection: Blur unwatched episode titles and descriptions until you are ready to watch.
+- Fast Search & Filtering: Filter by genre, media type, and customizable sorting or grid view modes.
 
-- 📂 Movies, Shows & Anime Library: Organize your offline film and series collection into a modern, easy-to-browse catalog.
-- 🍿 TMDB Metadata Sync: Automatic posters, plot summaries, episode tracking, and ratings.
-- ▶️ Built-in & External Players: Smooth video playback with progress history or launch in your favorite external player.
-- 🛡️ Pure FOSS: No ads, no telemetry, no proprietary SDKs, and no account required.
+▶️ BUILT-IN VIDEO PLAYER & EXTERNAL SUPPORT
+- Smooth Playback: Built-in Media3 / ExoPlayer engine with extended codec and container support.
+- Multi-Track Audio & Subtitles: Switch audio and subtitle tracks on the fly and fine-tune subtitle delay synchronization.
+- Chapters & Speed Controls: Jump between video chapters, adjust playback speed from 0.25x to 2x, or press and hold for an instant 2x speed boost.
+- Watch History & Resume: Automatic playback progress tracking so you can pick up right where you left off.
+- External Player Support: Open any video directly in your favorite third-party player whenever you prefer.
+
+🎨 MATERIAL 3 DESIGN & PURE FOSS
+- Material 3 Expressive: Modern, adaptive UI with Material You dynamic colors tailored to your wallpaper.
+- Pure FOSS & Privacy-First: No ads, no telemetry, no trackers, no proprietary SDKs, and no account required—your media stays 100% on your device.
 
 💖 SUPPORT THE PROJECT
-If you enjoy Flux, consider supporting its development by purchasing the Supporter Edition on the Google Play Store or via GitHub Sponsors. Thanks a lot, Kisses. 🙏
+If you enjoy Flux, consider supporting its development by purchasing the Supporter Edition on the Google Play Store or via GitHub Sponsors. Thanks a lot! 🙏
 
 ---
 

@@ -208,13 +208,13 @@ class AppViewModelTest : FunSpec({
             coVerify(exactly = 1) { settingsDataStore.setSystemFolders(enabled = false) }
         }
 
-        test("does not disable system folders when versionCode <= 0") {
+        test("disables system folders when versionCode <= 0 and STORAGE permission is not granted") {
             userFlow.value = UserDataStore.State(versionCode = 0)
             every { permissionsManager.isGranted(Permission.STORAGE) } returns false
 
             viewModel.disableSystemFoldersIfNeeded().join()
 
-            coVerify(exactly = 0) { settingsDataStore.setSystemFolders(enabled = false) }
+            coVerify(exactly = 1) { settingsDataStore.setSystemFolders(enabled = false) }
         }
 
         test("does not disable system folders when STORAGE permission is granted") {

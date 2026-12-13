@@ -1,4 +1,4 @@
-package com.mskd.flux.features.setup.ui.composables
+package com.mskd.flux.features.sources.ui
 
 import android.annotation.SuppressLint
 import android.os.Environment

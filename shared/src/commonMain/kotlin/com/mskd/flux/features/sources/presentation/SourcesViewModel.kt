@@ -121,7 +121,7 @@ class SourcesViewModel(
     private suspend fun onBackTap() {
         finalizeDelete()
 
-        if (needSync) syncCatalogUseCase(type = SyncType.LIGHT)
+        if (!fromSetup && needSync) syncCatalogUseCase(type = SyncType.LIGHT)
         _event.send(SourcesEvent.BackToPreviousScreen)
     }
 

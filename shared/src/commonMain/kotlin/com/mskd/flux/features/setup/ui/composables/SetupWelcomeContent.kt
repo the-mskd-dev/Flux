@@ -33,12 +33,12 @@ fun SetupWelcomeContent() {
         Text.MainTitle(
             modifier = Modifier.align(Alignment.CenterHorizontally),
             text = stringResource(Res.string.welcome),
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Text.Content.Body(
             text = stringResource(Res.string.welcome_description),
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         val titles = stringArrayResource(Res.array.welcome_features_titles)
@@ -74,7 +74,7 @@ fun SetupWelcomeContent_Preview() {
     FluxThemePreview {
         Box(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {

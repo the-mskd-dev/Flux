@@ -137,7 +137,7 @@ fun FluxNavigationBar_Pill_Preview() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceContainer),
+                .background(MaterialTheme.colorScheme.background),
             contentAlignment = Alignment.BottomCenter
         ) {
             FluxNavigationBarPill(

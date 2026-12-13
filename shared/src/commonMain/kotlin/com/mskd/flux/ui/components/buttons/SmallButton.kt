@@ -63,7 +63,7 @@ fun SmallButton(
     onClick: () -> Unit,
     painter: Painter,
     enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     contentDescription: String
 ) {

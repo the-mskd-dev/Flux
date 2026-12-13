@@ -136,6 +136,29 @@ class SourcesViewModelTest : FunSpec({
         coVerify(exactly = 0) { syncCatalogUseCase(type = any()) }
     }
 
+    test("OnBackTap - when fromSetup is true and folder added, emits BackToPreviousScreen without calling syncCatalogUseCase") {
+        val folderPicker = mockk<FolderPicker> {
+            coEvery { pickFolder() } returns "content://some/path"
+        }
+        val syncCatalogUseCase = mockk<SyncCatalogUseCase>(relaxed = true)
+        val viewModel = createViewModel(
+            fromSetup = true,
+            syncCatalogUseCase = syncCatalogUseCase,
+            folderPicker = folderPicker,
+        )
+
+        viewModel.handleIntent(SourcesIntent.OpenFolderSelection)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.event.test {
+            viewModel.handleIntent(SourcesIntent.OnBackTap)
+            testDispatcher.scheduler.advanceUntilIdle()
+            awaitItem() shouldBe SourcesEvent.BackToPreviousScreen
+        }
+
+        coVerify(exactly = 0) { syncCatalogUseCase(type = any()) }
+    }
+
     test("OnNextTap - navigate to Token if needed") {
         val tokenDataStore = mockk<TokenDataStore>(relaxed = true) {
             coEvery { tokenRequested } returns true

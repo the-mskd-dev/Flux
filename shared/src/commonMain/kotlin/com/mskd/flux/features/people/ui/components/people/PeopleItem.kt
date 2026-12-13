@@ -71,7 +71,7 @@ fun PeopleItem(
             Text.Adaptive(
                 modifier = Modifier.fillMaxWidth(),
                 text = person.role,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onBackground,
                 minLines = 2,
                 maxLines = 2,
                 textAlign = TextAlign.Center,

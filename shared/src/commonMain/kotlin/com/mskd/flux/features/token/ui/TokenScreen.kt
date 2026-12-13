@@ -44,7 +44,8 @@ fun TokenScreen(
     onBack: () -> Unit,
     navigate: (Route) -> Unit,
     fromSetup: Boolean,
-    viewModel: TokenViewModel = koinViewModel(parameters = { parametersOf(fromSetup) })
+    canGoBack: Boolean = !fromSetup,
+    viewModel: TokenViewModel = koinViewModel(parameters = { parametersOf(fromSetup, canGoBack) })
 ) {
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -59,7 +60,7 @@ fun TokenScreen(
     }
 
     BackGesture {
-        if (!fromSetup) onBack()
+        if (uiState.showBackButton) viewModel.handleIntent(TokenIntent.OnBackTap)
     }
 
     TokenScreenContent(
@@ -82,7 +83,7 @@ fun TokenScreenContent(
         floatingActionButton = {
 
             AnimatedVisibility(
-                visible = !state.showBackButton,
+                visible = state.fromSetup,
                 enter = Motion.buttonEnter(),
                 exit = Motion.buttonExit()
             ) {
@@ -108,18 +109,18 @@ fun TokenScreenContent(
                 .scaffoldPadding(
                     innerPadding = innerPadding,
                     horizontal = Design.Space.medium,
-                    bottom = if (!state.showBackButton) 72.dp else Design.Space.large,
+                    bottom = if (state.fromSetup) 72.dp else Design.Space.large,
                 ),
             verticalArrangement = Arrangement.spacedBy(Design.Space.medium),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            TokenDescription()
-
             TokenTutorial(
                 state = state,
                 sendIntent = sendIntent
             )
+
+            TokenDescription()
 
         }
 
@@ -134,7 +135,8 @@ fun TokenScreen_Preview() {
         TokenScreenContent(
             state = TokenUiState(
                 token = "azERTyuiOQSdfghJKLmwxCvbn",
-                showBackButton = false,
+                fromSetup = true,
+                showBackButton = true,
                 isLoading = false,
                 message = TokenMessage.Success
             ),

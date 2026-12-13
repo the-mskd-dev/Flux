@@ -137,14 +137,15 @@ fun FluxNavigation(
                 entryProvider = entryProvider {
                     entry<Route.Setup> {
                         SetupScreen(
-                            navigate = { route ->
-                                navigator.clearAndNavigate(route)
-                            },
+                            onNext = { navigator.navigate(Route.Sources(fromSetup = true)) },
                         )
                     }
                     entry<Route.Sources> { entry ->
                         SourcesScreen(
-                            navigate = { route -> navigator.clearAndNavigate(route) },
+                            navigate = { route ->
+                                if (route is Route.Catalog) navigator.clearAndNavigate(route)
+                                else navigator.navigate(route)
+                            },
                             fromSetup = entry.fromSetup,
                             onBack = { navigator.onBack() },
                         )
@@ -214,7 +215,8 @@ fun FluxNavigation(
                             navigate = { route ->
                                 navigator.clearAndNavigate(route)
                             },
-                            fromSetup = entry.fromSetup
+                            fromSetup = entry.fromSetup,
+                            canGoBack = entry.canGoBack,
                         )
                     }
                     entry<Route.Unrestorable> {

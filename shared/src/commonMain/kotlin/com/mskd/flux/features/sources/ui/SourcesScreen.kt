@@ -5,9 +5,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +41,7 @@ import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.ErrorScreen
 import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.components.InfoTag
 import com.mskd.flux.ui.components.LoadingScreen
 import com.mskd.flux.ui.components.buttons.FluxButton
 import com.mskd.flux.ui.global.BackGesture
@@ -47,8 +51,10 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.add_source
 import flux.shared.generated.resources.folder_deleted
 import flux.shared.generated.resources.ic_add
+import flux.shared.generated.resources.ic_shield
 import flux.shared.generated.resources.next
 import flux.shared.generated.resources.oups_an_error_occured
+import flux.shared.generated.resources.setup_sources_privacy
 import flux.shared.generated.resources.sources
 import flux.shared.generated.resources.undo
 import org.jetbrains.compose.resources.painterResource
@@ -76,7 +82,7 @@ fun SourcesScreen(
             when (event) {
                 SourcesEvent.BackToPreviousScreen -> onBack()
                 SourcesEvent.NavigateToCatalog -> navigate(Route.Catalog)
-                SourcesEvent.NavigateToToken -> navigate(Route.Token(fromSetup = true))
+                SourcesEvent.NavigateToToken -> navigate(Route.Token(fromSetup = true, canGoBack = true))
             }
         }
     }
@@ -145,7 +151,7 @@ fun SourcesScreenContent(
     FluxScaffold(
         title = stringResource(Res.string.sources),
         onBackTap = { sendIntent(SourcesIntent.OnBackTap) },
-        showBackButton = !content.fromSetup,
+        showBackButton = true,
         floatingActionButton = {
             if (content.fromSetup) {
                 ExtendedFloatingActionButton(
@@ -168,7 +174,22 @@ fun SourcesScreenContent(
             ),
         ) {
 
-
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Design.Space.medium)
+                        .padding(bottom = Design.Space.medium),
+                    contentAlignment = Alignment.Center
+                ) {
+                    InfoTag(
+                        painter = painterResource(Res.drawable.ic_shield),
+                        text = stringResource(Res.string.setup_sources_privacy),
+                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
+            }
 
             item {
                 SystemSourcesCard(

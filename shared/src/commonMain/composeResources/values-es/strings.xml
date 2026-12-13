@@ -43,12 +43,6 @@
         <item>Elige tu reproductor</item>
         <item>Material 3 Expressive</item>
     </string-array>
-    <string name="setup_sources_default_title">Por defecto</string>
-    <string name="setup_sources_default_desc">Las carpetas %1$s y %2$s se utilizan como fuentes de archivos predeterminadas. Puede agregar nuevas carpetas más tarde si lo desea.</string>
-    <string name="setup_sources_custom_title">Costumbre</string>
-    <string name="setup_sources_custom_desc">Elija sus carpetas de origen directamente</string>
-    <string name="setup_sources_title">Accede a tus vídeos</string>
-    <string name="setup_sources_desc">Para mostrar y reproducir tus vídeos, Flux necesita acceso a los archivos de tu dispositivo.</string>
     <string name="setup_sources_privacy">No se recopilan ni comparten datos personales</string>
     <string name="empty_catalog">Tu biblioteca está vacía</string>
     <string name="empty_catalog_desc">Para empezar, asegúrate de que tus archivos de vídeo estén nombrados correctamente. Esto permite que la aplicación los organice automáticamente.</string>

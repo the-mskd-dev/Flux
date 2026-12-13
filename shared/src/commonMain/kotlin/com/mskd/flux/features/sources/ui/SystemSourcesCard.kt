@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
-import com.mskd.flux.features.setup.ui.composables.sourcesAnnotatedString
 import com.mskd.flux.features.sources.presentation.SourcesIntent
 import com.mskd.flux.features.sources.ui.items.SystemSourceItem
 import com.mskd.flux.system.systemFolderNames
@@ -40,8 +39,8 @@ fun SystemSourcesCard(
     sendIntent: (SourcesIntent) -> Unit
 ) {
 
-    val backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
-    val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+    val backgroundColor = MaterialTheme.colorScheme.primaryContainer
+    val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
 
     FluxBox(
         modifier = Modifier.padding(horizontal = Design.Space.medium),

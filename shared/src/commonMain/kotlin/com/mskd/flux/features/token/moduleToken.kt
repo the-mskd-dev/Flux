@@ -28,7 +28,8 @@ val moduleToken = module {
 
     viewModel { params ->
         TokenViewModel(
-            fromSetup = params.get(),
+            fromSetup = params.get(0),
+            canGoBack = params.get(1),
             tokenDataStore = get(),
             saveTokenAndSyncUseCase = get(),
             appInfo = get()

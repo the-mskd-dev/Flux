@@ -96,9 +96,7 @@ class AppViewModel(
     }
 
     fun disableSystemFoldersIfNeeded() = viewModelScope.launch {
-        val versionCode = userDataStore.flow.first().versionCode
-
-        if (versionCode > 0 && !permissionsManager.isGranted(Permission.STORAGE))
+        if (!permissionsManager.isGranted(Permission.STORAGE))
             settingsDataStore.setSystemFolders(enabled = false)
     }
 

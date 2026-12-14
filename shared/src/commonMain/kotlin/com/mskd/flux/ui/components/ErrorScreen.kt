@@ -13,8 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.buttons.FluxTextButton
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -79,12 +80,14 @@ fun ErrorScreen(
 
 }
 
-@Preview
+@FluxPreview
 @Composable
 fun ErrorScreen_preview() {
-    ErrorScreen(
-        message = stringResource(Res.string.oups_an_error_occured),
-        description = "Error description",
-        onBackButtonClick = {}
-    )
+    FluxThemePreview {
+        ErrorScreen(
+            message = stringResource(Res.string.oups_an_error_occured),
+            description = "Error description",
+            onBackButtonClick = {}
+        )
+    }
 }

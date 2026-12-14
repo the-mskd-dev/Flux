@@ -26,12 +26,12 @@ import com.mskd.flux.features.privateFolder.presentation.PrivateFolderUiState
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
 import com.mskd.flux.ui.media.MediaItem
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem
 import com.mskd.flux.ui.plus
-import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_delete
 import flux.shared.generated.resources.remove_from_private_folder
@@ -125,11 +125,11 @@ fun PrivateArtworkItem(
 @FluxPreview
 @Composable
 fun PrivateScreen_Preview() {
-    FluxTheme {
+    FluxThemePreview {
         PrivateScreenContent(
             state = PrivateFolderUiState(
                 locked = false,
-                artworks = MediaMockups.artworks.toImmutableList()
+                artworks = MediaMockups.identifiedArtworks.toImmutableList()
             ),
             sendIntent = {}
         )

@@ -22,13 +22,13 @@ class SyncLogoBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-en.png"
+        logoOf("Your Name.") shouldBe "/your-name-en.png"
         harness.tmdb.callCount("movie/{id}/images") shouldBe 0
         harness.tmdb.callCount("tv/{id}/images") shouldBe 0
 
@@ -38,13 +38,13 @@ class SyncLogoBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.FRENCH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-fr-best.png"
+        logoOf("Your Name.") shouldBe "/your-name-fr-best.png"
 
     }
 
@@ -52,13 +52,13 @@ class SyncLogoBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.FRENCH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Breaking Bad") shouldBe "/breaking-bad-textless.png"
+        logoOf("Naruto Shippūden") shouldBe "/naruto-textless.png"
 
     }
 
@@ -84,7 +84,7 @@ class SyncLogoBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         harness.settings.setDataLanguage(Language.FRENCH)
 
@@ -92,7 +92,7 @@ class SyncLogoBehaviourTest : FunSpec({
         harness.fullSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-fr-best.png"
+        logoOf("Your Name.") shouldBe "/your-name-fr-best.png"
 
     }
 

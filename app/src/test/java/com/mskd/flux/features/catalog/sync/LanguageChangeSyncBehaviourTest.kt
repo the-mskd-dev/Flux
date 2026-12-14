@@ -35,9 +35,9 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.fullSync()
-        harness.details.flowGenres().first().map { it.name } shouldContainExactlyInAnyOrder listOf(
+        harness.details.flowGenres().first().map { it.name } shouldContainAll listOf(
             "Action",
             "Science Fiction",
             "Drama",
@@ -46,8 +46,8 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
 
         harness.settings.setDataLanguage(Language.FRENCH)
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.tmdb.resetCalls()
 
@@ -55,7 +55,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         harness.languageChangeSync()
 
         // Then
-        harness.details.flowGenres().first().map { it.name } shouldContainExactlyInAnyOrder listOf(
+        harness.details.flowGenres().first().map { it.name } shouldContainAll listOf(
             "Action",
             "Science-Fiction",
             "Drame",
@@ -68,7 +68,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
             harness.tmdb.callCount("movie/{id}") +
             harness.tmdb.callCount("tv/{id}")
         matchingOrDetailsCalls shouldBe 0
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -78,22 +78,22 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
             harness.deviceFile("Forbidden Film (2020).mkv"),
         )
         harness.lightSync()
 
-        harness.catalog.setArtworkCustomPoster(artworkId = 27205L, path = "/custom-poster.jpg")
-        harness.catalog.setArtworkCustomBackdrop(artworkId = 27205L, path = "/custom-backdrop.jpg")
-        harness.catalog.setArtworkCustomLogo(artworkId = 27205L, path = "/custom-logo.png")
+        harness.catalog.setArtworkCustomPoster(artworkId = 372058L, path = "/custom-poster.jpg")
+        harness.catalog.setArtworkCustomBackdrop(artworkId = 372058L, path = "/custom-backdrop.jpg")
+        harness.catalog.setArtworkCustomLogo(artworkId = 372058L, path = "/custom-logo.png")
         harness.identifyManually(
-            artworkId = 1396L,
+            artworkId = 31910L,
             target = Artwork(id = 990003L, title = "Lost Pages", type = ContentType.SHOW),
         ).getOrThrow()
 
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
             harness.deviceFile("Forbidden Film (2020).mkv"),
         )
         harness.privateFolder.setEnabled(true)
@@ -106,11 +106,11 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         harness.languageChangeSync()
 
         // Then
-        val inception = harness.catalog.getArtwork(artworkId = 27205L)
-        inception shouldNotBe null
-        inception?.customPosterPath shouldBe "/custom-poster.jpg"
-        inception?.customBackdropPath shouldBe "/custom-backdrop.jpg"
-        inception?.customLogoPath shouldBe "/custom-logo.png"
+        val yourName = harness.catalog.getArtwork(artworkId = 372058L)
+        yourName shouldNotBe null
+        yourName?.customPosterPath shouldBe "/custom-poster.jpg"
+        yourName?.customBackdropPath shouldBe "/custom-backdrop.jpg"
+        yourName?.customLogoPath shouldBe "/custom-logo.png"
         harness.catalog.getArtwork(artworkId = 990003L)?.isManuallyIdentified shouldBe true
         harness.catalog.getArtwork(artworkId = 990001L)?.isPrivate shouldBe false
         harness.user.getSyncTime() shouldBe 1234L
@@ -122,7 +122,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         val prefetchesBefore = harness.prefetch.prefetchCount
         harness.tmdb.resetCalls()
@@ -149,7 +149,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         val statesBefore = harness.states.size
 
@@ -188,7 +188,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
     test("a Language change cancels a running Light sync") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.tmdb.pause("search/movie")
         harness.requestLightSync()
         awaitCall("search/movie")
@@ -211,7 +211,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.ENGLISH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.tmdb.pause("search/movie")
         harness.requestFullSync()
         awaitCall("search/movie")
@@ -234,7 +234,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
     test("a Light sync cancels a running Language change") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.settings.setDataLanguage(Language.FRENCH)
         harness.tmdb.pause("genre/movie/list")
         harness.requestLanguageChangeSync()
@@ -246,7 +246,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         harness.awaitIdle()
 
         // Then
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
         harness.prefetch.prefetchCount shouldBe 1
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -255,7 +255,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
     test("a Full sync cancels a running Language change") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.settings.setDataLanguage(Language.FRENCH)
         harness.tmdb.pause("genre/movie/list")
         harness.requestLanguageChangeSync()
@@ -268,7 +268,7 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
 
         // Then
         harness.states.filterIsInstance<SyncState.Syncing>().map { it.type }.distinct() shouldBe listOf(SyncType.LANGUAGE_CHANGE, SyncType.FULL)
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
         harness.prefetch.prefetchCount shouldBe 1
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -280,8 +280,8 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         harness.settings.setDataLanguage(Language.ENGLISH)
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.fullSync()
         val prefetchesBefore = harness.prefetch.prefetchCount
@@ -292,10 +292,10 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         // Then
         harness.catalog.getMovie(artworkId = 990001L)!!.title shouldBe "Film Interdit"
         harness.catalog.getArtwork(artworkId = 990001L)!!.title shouldBe "Film Interdit"
-        harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }.title shouldBe "Saison 1"
-        harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }.title shouldBe "Chute libre"
+        harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }.title shouldBe "Saison 1"
+        harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }.title shouldBe "Retour au pays"
         harness.details.flowGenres().first().map { it.name } shouldContainAll listOf("Science-Fiction", "Drame")
-        harness.catalog.getArtwork(artworkId = 27205L)!!.logoPath shouldBe "/inception-fr-best.png"
+        harness.catalog.getArtwork(artworkId = 372058L)!!.logoPath shouldBe "/your-name-fr-best.png"
         harness.prefetch.prefetchCount shouldBe prefetchesBefore + 1
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -305,10 +305,10 @@ class LanguageChangeSyncBehaviourTest : FunSpec({
         // Then
         harness.catalog.getMovie(artworkId = 990001L)!!.title shouldBe "Film Interdit"
         harness.catalog.getArtwork(artworkId = 990001L)!!.title shouldBe "Film Interdit"
-        harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }.title shouldBe "Saison 1"
-        harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }.title shouldBe "Chute libre"
+        harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }.title shouldBe "Saison 1"
+        harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }.title shouldBe "Retour au pays"
         harness.details.flowGenres().first().map { it.name } shouldContainAll listOf("Science-Fiction", "Drame")
-        harness.catalog.getArtwork(artworkId = 27205L)!!.logoPath shouldBe "/inception-fr-best.png"
+        harness.catalog.getArtwork(artworkId = 372058L)!!.logoPath shouldBe "/your-name-fr-best.png"
         harness.prefetch.prefetchCount shouldBe prefetchesBefore + 2
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 

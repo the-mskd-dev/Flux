@@ -27,8 +27,9 @@ import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.features.season.presentation.SeasonPageDialog
-import com.mskd.flux.mockups.MediaMockups
+import com.mskd.flux.mockups.ShowMockups
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.ResetProgressDialog
 import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
@@ -40,8 +41,6 @@ import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem
 import com.mskd.flux.ui.text.Text
-import com.mskd.flux.ui.theme.FluxTheme
-import com.mskd.flux.utils.extensions.firstEpisode
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_eraser
 import flux.shared.generated.resources.mark_previous_episodes_as_watched
@@ -49,6 +48,7 @@ import flux.shared.generated.resources.more_info
 import flux.shared.generated.resources.reset_progress
 import flux.shared.generated.resources.validate
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -209,15 +209,16 @@ fun SeasonDropDownMenu(
 @Composable
 fun SeasonScreenContent_Preview() {
 
-    val fullShow = MediaMockups.fullShow
+    val fullShow = ShowMockups.fullNarutoShippudenWithStatus
+    val season1Episodes = fullShow.episodes.filter { it.season == 1 }.toImmutableList()
 
-    FluxTheme {
+    FluxThemePreview {
         SeasonScreenContent(
             content = SeasonContent(
                 fullShow = fullShow,
                 season = 1,
-                episodes = fullShow.episodes,
-                selectedEpisode = fullShow.episodes.firstEpisode,
+                episodes = season1Episodes,
+                selectedEpisode = season1Episodes[2],
                 isOverviewSpoiler = false,
                 isOverviewBlurred = false,
                 blurredEpisodeIds = persistentSetOf(),

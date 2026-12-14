@@ -40,7 +40,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
             harness.deviceFile("Lost Pages S01E01.mkv"),
         )
         harness.lightSync()
@@ -62,13 +62,13 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         lostPages.title shouldBe "Pages Perdues"
         lostPages.description shouldBe "Des pages que personne n'a traduites."
 
-        val season1 = harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }
+        val season1 = harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }
         season1.title shouldBe "Saison 1"
-        season1.description shouldBe "La vie de Walter White, professeur de chimie, bascule soudainement."
+        season1.description shouldBe "Naruto est de retour !! Après trois ans d'entraînement avec Jiraya, il retrouve ses camarades de l'Académie Ninja ainsi que ses professeurs à Konoha. Tous ont évolué, y compris les ninjas du village de Suna. Seul Kakashi semble être resté fidèle à lui-même ! Hélas, les retrouvailles sont de courte durée. Gaara, devenu depuis peu Kazekage de son village est menacé par l'Akatsuki. Konoha envoie ses 2 meilleures équipes pour leurs prêter main forte : celle de Gai et Kakashi. Leur mission ? Sauver Gaara des griffes de l'Akatsuki et les empêcher de délivrer le démon qui sommeille en lui. Malheureusement, prêts à tout pour mener à bien leur mission, l'Akatsuki envoie deux de ces éléments : Deidara et Sasori, qui parviennent à enlever le Kazekage... Naruto arrivera-t-il à sauver son ami ?"
 
-        val episode1 = harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }
-        episode1.title shouldBe "Chute libre"
-        episode1.description shouldBe "Walter White apprend qu'il est atteint d'un cancer du poumon en phase terminale."
+        val episode1 = harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }
+        episode1.title shouldBe "Retour au pays"
+        episode1.description shouldBe "Après plus de deux ans passés en entrainement, Naruto est de retour au village de Konoha, accompagné de son ami Jiraya."
 
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -78,8 +78,8 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Then: idempotent
         harness.catalog.getMovie(artworkId = 990001L)!!.title shouldBe "Film Interdit"
         harness.catalog.getArtwork(artworkId = 990003L)!!.title shouldBe "Pages Perdues"
-        harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }.title shouldBe "Saison 1"
-        harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }.title shouldBe "Chute libre"
+        harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }.title shouldBe "Saison 1"
+        harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }.title shouldBe "Retour au pays"
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
         // When: switching back to English
@@ -99,13 +99,13 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         restoredShow.title shouldBe "Lost Pages"
         restoredShow.description shouldBe "Pages nobody translated."
 
-        val restoredSeason = harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }
-        restoredSeason.title shouldBe "Season 1"
-        restoredSeason.description shouldBe "High school chemistry teacher Walter White's life is suddenly transformed."
+        val restoredSeason = harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }
+        restoredSeason.title shouldBe "S1 • Kazekage Rescue"
+        restoredSeason.description shouldBe "Naruto Uzumaki is back! After two and a half years of training on the road with Jiraiya of the Sannin, Naruto is back in the Village Hidden in the Leaves and he's ready to show off his new skills. He and Sakura team up to take on their old master Kakashi, who's pretty impressed with their progress. They'll have plenty of opportunity to put it into action when news arrives from the Sand Village that Gaara, Naruto's former rival and now Kazekage of the Sand, has been kidnapped! And the culprits are the very same group who are after Naruto - the Akatsuki!"
 
-        val restoredEpisode = harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }
-        restoredEpisode.title shouldBe "Pilot"
-        restoredEpisode.description shouldBe "Walter White learns that he has terminal lung cancer."
+        val restoredEpisode = harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }
+        restoredEpisode.title shouldBe "Homecoming"
+        restoredEpisode.description shouldBe "A figure passes through the gates. It's an older Naruto, who has returned from a long training journey with Jiraiya. Naruto Uzumaki is back!"
 
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -221,7 +221,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
         harness.tmdb.failEndpoint("movie/990001/translations")
@@ -238,11 +238,11 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         forbiddenArtwork.title shouldBe "Forbidden Film"
         forbiddenArtwork.description shouldBe "An adult movie."
 
-        // And Breaking Bad Show, Season 1, and Episode 1 are translated
-        harness.catalog.getArtwork(artworkId = 1396L)!!.description shouldBe
-            "Walter White, professeur de chimie, se met à fabriquer de la méthamphétamine."
-        harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }.title shouldBe "Saison 1"
-        harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }.title shouldBe "Chute libre"
+        // And Naruto Shippūden Show, Season 1, and Episode 1 are translated
+        harness.catalog.getArtwork(artworkId = 31910L)!!.description shouldBe
+            "Cela fait désormais trois ans que Naruto est parti de Konoha en entraînement spécial avec le Sannin légendaire Jiraya, avec toujours en tête son fol espoir de retrouver son ami Sasuke et de le ramener parmi les siens au village. Cette suite des aventures du ninja à la tignasse dorée reprend avec son retour dans le village de Konoha, marquées par diverses retrouvailles avec ses amis de toujours et le danger imminent que représente l'organisation Akatsuki à son encontre... "
+        harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }.title shouldBe "Saison 1"
+        harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }.title shouldBe "Retour au pays"
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -252,7 +252,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
         harness.tmdb.cutNetwork()
@@ -265,10 +265,10 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         val movie = harness.catalog.getMovie(artworkId = 990001L)!!
         movie.title shouldBe "Forbidden Film"
         movie.description shouldBe "An adult movie."
-        harness.catalog.getArtwork(artworkId = 1396L)!!.description shouldBe
-            "Walter White, a chemistry teacher, turns to manufacturing methamphetamine."
-        harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }.title shouldBe "Season 1"
-        harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }.title shouldBe "Pilot"
+        harness.catalog.getArtwork(artworkId = 31910L)!!.description shouldBe
+            "After 2 and a half years Naruto finally returns to his village of Konoha, and sets about putting his ambitions to work. It will not be easy though as he has amassed a few more dangerous enemies, in the likes of the shinobi organization; Akatsuki."
+        harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }.title shouldBe "S1 • Kazekage Rescue"
+        harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }.title shouldBe "Homecoming"
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -278,7 +278,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
         harness.token.saveToken("")
@@ -291,8 +291,8 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Then
         harness.tmdb.totalCallCount shouldBe 0
         harness.catalog.getMovie(artworkId = 990001L)!!.title shouldBe "Forbidden Film"
-        harness.catalog.getArtwork(artworkId = 1396L)!!.description shouldBe
-            "Walter White, a chemistry teacher, turns to manufacturing methamphetamine."
+        harness.catalog.getArtwork(artworkId = 31910L)!!.description shouldBe
+            "After 2 and a half years Naruto finally returns to his village of Konoha, and sets about putting his ambitions to work. It will not be easy though as he has amassed a few more dangerous enemies, in the likes of the shinobi organization; Akatsuki."
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -303,7 +303,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         val usbRoot = "content://com.android.externalstorage/tree/usb"
         val usbSource = harness.addCustomSource(
             root = usbRoot,
-            files = listOf(harness.customFile(root = usbRoot, name = "Breaking Bad S01E01.mkv")),
+            files = listOf(harness.customFile(root = usbRoot, name = "Naruto Shippuden S01E01.mkv")),
             available = true,
         )
         harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Forbidden Film (2020).mkv"))
@@ -325,10 +325,10 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         privateArtwork.isPrivate shouldBe true
 
         // And Unavailable Media (Show, Season, Episode) is translated and kept in Catalog
-        harness.catalog.getArtwork(artworkId = 1396L)!!.description shouldBe
-            "Walter White, professeur de chimie, se met à fabriquer de la méthamphétamine."
-        harness.catalog.getSeasons(artworkId = 1396L).single { it.season == 1 }.title shouldBe "Saison 1"
-        harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }.title shouldBe "Chute libre"
+        harness.catalog.getArtwork(artworkId = 31910L)!!.description shouldBe
+            "Cela fait désormais trois ans que Naruto est parti de Konoha en entraînement spécial avec le Sannin légendaire Jiraya, avec toujours en tête son fol espoir de retrouver son ami Sasuke et de le ramener parmi les siens au village. Cette suite des aventures du ninja à la tignasse dorée reprend avec son retour dans le village de Konoha, marquées par diverses retrouvailles avec ses amis de toujours et le danger imminent que représente l'organisation Akatsuki à son encontre... "
+        harness.catalog.getSeasons(artworkId = 31910L).single { it.season == 1 }.title shouldBe "Saison 1"
+        harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }.title shouldBe "Retour au pays"
 
     }
 
@@ -367,13 +367,13 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
             harness.deviceFile("Forgotten Tale (2015).mkv"),
         )
         harness.lightSync()
 
         val movie = harness.catalog.getMovie(artworkId = 990001L)!!
-        val episode = harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }
+        val episode = harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }
         harness.catalog.saveMedias(
             listOf(
                 movie.copy(currentTime = 42_000L, status = Status.IS_WATCHING),
@@ -381,7 +381,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
             )
         )
         harness.history.upsert(HistoryEntity(artworkId = 990001L, mediaId = movie.mediaId, timestamp = 1_000L))
-        harness.history.upsert(HistoryEntity(artworkId = 1396L, mediaId = episode.mediaId, timestamp = 2_000L))
+        harness.history.upsert(HistoryEntity(artworkId = 31910L, mediaId = episode.mediaId, timestamp = 2_000L))
 
         harness.catalog.setArtworkCustomPoster(artworkId = 990001L, path = "/custom-poster.jpg")
         harness.catalog.setArtworkCustomBackdrop(artworkId = 990001L, path = "/custom-backdrop.jpg")
@@ -389,7 +389,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
 
         harness.identifyManually(
             artworkId = 990002L,
-            target = Artwork(id = 27205L, title = "Inception", type = ContentType.MOVIE),
+            target = Artwork(id = 372058L, title = "Your Name.", type = ContentType.MOVIE),
         ).getOrThrow()
 
         // When
@@ -402,13 +402,13 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         translatedMovie.currentTime shouldBe 42_000L
         translatedMovie.status shouldBe Status.IS_WATCHING
 
-        val translatedEpisode = harness.catalog.getEpisodes(artworkId = 1396L).single { it.season == 1 && it.number == 1 }
-        translatedEpisode.title shouldBe "Chute libre"
+        val translatedEpisode = harness.catalog.getEpisodes(artworkId = 31910L).single { it.season == 1 && it.number == 1 }
+        translatedEpisode.title shouldBe "Retour au pays"
         translatedEpisode.currentTime shouldBe 17_000L
         translatedEpisode.status shouldBe Status.IS_WATCHING
 
         harness.history.get(artworkId = 990001L) shouldBe HistoryEntity(artworkId = 990001L, mediaId = movie.mediaId, timestamp = 1_000L)
-        harness.history.get(artworkId = 1396L) shouldBe HistoryEntity(artworkId = 1396L, mediaId = episode.mediaId, timestamp = 2_000L)
+        harness.history.get(artworkId = 31910L) shouldBe HistoryEntity(artworkId = 31910L, mediaId = episode.mediaId, timestamp = 2_000L)
 
         val forbiddenArtwork = harness.catalog.getArtwork(artworkId = 990001L)!!
         forbiddenArtwork.title shouldBe "Film Interdit"
@@ -416,9 +416,9 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         forbiddenArtwork.customBackdropPath shouldBe "/custom-backdrop.jpg"
         forbiddenArtwork.customLogoPath shouldBe "/custom-logo.png"
 
-        val inceptionArtwork = harness.catalog.getArtwork(artworkId = 27205L)!!
+        val inceptionArtwork = harness.catalog.getArtwork(artworkId = 372058L)!!
         inceptionArtwork.isManuallyIdentified shouldBe true
-        inceptionArtwork.description shouldBe "Dom Cobb est un voleur expérimenté dans l'art périlleux de l'extraction."
+        inceptionArtwork.description shouldBe "Mitsuha est une lycéenne, la fille du maire d'une petite ville nichée entre les montagnes. Vivant avec sa petite sœur et sa grand-mère, c'est une demoiselle franche qui n'hésite pas à dire qu'elle n'a pas envie de participer aux rituels shinto, ou d'aider son père dans ses campagnes électorales. En fait, elle rêve de pouvoir quitter cette ville où elle s'ennuie, pour partir tenter sa chance à la capitale. Taki est un lycéen, un tokyoïte qui travaille à mi-temps dans un restaurant italien, tout en aspirant à des études d'architecture ou dans les Beaux-Arts. Chaque nuit, il fait un rêve étrange, où il devient… une lycéenne campagnarde, vivant dans une petite ville entre les montagnes.  Quel secret se cache derrière ces rêves mutuels, qui unissent ces deux êtres qui ne se sont jamais rencontrés ?"
 
     }
 
@@ -427,7 +427,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Forbidden Film (2020).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
         val statesBefore = harness.states.size
@@ -452,7 +452,7 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
     test("Translation runs before the Logos step so translated Artwork rows never overwrite new Logo paths") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
         harness.lightSync()
         harness.forgetLogos()
         harness.tmdb.resetCalls()
@@ -476,9 +476,9 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         harness.awaitIdle()
 
         // Then: both German translation and German Logo are persisted
-        val breakingBad = harness.catalog.getArtwork(artworkId = 1396L)!!
-        breakingBad.description shouldBe "Walter White, ein Chemielehrer, beginnt Methamphetamin herzustellen."
-        breakingBad.logoPath shouldBe "/breaking-bad-de.png"
+        val narutoShippuden = harness.catalog.getArtwork(artworkId = 31910L)!!
+        narutoShippuden.description shouldBe "Naruto Shippuuden knüpft direkt an die Rückkehr Narutos und seines Lehrers Jiraiyas von ihrer Trainingsreise an. Zweieinhalb Jahre sind seitdem vergangen. In Shippuuden erlangt die geheime Ninja-Organisation Akatsuki mehr und mehr an Bedeutung, denn diese ist hinter Naruto bzw. dem in ihm wohnenden Dämon her. Zusammen mit seiner Freundin Sakura und dem Meister Kakashi ruft Naruto das Team Kakashi ins Leben. Und so nimmt der Kampf zwischen den beiden rivalisierenden Teams seinen Lauf."
+        narutoShippuden.logoPath shouldBe "/naruto-de.png"
 
     }
 
@@ -526,8 +526,8 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
 
@@ -536,16 +536,25 @@ class LanguageChangeTranslationBehaviourTest : FunSpec({
         harness.languageChangeSync()
 
         // Then
-        harness.catalog.getArtwork(artworkId = 27205L)!!.description shouldBe
-            "Dom Cobb est un voleur expérimenté dans l'art périlleux de l'extraction."
-        harness.catalog.getArtwork(artworkId = 1396L)!!.description shouldBe
-            "Walter White, professeur de chimie, se met à fabriquer de la méthamphétamine."
-        harness.people.flowPeople(artworkId = 27205L).first().map { it.name } shouldContainExactlyInAnyOrder listOf(
-            "Leonardo DiCaprio",
-            "Christopher Nolan",
+        harness.catalog.getArtwork(artworkId = 372058L)!!.description shouldBe
+            "Mitsuha est une lycéenne, la fille du maire d'une petite ville nichée entre les montagnes. Vivant avec sa petite sœur et sa grand-mère, c'est une demoiselle franche qui n'hésite pas à dire qu'elle n'a pas envie de participer aux rituels shinto, ou d'aider son père dans ses campagnes électorales. En fait, elle rêve de pouvoir quitter cette ville où elle s'ennuie, pour partir tenter sa chance à la capitale. Taki est un lycéen, un tokyoïte qui travaille à mi-temps dans un restaurant italien, tout en aspirant à des études d'architecture ou dans les Beaux-Arts. Chaque nuit, il fait un rêve étrange, où il devient… une lycéenne campagnarde, vivant dans une petite ville entre les montagnes.  Quel secret se cache derrière ces rêves mutuels, qui unissent ces deux êtres qui ne se sont jamais rencontrés ?"
+        harness.catalog.getArtwork(artworkId = 31910L)!!.description shouldBe
+            "Cela fait désormais trois ans que Naruto est parti de Konoha en entraînement spécial avec le Sannin légendaire Jiraya, avec toujours en tête son fol espoir de retrouver son ami Sasuke et de le ramener parmi les siens au village. Cette suite des aventures du ninja à la tignasse dorée reprend avec son retour dans le village de Konoha, marquées par diverses retrouvailles avec ses amis de toujours et le danger imminent que représente l'organisation Akatsuki à son encontre... "
+        harness.people.flowPeople(artworkId = 372058L).first().map { it.name } shouldContainExactlyInAnyOrder listOf(
+            "Ryunosuke Kamiki",
+            "Mone Kamishiraishi",
+            "Ryo Narita",
+            "Aoi Yuki",
+            "Masanori Yumiya",
+            "Shinichirou Inoue",
         )
-        harness.people.flowPeople(artworkId = 1396L).first().map { it.name } shouldContainExactlyInAnyOrder listOf(
-            "Bryan Cranston",
+        harness.people.flowPeople(artworkId = 31910L).first().map { it.name } shouldContainExactlyInAnyOrder listOf(
+            "Junko Takeuchi",
+            "Noriaki Sugiyama",
+            "Chie Nakamura",
+            "Kazuhiko Inoue",
+            "Makoto Hijikata",
+            "Shigenori Takada",
         )
 
     }

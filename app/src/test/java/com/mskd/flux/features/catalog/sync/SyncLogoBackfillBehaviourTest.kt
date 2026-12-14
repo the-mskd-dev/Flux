@@ -40,14 +40,14 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("an old Artwork gets its Logo in a light Sync, with one images call") {
 
         // Given
-        oldCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
+        oldCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-en.png"
-        logoOf("Breaking Bad") shouldBe "/breaking-bad-textless.png"
+        logoOf("Your Name.") shouldBe "/your-name-en.png"
+        logoOf("Naruto Shippūden") shouldBe "/naruto-textless.png"
         harness.tmdb.callCount("movie/{id}/images") shouldBe 1
         harness.tmdb.callCount("tv/{id}/images") shouldBe 1
         harness.tmdb.callCount("movie/{id}") shouldBe 0
@@ -58,13 +58,13 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("in a Full sync, an old Artwork gets its Logo from the details call, with no images call") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
+        oldCatalog("Your Name (2016).mkv")
 
         // When
         harness.fullSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-en.png"
+        logoOf("Your Name.") shouldBe "/your-name-en.png"
         imagesCallCount() shouldBe 0
 
     }
@@ -72,14 +72,14 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("in a Full sync, the progress accounts only for the Logos left to the step") {
 
         // Given
-        oldCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
+        oldCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
         val statesBefore = harness.states.size
         harness.tmdb.pause("tv/{id}/season/{season}")
 
         // When
         harness.requestFullSync()
         withTimeout(10.seconds) {
-            while (logoOf("Inception") == null) delay(10)
+            while (logoOf("Your Name.") == null) delay(10)
         }
         harness.tmdb.resume()
         harness.awaitIdle()
@@ -94,14 +94,14 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("the Logo of an old Artwork is chosen in the data language") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
+        oldCatalog("Your Name (2016).mkv")
         harness.settings.setDataLanguage(Language.FRENCH)
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-fr-best.png"
+        logoOf("Your Name.") shouldBe "/your-name-fr-best.png"
 
     }
 
@@ -123,7 +123,7 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("an Artwork whose Logo is already known is not searched again") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         harness.tmdb.resetCalls()
 
@@ -138,14 +138,14 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("a failed Logo lookup is retried at the next Sync, without any Failed file") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
+        oldCatalog("Your Name (2016).mkv")
         harness.tmdb.failEndpoint("movie/{id}/images")
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe null
+        logoOf("Your Name.") shouldBe null
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
         // When
@@ -153,21 +153,21 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-en.png"
+        logoOf("Your Name.") shouldBe "/your-name-en.png"
 
     }
 
     test("a network failure leaves the Logo unsearched") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
+        oldCatalog("Your Name (2016).mkv")
         harness.tmdb.cutNetwork()
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe null
+        logoOf("Your Name.") shouldBe null
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -175,14 +175,14 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("without a TMDB token, no Logo is searched and the Artwork stay unsearched") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
+        oldCatalog("Your Name (2016).mkv")
         harness.token.saveToken("")
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe null
+        logoOf("Your Name.") shouldBe null
         imagesCallCount() shouldBe 0
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
@@ -191,15 +191,15 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("a failed Logo lookup does not prevent the other Artwork from getting theirs") {
 
         // Given
-        oldCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
+        oldCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
         harness.tmdb.failEndpoint("movie/{id}/images")
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe null
-        logoOf("Breaking Bad") shouldBe "/breaking-bad-textless.png"
+        logoOf("Your Name.") shouldBe null
+        logoOf("Naruto Shippūden") shouldBe "/naruto-textless.png"
 
     }
 
@@ -220,22 +220,22 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("a Private Artwork gets its Logo like the others") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
-        harness.catalog.setArtworkPrivate(artworkId = 27205, isPrivate = true)
+        oldCatalog("Your Name (2016).mkv")
+        harness.catalog.setArtworkPrivate(artworkId = 372058, isPrivate = true)
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe "/inception-en.png"
-        harness.catalog.getArtwork(artworkId = 27205)?.isPrivate shouldBe true
+        logoOf("Your Name.") shouldBe "/your-name-en.png"
+        harness.catalog.getArtwork(artworkId = 372058)?.isPrivate shouldBe true
 
     }
 
     test("each Logo is saved as soon as it is found, before the end of the Sync") {
 
         // Given
-        oldCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv")
+        oldCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
         harness.tmdb.pause("tv/{id}/images")
 
         // When
@@ -243,28 +243,28 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
 
         // Then
         withTimeout(10.seconds) {
-            while (logoOf("Inception") == null) delay(10)
+            while (logoOf("Your Name.") == null) delay(10)
         }
         harness.states.last().shouldBeInstanceOf<SyncState.Syncing>()
-        logoOf("Breaking Bad") shouldBe null
+        logoOf("Naruto Shippūden") shouldBe null
 
         harness.tmdb.resume()
         harness.awaitIdle()
-        logoOf("Breaking Bad") shouldBe "/breaking-bad-textless.png"
+        logoOf("Naruto Shippūden") shouldBe "/naruto-textless.png"
 
     }
 
     test("the progress accounts for the Logos, never goes backwards and only reaches 100 % when the Sync ends") {
 
         // Given
-        oldCatalog("Inception (2010).mkv", "Breaking Bad S01E01.mkv", "Forgotten Tale (2015).mkv")
+        oldCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv", "Forgotten Tale (2015).mkv")
         val statesBefore = harness.states.size
         harness.tmdb.pause("tv/{id}/images")
 
         // When
         harness.requestLightSync()
         withTimeout(10.seconds) {
-            while (logoOf("Inception") == null || logoOf("Forgotten Tale") == null) delay(10)
+            while (logoOf("Your Name.") == null || logoOf("Forgotten Tale") == null) delay(10)
         }
         val duringLogos = (harness.states.last() as SyncState.Syncing).progress
         harness.tmdb.resume()
@@ -284,14 +284,14 @@ class SyncLogoBackfillBehaviourTest : FunSpec({
     test("an Artwork with a custom Logo is not searched during backfill") {
 
         // Given
-        oldCatalog("Inception (2010).mkv")
-        harness.catalog.setArtworkCustomLogo(artworkId = 27205L, path = "/custom-logo.png")
+        oldCatalog("Your Name (2016).mkv")
+        harness.catalog.setArtworkCustomLogo(artworkId = 372058L, path = "/custom-logo.png")
 
         // When
         harness.lightSync()
 
         // Then
-        logoOf("Inception") shouldBe null
+        logoOf("Your Name.") shouldBe null
         imagesCallCount() shouldBe 0
 
     }

@@ -196,7 +196,7 @@ fun SearchContent_Preview() {
     FluxThemePreview {
         SearchContent(
             state = SearchUIState(
-                artworks = MediaMockups.artworks.toImmutableList(),
+                artworks = MediaMockups.identifiedArtworks.toImmutableList(),
                 availableGenres = DetailsMockup.allGenres.toImmutableList()
             ),
             sendIntent = {}

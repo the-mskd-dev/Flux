@@ -1,0 +1,28 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "backdrop_path": "/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg",
+      "genre_ids": [
+        16,
+        10749,
+        18
+      ],
+      "id": 372058,
+      "title": "Your Name.",
+      "original_language": "ja",
+      "original_title": "君の名は。",
+      "overview": "High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other.",
+      "popularity": 34.5649,
+      "poster_path": "/vfJFJPepRKapMd5G2ro7klIRysq.jpg",
+      "release_date": "2016-07-01",
+      "softcore": false,
+      "video": false,
+      "vote_average": 8.491,
+      "vote_count": 13298
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 1
+}

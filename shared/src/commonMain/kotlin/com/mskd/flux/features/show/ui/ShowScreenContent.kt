@@ -130,7 +130,7 @@ fun ShowScreenContent(
 fun ShowScreenContent_Preview() {
     FluxThemePreview {
         ShowScreenContent(
-            fullShow = ShowMockups.fullNarutoShippudenWithStatus,
+            fullShow = ShowMockups.fullFrieren,
             people = PeopleMockup.forArtwork(ShowMockups.narutoShippudenArtwork.id),
             dialog = null,
             sendIntent = {}

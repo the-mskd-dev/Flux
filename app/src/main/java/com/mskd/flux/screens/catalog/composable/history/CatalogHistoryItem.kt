@@ -57,8 +57,8 @@ fun CatalogHistoryItem(
 
     Surface(
         modifier = modifier
-            .clip(shape)
             .expressivePress(pressedScale = .95f)
+            .clip(shape)
             .fillMaxWidthWithLimit(fraction = .8f, max = 450.dp)
             .combinedClickable(
                 onClick = { sendIntent(CatalogIntent.PlayMedia(media = media)) },

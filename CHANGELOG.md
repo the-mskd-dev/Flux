@@ -1,10 +1,10 @@
-## Version 1.9.4
+## Version 1.10.0
 
-- Feature: Manually identify media from the Unknown screen
-- Feature: Expressive animated controls in the player
-- Feature: Narrow brightness and volume swipe zones to edges
-- Fix: Back gesture in player settings returns to settings menu
-- Fix: Avoid permission errors when opening the file explorer
-- Core: Edge-to-edge layout and system bar insets
-- Core: Shared design system and motion foundation
-- Core: R8 resource shrinking and dependency updates
+- Feature: Customize subtitle appearance in player settings
+- Feature: Add "Reduce animations" accessibility option
+- Feature: Redesigned UI across setup, sources, artwork, and player screens
+- Feature: Keyboard arrow navigation in episode lists
+- Fix: White flash on app launch splashscreen
+- Fix: Unknown media duration display
+- Core: KMP permissions manager and preview mock datasets
+- Doc: Updated Play Store, F-Droid, and GitHub metadata

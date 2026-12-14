@@ -23,59 +23,46 @@ import org.jetbrains.compose.resources.painterResource
 @Preview(
     name = "1. Phone",
     group = "Devices",
-    device = Devices.PIXEL_9_PRO_XL,
+    device = Devices.PIXEL_9,
     showBackground = true
 )
 @Preview(
-    name = "2. Foldable",
+    name = "2. Phone Landscape",
     group = "Devices",
-    device = Devices.PIXEL_9_PRO_FOLD,
+    device = "spec:parent=pixel_9,orientation=landscape",
     showBackground = true
 )
 @Preview(
-    name = "3. Tablet",
+    name = "3. Foldable Closed",
+    group = "Devices",
+    device = "spec:width=374dp,height=841dp,dpi=420",
+    showBackground = true
+)
+@Preview(
+    name = "4. Z Fold 8",
+    group = "Devices",
+    device = "spec:width=710dp,height=841dp,dpi=420",
+    showBackground = true
+)
+@Preview(
+    name = "5. Z Fold 8 Ultra",
+    group = "Devices",
+    device = "spec:width=860dp,height=940dp,dpi=420",
+    showBackground = true
+)
+@Preview(
+    name = "6. Tablet 7\"",
+    group = "Devices",
+    device = "spec:width=600dp,height=960dp,dpi=240",
+    showBackground = true
+)
+@Preview(
+    name = "7. Tablet 10\"",
     group = "Devices",
     device = Devices.PIXEL_TABLET,
     showBackground = true
 )
 annotation class FluxPreview
-
-@Target(AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
-@Retention(AnnotationRetention.BINARY)
-@Preview(
-    name = "1. Pixel 9 PRO XL",
-    group = "Devices",
-    device = Devices.PIXEL_9_PRO_XL,
-    showBackground = true
-)
-@Preview(
-    name = "2. Pixel 5",
-    group = "Devices",
-    device = Devices.PIXEL_5,
-    showBackground = true
-)
-annotation class PortraitPreview
-
-@Target(AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
-@Retention(AnnotationRetention.BINARY)
-@Preview(
-    name = "1. Phone Landscape",
-    showBackground = true,
-    device = "spec:parent=pixel_9_pro_xl,orientation=landscape"
-)
-@Preview(
-    name = "2. Foldable",
-    group = "Devices",
-    device = Devices.PIXEL_9_PRO_FOLD,
-    showBackground = true
-)
-@Preview(
-    name = "3. Tablet",
-    group = "Devices",
-    device = Devices.PIXEL_TABLET,
-    showBackground = true
-)
-annotation class LandscapePreview
 
 
 @OptIn(ExperimentalCoilApi::class)

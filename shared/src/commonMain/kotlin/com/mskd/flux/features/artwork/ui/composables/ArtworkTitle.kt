@@ -31,7 +31,7 @@ import com.mskd.flux.features.images.domain.LOGO_REQUEST_SIZE
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.PortraitPreview
+import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.utils.extensions.tmdbLogo
 
@@ -111,7 +111,7 @@ private fun ArtworkTitlePreview(
 }
 
 @OptIn(ExperimentalCoilApi::class)
-@PortraitPreview
+@FluxPreview
 @Composable
 fun ArtworkTitleWithLogo_Preview() {
     ArtworkTitlePreview(
@@ -121,7 +121,7 @@ fun ArtworkTitleWithLogo_Preview() {
 }
 
 @OptIn(ExperimentalCoilApi::class)
-@PortraitPreview
+@FluxPreview
 @Composable
 fun ArtworkTitleWithoutLogo_Preview() {
     ArtworkTitlePreview(
@@ -132,7 +132,7 @@ fun ArtworkTitleWithoutLogo_Preview() {
 }
 
 @OptIn(ExperimentalCoilApi::class)
-@PortraitPreview
+@FluxPreview
 @Composable
 fun ArtworkTitleLogoFailed_Preview() {
     ArtworkTitlePreview(

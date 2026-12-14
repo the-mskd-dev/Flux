@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -42,8 +43,8 @@ fun ProgressStatusBar(
             modifier = Modifier
                 .height(8.dp)
                 .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.tertiary,
-            trackColor = MaterialTheme.colorScheme.tertiaryContainer,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            trackColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .3f),
             progress = progress,
             gapSize = 0.dp,
             strokeCap = strokeCap,
@@ -91,8 +92,10 @@ fun ResetProgressDialog(
     FluxDialog(
         title = stringResource(Res.string.reset_progress),
         onDismiss = onDismiss,
-        onValidateLabel = stringResource(Res.string.reset),
-        onValidate = onValidate,
+        validate = ButtonEntry(
+            text = stringResource(Res.string.reset),
+            action = onValidate
+        ),
         content = {
             Text.Content.Body(
                 text = stringResource(Res.string.reset_progress_confirmation)

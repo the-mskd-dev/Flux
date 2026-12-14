@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.screens.player.composables.settings.formatSpeed
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.LandscapePreview
+import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.theme.FluxTheme
 import com.mskd.flux.utils.Constants
 
@@ -67,7 +67,7 @@ fun PlayerBoostPill(
 
 }
 
-@LandscapePreview
+@FluxPreview
 @Composable
 fun PlayerBoostPill_Preview() {
     FluxTheme {

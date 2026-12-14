@@ -22,6 +22,7 @@ import com.mskd.flux.core.network.tmdb.domain.model.TranslationRequest
 import com.mskd.flux.core.network.tmdb.domain.repository.ApiRepository
 import com.mskd.flux.features.gallery.domain.model.GalleryImage
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
+import com.mskd.flux.utils.extensions.minToMs
 
 internal class ApiRepositoryImpl(
     private val tmdb: TmdbDataSource,
@@ -44,7 +45,7 @@ internal class ApiRepositoryImpl(
         ContentType.MOVIE -> tmdb.getMovie(artworkId = artworkId)?.let { movie ->
             ArtworkDetails(
                 artwork = movie.toArtwork(logoPath = movie.images.logoPath()),
-                movie = movie.toDomain(file = file, duration = movie.duration ?: 0),
+                movie = movie.toDomain(file = file, duration = (movie.duration ?: 0).minToMs),
                 people = movie.credits?.toDomain(artworkId = movie.id).orEmpty()
             )
         }
@@ -81,7 +82,7 @@ internal class ApiRepositoryImpl(
         val tmdbMovie = tmdb.getMovie(artworkId = artworkId) ?: return null
         return tmdbMovie.toDomain(
             file = file,
-            duration = tmdbMovie.duration ?: 0
+            duration = (tmdbMovie.duration ?: 0).minToMs
         )
     }
 

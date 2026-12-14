@@ -7,10 +7,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -33,9 +33,14 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.fillMaxWidthWithLimit
 import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.ui.modal.LocalModalHost
@@ -92,47 +97,70 @@ fun FluxBottomSheetHost(
             exit = slideOutVertically(animationSpec = Motion.fastEffects()) { it } +
                 fadeOut(animationSpec = Motion.fastEffects())
         ) {
-            Surface(
-                modifier = Modifier.fillMaxWidthWithLimit(),
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                color = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface
+            FluxBottomSheetContent(
+                entry = entry,
+                maxSheetHeight = maxSheetHeight
+            )
+        }
+
+    }
+
+}
+
+@Composable
+internal fun FluxBottomSheetContent(
+    entry: ModalEntry.BottomSheet?,
+    maxSheetHeight: Dp
+) {
+
+    Surface(
+        modifier = Modifier.fillMaxWidthWithLimit(),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = maxSheetHeight)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.small)
+        ) {
+
+            Box(
+                modifier = Modifier
+                    .padding(top = Design.Space.medium)
+                    .padding(horizontal = Design.Space.medium),
+                contentAlignment = Alignment.Center
             ) {
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = maxSheetHeight)
-                        .background(MaterialTheme.colorScheme.surfaceContainer),
-                    verticalArrangement = Arrangement.spacedBy(Design.Space.small)
-                ) {
+                Text.Dialog.Title(
+                    modifier = Modifier.fillMaxWidth(1f),
+                    text = entry?.title,
+                    textAlign = TextAlign.Center
+                )
 
-                    Text.List.Title(
-                        modifier = Modifier
-                            .padding(top = Design.Space.medium)
-                            .padding(horizontal = Design.Space.medium),
-                        text = entry?.title,
-                    )
-
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(Design.Space.small)
-                    ) {
-
-                        entry?.content(this)
-
-                        Spacer(
-                            modifier = Modifier
-                                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                                .padding(vertical = Design.Space.medium)
-                        )
+                entry?.top?.let {
+                    Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+                        it.invoke()
                     }
-
                 }
 
             }
+
+            Column(modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(all = Design.Space.medium)
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                .clip(Design.Dialog.shape)
+                .background(Design.Dialog.background())
+                .then(if (entry?.scrollable ?: true) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(all = Design.Space.medium)
+            ) {
+                entry?.content(this)
+            }
+
         }
 
     }
@@ -144,6 +172,8 @@ fun FluxBottomSheet(
     isVisible: Boolean,
     title: String? = null,
     onDismiss: () -> Unit,
+    scrollable: Boolean = true,
+    top: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val host = LocalModalHost.current
@@ -152,7 +182,13 @@ fun FluxBottomSheet(
     SideEffect {
         if (isVisible) {
             host.owner = owner
-            host.entry = ModalEntry.BottomSheet(title, onDismiss, content)
+            host.entry = ModalEntry.BottomSheet(
+                title = title,
+                onDismiss = onDismiss,
+                scrollable = scrollable,
+                top = top,
+                content = content
+            )
             host.visible = true
         } else if (host.owner === owner) {
             host.visible = false
@@ -161,5 +197,36 @@ fun FluxBottomSheet(
 
     DisposableEffect(owner) {
         onDispose { if (host.owner === owner) host.visible = false }
+    }
+}
+
+@Preview
+@Composable
+fun FluxDialogContent_Preview() {
+    FluxThemePreview {
+
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+
+            val maxSheetHeight = maxHeight * MAX_SHEET_HEIGHT_FRACTION
+
+            FluxBottomSheetContent(
+                entry = ModalEntry.BottomSheet(
+                    title = "FluxBottomSheet",
+                    onDismiss = {},
+                    content = {
+
+                        Text.Content.Body(
+                            text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+                        )
+                    },
+                ),
+                maxSheetHeight = maxSheetHeight
+            )
+
+        }
+
     }
 }

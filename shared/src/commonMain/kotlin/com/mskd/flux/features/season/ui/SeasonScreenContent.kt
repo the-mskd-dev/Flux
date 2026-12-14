@@ -1,34 +1,54 @@
 package com.mskd.flux.features.season.ui
 
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import com.mskd.flux.core.model.artwork.ArtworkPageType
+import com.mskd.flux.features.artwork.ui.ArtworkScaffold
+import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.features.season.presentation.SeasonPageDialog
+import com.mskd.flux.mockups.ShowMockups
 import com.mskd.flux.ui.FluxPreview
-import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.ResetProgressDialog
-import com.mskd.flux.ui.dimensions.rememberScreenDimensions
+import com.mskd.flux.ui.components.buttons.ButtonEntry
+import com.mskd.flux.ui.components.buttons.ScaffoldButton
+import com.mskd.flux.ui.media.EpisodesDetails
+import com.mskd.flux.ui.media.MediaDetails
+import com.mskd.flux.ui.media.OverviewItem
+import com.mskd.flux.ui.media.episode.EpisodesList
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem
 import com.mskd.flux.ui.text.Text
-import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_eraser
 import flux.shared.generated.resources.mark_previous_episodes_as_watched
 import flux.shared.generated.resources.more_info
 import flux.shared.generated.resources.reset_progress
+import flux.shared.generated.resources.validate
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -38,24 +58,48 @@ fun SeasonScreenContent(
     sendIntent: (SeasonIntent) -> Unit,
 ) {
 
-    val isLargeScreen = rememberScreenDimensions().isLarge
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showMenu by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
 
-    FluxScaffold(
-        // The large layout shows the title beside the image
-        title = if (isLargeScreen) null else content.title,
-        animatedTitle = true,
-        actions = {
-            IconButton(
-                onClick = { showMenu = true },
-                content = {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        contentDescription = "menu button"
-                    )
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .focusRequester(focusRequester)
+            .focusable()
+            .onPreviewKeyEvent { keyEvent ->
+                if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (showMenu || content.dialog != null) return@onPreviewKeyEvent false
+
+                when (keyEvent.key) {
+                    Key.DirectionLeft -> {
+                        sendIntent(SeasonIntent.SelectPreviousEpisode)
+                        true
+                    }
+
+                    Key.DirectionRight -> {
+                        sendIntent(SeasonIntent.SelectNextEpisode)
+                        true
+                    }
+
+                    else -> false
                 }
+            }
+    ) {
+        ArtworkScaffold(
+        fullArtwork = content.fullShow,
+        selectedMedia = content.selectedEpisode,
+        pageType = ArtworkPageType.SEASON,
+        onBack = { sendIntent(SeasonIntent.OnBackTap) },
+        hideSpoil = content.isArtworkImageBlurred,
+        topBarActions = {
+            ScaffoldButton(
+                onClick = { showMenu = true },
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "menu button"
             )
 
             SeasonDropDownMenu(
@@ -64,16 +108,48 @@ fun SeasonScreenContent(
                 sendIntent = sendIntent
             )
         },
-        onBackTap = { sendIntent(SeasonIntent.OnBackTap) },
-        scrollBehavior = scrollBehavior
-    ) { innerPadding ->
+        buttons = {
+            ArtworkButtons(
+                media = content.selectedEpisode,
+                onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
+                onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
+            )
+        }
+    ) { startPadding, endPadding ->
 
-        if (isLargeScreen) {
-            SeasonContentLarge(content = content, scaffoldInnerPadding = innerPadding, sendIntent = sendIntent)
-        } else {
-            SeasonContentRegular(content = content, scaffoldInnerPadding = innerPadding, sendIntent = sendIntent)
+        item {
+
+            val episode = content.selectedEpisode
+
+            OverviewItem(
+                title = episode.title,
+                description = episode.description,
+                fixedCollapsedHeight = true,
+                contentKey = episode.id,
+                topDetails = { EpisodesDetails(episode = episode) },
+                subtitle = { MediaDetails(media = episode) },
+                isSpoiler = content.isOverviewSpoiler,
+                isBlurred = content.isOverviewBlurred,
+                isTitleSpoiler = true,
+                onToggleSpoiler = { sendIntent(SeasonIntent.ToggleOverviewSpoiler) },
+            )
+
         }
 
+        item {
+
+            EpisodesList(
+                episodes = content.episodes,
+                selectedMediaId = content.selectedEpisode.mediaId,
+                blurredEpisodeIds = content.blurredEpisodeIds,
+                actions = seasonEpisodeActions(sendIntent),
+                startPadding = startPadding,
+                endPadding = endPadding,
+            )
+
+        }
+
+    }
     }
 
     FluxDialog(
@@ -82,7 +158,10 @@ fun SeasonScreenContent(
             Text.Content.Body(text = stringResource(Res.string.mark_previous_episodes_as_watched))
         },
         onDismiss = { sendIntent(SeasonIntent.CloseDialog) },
-        onValidate = { sendIntent(SeasonIntent.MarkPreviousEpisodesAsWatched) }
+        validate = ButtonEntry(
+            text = stringResource(Res.string.validate),
+            action = { sendIntent(SeasonIntent.MarkPreviousEpisodesAsWatched) }
+        ),
     )
 
     if (content.dialog is SeasonPageDialog.ResetProgressConfirmation) {
@@ -129,7 +208,24 @@ fun SeasonDropDownMenu(
 @FluxPreview
 @Composable
 fun SeasonScreenContent_Preview() {
-    FluxTheme {
-        SeasonScreenContent(content = previewSeasonContent, sendIntent = {})
+
+    val fullShow = ShowMockups.fullNarutoShippudenWithStatus
+    val season1Episodes = fullShow.episodes.filter { it.season == 1 }.toImmutableList()
+
+    FluxThemePreview {
+        SeasonScreenContent(
+            content = SeasonContent(
+                fullShow = fullShow,
+                season = 1,
+                episodes = season1Episodes,
+                selectedEpisode = season1Episodes[2],
+                isOverviewSpoiler = false,
+                isOverviewBlurred = false,
+                blurredEpisodeIds = persistentSetOf(),
+                isArtworkImageBlurred = false,
+                dialog = null
+            ),
+            sendIntent = {}
+        )
     }
 }

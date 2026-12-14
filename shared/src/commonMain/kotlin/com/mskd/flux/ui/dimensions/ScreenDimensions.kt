@@ -10,19 +10,23 @@ import androidx.window.core.layout.WindowSizeClass
 
 data class ScreenDimensions(
     val widthDp: Dp,
-    val isLarge: Boolean
+    val heightDp: Dp,
+    val isLarge: Boolean,
 )
 
 @Composable
 fun rememberScreenDimensions(): ScreenDimensions {
 
-    val widthPx = LocalWindowInfo.current.containerSize.width
-    val widthDp = with(LocalDensity.current) { widthPx.toDp() }
+    val containerSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val widthDp = with(density) { containerSize.width.toDp() }
+    val heightDp = with(density) { containerSize.height.toDp() }
     val isLarge = currentWindowAdaptiveInfoV2().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
     return ScreenDimensions(
         widthDp = widthDp,
-        isLarge =  isLarge
+        heightDp = heightDp,
+        isLarge = isLarge,
     )
 }

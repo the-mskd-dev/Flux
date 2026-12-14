@@ -32,7 +32,9 @@ import com.mskd.flux.features.privateFolder.ui.PrivateScreen
 import com.mskd.flux.features.settings.ui.SettingsScreen
 import com.mskd.flux.features.setup.ui.SetupScreen
 import com.mskd.flux.features.show.ui.ShowScreen
+import com.mskd.flux.features.sources.ui.SourcesScreen
 import com.mskd.flux.features.token.ui.TokenScreen
+import com.mskd.flux.features.unknown.ui.UnknownScreen
 import com.mskd.flux.navigation.domain.FluxNavigator
 import com.mskd.flux.navigation.domain.Route
 import com.mskd.flux.navigation.domain.identifiedDestination
@@ -123,99 +125,114 @@ fun FluxNavigation(
         CompositionLocalProvider(LocalBottomBarPadding provides rootPadding.calculateBottomPadding()) {
 
             NavDisplay(
-            backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            transitionSpec = { transitions.first },
-            popTransitionSpec = { transitions.second },
-            predictivePopTransitionSpec = { transitions.second },
-            entryProvider = entryProvider {
-                entry<Route.Setup> {
-                    SetupScreen(
-                        navigate = { route ->
-                            navigator.clearAndNavigate(route)
-                        },
-                    )
-                }
-                entry<Route.Show> { entry ->
-                    ShowScreen(
-                        navigate = { route -> navigator.navigate(route) },
-                        onBack = { navigator.onBack() },
-                        onIdentified = { artworkId, type -> navigator.replace(identifiedDestination(artworkId = artworkId, type = type)) },
-                        artworkId = entry.artworkId,
-                        colorScheme = createColorScheme(
-                            theme = customization.uiTheme,
-                            color = customization.color ?: entry.rgb
+                backStack = backStack,
+                onBack = { backStack.removeLastOrNull() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                transitionSpec = { transitions.first },
+                popTransitionSpec = { transitions.second },
+                predictivePopTransitionSpec = { transitions.second },
+                entryProvider = entryProvider {
+                    entry<Route.Setup> {
+                        SetupScreen(
+                            onNext = { navigator.navigate(Route.Sources(fromSetup = true)) },
                         )
-                    )
-                }
-                entry<Route.PrivateFolder> {
-                    PrivateScreen(
-                        navigate = { route -> navigator.navigate(route) },
-                        onBack = { navigator.onBack() },
-                    )
-                }
-                entry<Route.Person> { entry ->
-                    PersonScreen(
-                        person = entry.person,
-                        navigate = { route -> navigator.navigate(route) },
-                        onBack = { navigator.onBack() },
-                    )
-                }
-                entry<Route.Gallery> { entry ->
-                    GalleryScreen(
-                        artworkId = entry.artworkId,
-                        contentType = entry.contentType,
-                        onBack = { navigator.onBack() },
-                    )
-                }
-                entry<Route.Settings> {
-                    SettingsScreen(
-                        navigate = { route -> navigator.navigate(route) },
-                        onBack = { navigator.onBack() },
-                    )
-                }
-                entry<Route.Customization> {
-                    CustomizationScreen(
-                        onBack = { navigator.onBack() },
-                    )
-                }
-                entry<Route.HowTo> {
-                    HowToScreen(
-                        onBack = { navigator.onBack() }
-                    )
-                }
-                entry<Route.About> {
-                    AboutScreen(
-                        onBack = { navigator.onBack() }
-                    )
-                }
-                entry<Route.Token> { entry ->
-                    TokenScreen(
-                        onBack = { navigator.onBack() },
-                        navigate = { route ->
-                            navigator.clearAndNavigate(route)
-                        },
-                        fromSetup = entry.fromSetup
-                    )
-                }
-                entry<Route.Unrestorable> {
-                    // A page saved by a previous version: it leaves the back stack as soon as it is shown
-                    LaunchedEffect(Unit) { navigator.onBack() }
-                }
-                entry<Route.Message> {
-                    MessageScreen(
-                        onBack = { navigator.onBack() }
-                    )
-                }
+                    }
+                    entry<Route.Sources> { entry ->
+                        SourcesScreen(
+                            navigate = { route ->
+                                if (route is Route.Catalog) navigator.clearAndNavigate(route)
+                                else navigator.navigate(route)
+                            },
+                            fromSetup = entry.fromSetup,
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.Show> { entry ->
+                        ShowScreen(
+                            navigate = { route -> navigator.navigate(route) },
+                            onBack = { navigator.onBack() },
+                            onIdentified = { artworkId, type -> navigator.replace(identifiedDestination(artworkId = artworkId, type = type)) },
+                            artworkId = entry.artworkId,
+                            colorScheme = createColorScheme(
+                                theme = customization.uiTheme,
+                                color = customization.color ?: entry.rgb
+                            )
+                        )
+                    }
+                    entry<Route.UnknownArtworks> {
+                        UnknownScreen(
+                            navigate = { route -> navigator.navigate(route) },
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.PrivateFolder> {
+                        PrivateScreen(
+                            navigate = { route -> navigator.navigate(route) },
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.Person> { entry ->
+                        PersonScreen(
+                            person = entry.person,
+                            navigate = { route -> navigator.navigate(route) },
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.Gallery> { entry ->
+                        GalleryScreen(
+                            artworkId = entry.artworkId,
+                            contentType = entry.contentType,
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.Settings> {
+                        SettingsScreen(
+                            navigate = { route -> navigator.navigate(route) },
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.Customization> {
+                        CustomizationScreen(
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.HowTo> {
+                        HowToScreen(
+                            onBack = { navigator.onBack() }
+                        )
+                    }
+                    entry<Route.About> {
+                        AboutScreen(
+                            onBack = { navigator.onBack() }
+                        )
+                    }
+                    entry<Route.Token> { entry ->
+                        TokenScreen(
+                            onBack = { navigator.onBack() },
+                            navigate = { route ->
+                                navigator.clearAndNavigate(route)
+                            },
+                            fromSetup = entry.fromSetup,
+                            canGoBack = entry.canGoBack,
+                        )
+                    }
+                    entry<Route.Unrestorable> {
+                        // A page saved by a previous version: it leaves the back stack as soon as it is shown
+                        LaunchedEffect(Unit) { navigator.onBack() }
+                    }
+                    entry<Route.Message> {
+                        MessageScreen(
+                            onBack = { navigator.onBack() }
+                        )
+                    }
 
-                platformEntries(navigator)
+                    platformEntries(navigator)
 
-            },
-        )
+                },
+            )
 
         }
 

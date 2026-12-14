@@ -16,7 +16,7 @@ sealed class Route : NavKey {
     data object Setup: Route()
 
     @Serializable
-    data class Token(val fromSetup: Boolean): Route()
+    data class Token(val fromSetup: Boolean, val canGoBack: Boolean = !fromSetup): Route()
 
     @Serializable
     data object Catalog: Route()

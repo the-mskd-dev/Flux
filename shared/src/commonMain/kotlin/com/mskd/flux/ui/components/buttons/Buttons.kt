@@ -2,25 +2,24 @@ package com.mskd.flux.ui.components.buttons
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.text.Text
@@ -30,28 +29,6 @@ import flux.shared.generated.resources.read_less
 import flux.shared.generated.resources.read_more
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-fun FluxTextButton(
-    text: String,
-    modifier: Modifier = Modifier,
-    height: Dp = ButtonDefaults.MediumContainerHeight,
-    color: Color = MaterialTheme.colorScheme.primary,
-    onClick: () -> Unit
-) {
-
-    TextButton(
-        modifier = modifier.height(height),
-        onClick = onClick,
-        content = {
-            Text.Button.Default(
-                text = text,
-                color = color,
-            )
-        }
-    )
-
-}
 
 @Composable
 fun FluxIconButton(
@@ -78,20 +55,34 @@ fun FluxIconButton(
 fun ReadMoreButton(
     modifier: Modifier = Modifier,
     isExpanded: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
 
     val degrees by animateFloatAsState(if (isExpanded) 180f else 0f)
+    val text = stringResource(if (isExpanded) Res.string.read_less else Res.string.read_more)
 
-    IconButton(
-        modifier = modifier.rotate(degrees),
-        onClick = onClick
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .then(if (enabled) Modifier.clickable { onClick() } else Modifier)
+            .padding(horizontal = Design.Space.small, vertical = Design.Space.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.small)
     ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_arrow_down),
-            tint = MaterialTheme.colorScheme.primary,
-            contentDescription = stringResource(if (isExpanded) Res.string.read_less else Res.string.read_more)
+
+        Text.Button.Default(
+            text = text,
+            color = MaterialTheme.colorScheme.tertiary
         )
+
+        Icon(
+            modifier = Modifier.rotate(degrees),
+            painter = painterResource(Res.drawable.ic_arrow_down),
+            tint = MaterialTheme.colorScheme.tertiary,
+            contentDescription = null
+        )
+
     }
 
 }

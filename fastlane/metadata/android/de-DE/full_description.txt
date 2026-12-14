@@ -1,0 +1,31 @@
+Flux ist ein 100 % freier Open-Source-Offline-Videoplayer (FOSS) und eine lokale Mediathek für Android. Die App scannt deine Geräteordner und organisiert Filme, Serien und Anime in einem übersichtlichen Katalog – ganz ohne Medienserver oder Konto.
+
+Über The Movie Database (TMDB) lädt Flux automatisch offizielle Poster, Hintergrundbilder, Logos, Handlungen, Episodenlisten, Erscheinungsdaten, Bewertungen und Besetzungsdetails. Dieser F-Droid-Build ist komplett kostenlos, werbefrei, ohne Tracker, ohne Telemetrie und frei von proprietären Google- oder Firebase-Abhängigkeiten.
+
+📂 LOKALE MEDIATHEK & TMDB-SYNCHRONISIERUNG
+- Einheitlicher Katalog: Verwalte lokale Filme, Serien und Anime an einem Ort.
+- Umfassende TMDB-Metadaten: Hochauflösende Poster, Beschreibungen, Episodendetails, Genres, Bewertungen und Cast automatisch abrufen.
+- Exakte Zuordnung & eigene Artwork-Auswahl: Verknüpfe Titel per {tmdb-ID}-Tag, korrigiere Treffer manuell und wähle deine bevorzugten Poster.
+- Spoilerschutz: Mache Titel und Beschreibungen ungesehener Episoden unkenntlich, bis du sie ansiehst.
+- Schnelle Suche & Filter: Filtere nach Genre, Medientyp sowie anpassbaren Sortier- und Ansichtsmodi.
+
+▶️ INTEGRIERTER VIDEOPLAYER & EXTERNE PLAYER
+- Flüssige Wiedergabe: Integrierte Media3 / ExoPlayer-Engine mit breiter Codec- und Formatunterstützung.
+- Mehrspur-Audio & Untertitel: Wechsle Tonspuren und Untertitel direkt bei der Wiedergabe und passe die Untertitel-Verzögerung präzise an.
+- Kapitel & Geschwindigkeit: Springe zwischen Kapiteln, stelle die Geschwindigkeit von 0,25x bis 2x ein oder halte für einen sofortigen 2x-Boost gedrückt.
+- Wiedergabeverlauf: Automatische Fortschrittsspeicherung zum nahtlosen Weitersehen.
+- Externe Player: Öffne jedes Video auf Wunsch direkt in deinem bevorzugten Drittanbieter-Player.
+
+🎨 MATERIAL 3 DESIGN & REINES FOSS
+- Material 3 Expressive: Modernes, adaptives Design mit dynamischen Material-You-Farben passend zu deinem Hintergrundbild.
+- Datenschutz an erster Stelle: Keine Werbung, keine Telemetrie, keine Tracker, keine proprietären SDKs und kein Konto erforderlich – deine Dateien bleiben auf deinem Gerät.
+
+💖 PROJEKT UNTERSTÜTZEN
+Wenn dir Flux gefällt, kannst du die Entwicklung mit dem Kauf der Supporter Edition im Google Play Store oder über GitHub Sponsors unterstützen. Vielen Dank! 🙏
+
+---
+
+📜 RECHTLICHES & HINWEISE
+
+Dieses Produkt nutzt die TMDB-API, wird jedoch nicht von TMDB unterstützt oder zertifiziert.
+Lizenziert unter der GNU General Public License v3.0 (GPL-3.0).

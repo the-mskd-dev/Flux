@@ -43,11 +43,11 @@ class CustomizationViewModel(
             color = customization.color,
             waveProgress = customization.waveProgress,
             oldBlurredHeader = customization.oldBlurredHeader,
-            largeEpisodeImage = customization.largeEpisodeImage,
             itemsPerRow = customization.itemsPerRow,
             itemsCorners = customization.itemsCorners,
             seasonsPerRow = customization.seasonsPerRow,
             navigationStyle = customization.navigationStyle,
+            reduceAnimations = customization.reduceAnimations,
             dialog = dialog
         )
     }.stateIn(
@@ -87,8 +87,8 @@ class CustomizationViewModel(
             is CustomizationIntent.SetSeasonsPerRowValue -> setSeasonsPerRowValue(count = intent.count)
             is CustomizationIntent.OnWaveProgressCheck -> setWaveProgress(waveProgress = intent.checked)
             is CustomizationIntent.OnOldBlurredHeaderCheck -> setOldBlurredHeader(blurred = intent.checked)
-            is CustomizationIntent.OnLargeEpisodeImageCheck -> setLargeEpisodeImage(large = intent.checked)
             is CustomizationIntent.SetNavigationStyle -> setNavigationStyle(style = intent.style)
+            is CustomizationIntent.OnReduceAnimationsCheck -> setReduceAnimations(reduceAnimations = intent.checked)
         }
     }
 
@@ -202,10 +202,6 @@ class CustomizationViewModel(
         customizationDataStore.setOldBlurredHeader(blurred)
     }
 
-    private suspend fun setLargeEpisodeImage(large: Boolean) {
-        customizationDataStore.setLargeEpisodeImage(large)
-    }
-
     private suspend fun setItemsPerRowValue(count: Int) {
         customizationDataStore.setItemsPerRow(count)
         hideDialog()
@@ -219,6 +215,10 @@ class CustomizationViewModel(
     private suspend fun setSeasonsPerRowValue(count: Int) {
         customizationDataStore.setSeasonsPerRow(count)
         hideDialog()
+    }
+
+    private suspend fun setReduceAnimations(reduceAnimations: Boolean) {
+        customizationDataStore.setReduceAnimations(reduceAnimations)
     }
 
     //endregion

@@ -11,6 +11,7 @@ import com.mskd.flux.core.model.player.PlayerTrack.Type
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
 import com.mskd.flux.features.files.domain.usecase.GetSubtitlesUseCase
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
+import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.mapper.toPlayerTrack
@@ -54,6 +55,7 @@ import kotlin.uuid.Uuid
 class PlayerViewModel<out T>(
     params: PlayerParams,
     private val settingsDataStore: SettingsDataStore,
+    private val subtitlesDataStore: SubtitlesDataStore,
     private val playerManager: PlayerManager<T>,
     private val observeArtworkUseCase: ObserveArtworkUseCase,
     private val pipIsEnabledUseCase: PipIsEnabledUseCase,
@@ -137,7 +139,8 @@ class PlayerViewModel<out T>(
         settingsDataStore.flow,
         playerManager.flow,
         chapters,
-    ) { mediaState, settings, playerState, chapters ->
+        subtitlesDataStore.flow,
+    ) { mediaState, settings, playerState, chapters, subtitleStyle ->
 
         when {
             mediaState is State.Error -> State.Error()
@@ -160,6 +163,7 @@ class PlayerViewModel<out T>(
                     playbackSpeed = playerState.playbackSpeed,
                     mediaInfo = playerState.mediaInfo,
                     subtitleDelayMs = playerState.subtitleDelayMs,
+                    subtitleStyle = subtitleStyle,
                 )
             )
         }
@@ -267,6 +271,9 @@ class PlayerViewModel<out T>(
             PlayerIntent.EndBoostSpeed -> endBoostSpeed()
             is PlayerIntent.ChangeSubtitleDelay -> changeSubtitleDelay(deltaMs = intent.deltaMs)
             PlayerIntent.ResetSubtitleDelay -> playerManager.setSubtitleDelay(delayMs = 0L)
+            is PlayerIntent.SetSubtitleSize -> subtitlesDataStore.setSizePercent(sizePercent = intent.sizePercent)
+            is PlayerIntent.SetSubtitleBackgroundOpacity -> subtitlesDataStore.setBackgroundOpacityPercent(opacityPercent = intent.opacityPercent)
+            PlayerIntent.ResetSubtitleStyle -> subtitlesDataStore.reset()
             PlayerIntent.GoToBackground -> onBackground()
             PlayerIntent.GoToForeground -> onForeground()
             is PlayerIntent.OnPipChange -> onPipChange(isInPip = intent.isInPip)

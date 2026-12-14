@@ -58,6 +58,7 @@ import com.mskd.flux.features.gallery.presentation.ArtworkImageButton
 import com.mskd.flux.features.gallery.presentation.GalleryFailure
 import com.mskd.flux.features.gallery.presentation.GalleryIntent
 import com.mskd.flux.features.gallery.ui.viewer.GalleryViewer
+import com.mskd.flux.mockups.MovieMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
@@ -271,11 +272,11 @@ fun GalleryScreenContent(
 fun GalleryScreen_Preview() {
     FluxThemePreview {
         GalleryScreenContent(
-            title = "Your name",
+            title = MovieMockups.yourNameArtwork.title,
             images = listOf(
-                GalleryImage(path = "/a.jpg", type = GalleryImageType.POSTER, ratio = 2f / 3f, rating = 7.0),
-                GalleryImage(path = "/b.jpg", type = GalleryImageType.BACKDROP, ratio = 16f / 9f, rating = 6.0),
-                GalleryImage(path = "/c.jpg", type = GalleryImageType.BACKDROP, ratio = 16f / 9f, rating = 5.0),
+                GalleryImage(path = MovieMockups.yourNameArtwork.imagePath, type = GalleryImageType.POSTER, ratio = 2f / 3f, rating = 7.0),
+                GalleryImage(path = MovieMockups.yourNameArtwork.bannerPath, type = GalleryImageType.BACKDROP, ratio = 16f / 9f, rating = 6.0),
+                GalleryImage(path = MovieMockups.avengersInfinityWarArtwork.bannerPath, type = GalleryImageType.BACKDROP, ratio = 16f / 9f, rating = 5.0),
             ),
             sendIntent = {}
         )

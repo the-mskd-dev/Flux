@@ -78,6 +78,5 @@ sealed interface SettingsEvent {
     data object NavigateToHowToScreen: SettingsEvent
     data object NavigateToAboutScreen: SettingsEvent
     data object NavigateToSourcesScreen: SettingsEvent
-    data object RequestExternalPlayerPermission: SettingsEvent
     data object PrivateFolderPinUpdated: SettingsEvent
 }

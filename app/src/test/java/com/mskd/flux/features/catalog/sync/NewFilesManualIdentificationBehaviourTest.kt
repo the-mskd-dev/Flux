@@ -16,7 +16,7 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
 
     lateinit var harness: SyncHarness
 
-    val breakingBad = 1396L
+    val narutoShippuden = 31910L
     val lostPagesS01E01 = 70011L
     val lostPagesS01E02 = 70012L
     val lostPages = Artwork(id = 990003, title = "Lost Pages", type = ContentType.SHOW)
@@ -24,11 +24,11 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
     beforeTest { harness = SyncHarness() }
     afterTest { harness.close() }
 
-    /** Breaking Bad S01E01 synchronised, then identified manually as Lost Pages. */
+    /** Naruto Shippuden S01E01 synchronised, then identified manually as Lost Pages. */
     suspend fun givenManuallyIdentifiedShow() {
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
         harness.lightSync()
-        harness.identifyManually(artworkId = breakingBad, target = lostPages).getOrThrow()
+        harness.identifyManually(artworkId = narutoShippuden, target = lostPages).getOrThrow()
         harness.tmdb.resetCalls()
     }
 
@@ -38,7 +38,7 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
         givenManuallyIdentifiedShow()
 
         // When
-        harness.deviceStorage.availableFiles += harness.deviceFile("Breaking Bad S01E02.mkv")
+        harness.deviceStorage.availableFiles += harness.deviceFile("Naruto Shippuden S01E02.mkv")
         harness.lightSync()
 
         // Then
@@ -47,8 +47,8 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
         artwork.id shouldBe lostPages.id
         artwork.isManuallyIdentified shouldBe true
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name to it.id } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv" to lostPagesS01E01,
-            "Breaking Bad S01E02.mkv" to lostPagesS01E02,
+            "Naruto Shippuden S01E01.mkv" to lostPagesS01E01,
+            "Naruto Shippuden S01E02.mkv" to lostPagesS01E02,
         )
 
     }
@@ -60,20 +60,20 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
 
         // When
         harness.deviceStorage.availableFiles += UserFile(
-            name = "Breaking Bad S01E02.mkv",
-            path = "${SyncHarness.DEVICE_ROOT}Breaking Bad S01E02.mkv",
-            realPath = "Breaking Bad {tmdb-$breakingBad}/Breaking Bad S01E02.mkv",
+            name = "Naruto Shippuden S01E02.mkv",
+            path = "${SyncHarness.DEVICE_ROOT}Naruto Shippuden S01E02.mkv",
+            realPath = "Naruto Shippūden {tmdb-$narutoShippuden}/Naruto Shippuden S01E02.mkv",
             source = FileSource.LOCAL,
         )
         harness.lightSync()
 
         // Then
-        harness.tmdb.callCount("tv/$breakingBad") shouldBe 0
+        harness.tmdb.callCount("tv/$narutoShippuden") shouldBe 0
         harness.tmdb.callCount("search/tv") shouldBe 0
-        harness.catalog.getArtwork(artworkId = breakingBad) shouldBe null
+        harness.catalog.getArtwork(artworkId = narutoShippuden) shouldBe null
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name to it.id } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv" to lostPagesS01E01,
-            "Breaking Bad S01E02.mkv" to lostPagesS01E02,
+            "Naruto Shippuden S01E01.mkv" to lostPagesS01E01,
+            "Naruto Shippuden S01E02.mkv" to lostPagesS01E02,
         )
         harness.catalog.getArtwork(artworkId = lostPages.id)?.isManuallyIdentified shouldBe true
 
@@ -85,20 +85,20 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
         givenManuallyIdentifiedShow()
 
         // When
-        harness.deviceStorage.availableFiles += harness.deviceFile("Some Other Name S02E01 {tmdb-$breakingBad}.mkv")
+        harness.deviceStorage.availableFiles += harness.deviceFile("Some Other Name S02E33 {tmdb-$narutoShippuden}.mkv")
         harness.lightSync()
 
         // Then
         harness.tmdb.callCount("search/tv") shouldBe 0
-        harness.catalog.getEpisodes(artworkId = breakingBad).map { it.file.name } shouldBe listOf("Some Other Name S02E01 {tmdb-$breakingBad}.mkv")
-        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Breaking Bad S01E01.mkv")
-        harness.catalog.getArtwork(artworkId = breakingBad)?.isManuallyIdentified shouldBe false
+        harness.catalog.getEpisodes(artworkId = narutoShippuden).map { it.file.name } shouldBe listOf("Some Other Name S02E33 {tmdb-$narutoShippuden}.mkv")
+        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Naruto Shippuden S01E01.mkv")
+        harness.catalog.getArtwork(artworkId = narutoShippuden)?.isManuallyIdentified shouldBe false
 
     }
 
     listOf(
-        listOf("Breaking Bad S01E02 {tmdb-1396}.mkv", "Some Other Name S02E01 {tmdb-1396}.mkv"),
-        listOf("Some Other Name S02E01 {tmdb-1396}.mkv", "Breaking Bad S01E02 {tmdb-1396}.mkv"),
+        listOf("Naruto Shippuden S01E02 {tmdb-31910}.mkv", "Some Other Name S02E33 {tmdb-31910}.mkv"),
+        listOf("Some Other Name S02E33 {tmdb-31910}.mkv", "Naruto Shippuden S01E02 {tmdb-31910}.mkv"),
     ).forEach { names ->
         test("new files of the same TMDB ID with mixed file-name titles all get the Artwork of that TMDB ID, whatever their order: $names") {
 
@@ -110,8 +110,8 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
             harness.lightSync()
 
             // Then
-            harness.catalog.getEpisodes(artworkId = breakingBad).map { it.file.name } shouldContainExactlyInAnyOrder names
-            harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Breaking Bad S01E01.mkv")
+            harness.catalog.getEpisodes(artworkId = narutoShippuden).map { it.file.name } shouldContainExactlyInAnyOrder names
+            harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Naruto Shippuden S01E01.mkv")
 
         }
     }
@@ -128,7 +128,7 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
         // Then
         harness.tmdb.callCount("search/tv") shouldBe 1
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv",
+            "Naruto Shippuden S01E01.mkv",
             "Lost Pages S02E01.mkv",
         )
         harness.catalog.getArtwork(artworkId = lostPages.id)?.isManuallyIdentified shouldBe true
@@ -141,12 +141,12 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
         givenManuallyIdentifiedShow()
 
         // When
-        harness.deviceStorage.availableFiles += harness.deviceFile("Breaking Bad.mkv")
+        harness.deviceStorage.availableFiles += harness.deviceFile("Naruto Shippūden.mkv")
         harness.lightSync()
 
         // Then
         harness.tmdb.callCount("search/movie") shouldBe 1
-        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Breaking Bad S01E01.mkv")
+        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Naruto Shippuden S01E01.mkv")
         harness.catalog.getMovie(artworkId = lostPages.id) shouldBe null
 
     }
@@ -159,13 +159,13 @@ class NewFilesManualIdentificationBehaviourTest : FunSpec({
         harness.lightSync()
 
         // When
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E02.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E02.mkv"))
         harness.lightSync()
 
         // Then
         harness.tmdb.callCount("search/tv") shouldBe 1
         val artwork = harness.catalog.getArtworks(includePrivates = true).single()
-        artwork.id shouldBe breakingBad
+        artwork.id shouldBe narutoShippuden
         artwork.isManuallyIdentified shouldBe false
 
     }

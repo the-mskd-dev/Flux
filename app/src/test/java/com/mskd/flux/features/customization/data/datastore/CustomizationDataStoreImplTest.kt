@@ -128,24 +128,6 @@ class CustomizationDataStoreImplTest : FunSpec({
         }
     }
 
-    test("setLargeEpisodeImage should update value in flow") {
-
-        // Given
-        val newValue = !CustomizationDataStore.State().largeEpisodeImage
-        customizationDataStore.flow.test {
-            awaitItem()
-
-            // When
-            customizationDataStore.setLargeEpisodeImage(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.largeEpisodeImage shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
     test("setItemsPerRow should update value in flow") {
 
         // Given
@@ -179,6 +161,24 @@ class CustomizationDataStoreImplTest : FunSpec({
             // Then
             val updated = awaitItem()
             updated.navigationStyle shouldBe newValue
+
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("setReduceAnimations should update value in flow") {
+
+        // Given
+        val newValue = !CustomizationDataStore.State().reduceAnimations
+        customizationDataStore.flow.test {
+            awaitItem()
+
+            // When
+            customizationDataStore.setReduceAnimations(newValue)
+
+            // Then
+            val updated = awaitItem()
+            updated.reduceAnimations shouldBe newValue
 
             cancelAndConsumeRemainingEvents()
         }

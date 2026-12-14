@@ -2,6 +2,7 @@ package com.mskd.flux.ui.components.items
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -34,6 +35,7 @@ internal fun ChoiceItem(
     modifier: Modifier = Modifier,
     containerColor: Color = Color.Transparent,
     textStyle: TextStyle = Text.Style.listBody(),
+    leading: @Composable (() -> Unit)? = null,
     indicator: @Composable (Modifier) -> Unit,
 ) {
     val selectionModifier = when (type) {
@@ -57,9 +59,9 @@ internal fun ChoiceItem(
             .background(containerColor)
             .padding(Design.Space.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
+        horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
     ) {
-        val content = createRef()
+        val [lead, content] = createRefs()
 
         indicator(
             Modifier
@@ -71,9 +73,24 @@ internal fun ChoiceItem(
                 .expressiveSideBounceOnChange(
                     state = selected,
                     enabled = selected,
-                    right = content,
+                    right = if (leading != null) lead else content,
                 )
         )
+
+        leading?.let {
+            Box(
+                modifier = Modifier
+                    .expressiveSideBounce(ref = lead)
+                    .expressiveSideBounceOnChange(
+                        state = selected,
+                        enabled = selected,
+                        right = content,
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                it()
+            }
+        }
 
         Text.Adaptive(
             modifier = Modifier

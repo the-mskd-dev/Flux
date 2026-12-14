@@ -62,11 +62,11 @@ class CustomizationViewModelTest : FunSpec({
             initialState.color shouldBe expectedState.color
             initialState.waveProgress shouldBe expectedState.waveProgress
             initialState.oldBlurredHeader shouldBe expectedState.oldBlurredHeader
-            initialState.largeEpisodeImage shouldBe expectedState.largeEpisodeImage
             initialState.itemsPerRow shouldBe expectedState.itemsPerRow
             initialState.itemsCorners shouldBe expectedState.itemsCorners
             initialState.seasonsPerRow shouldBe expectedState.seasonsPerRow
             initialState.navigationStyle shouldBe expectedState.navigationStyle
+            initialState.reduceAnimations shouldBe expectedState.reduceAnimations
             initialState.dialog shouldBe null
         }
 
@@ -80,7 +80,6 @@ class CustomizationViewModelTest : FunSpec({
             Arb.int().orNull(),
             Arb.boolean(),
             Arb.boolean(),
-            Arb.boolean(),
             Arb.int(),
             Arb.int(),
             Arb.int(),
@@ -90,7 +89,6 @@ class CustomizationViewModelTest : FunSpec({
             color,
             waveProgress,
             oldBlurredHeader,
-            largeEpisodeImage,
             itemsPerRow,
             itemsCorners,
             seasonsPerRow,
@@ -102,7 +100,6 @@ class CustomizationViewModelTest : FunSpec({
                 color = color,
                 waveProgress = waveProgress,
                 oldBlurredHeader = oldBlurredHeader,
-                largeEpisodeImage = largeEpisodeImage,
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
                 seasonsPerRow = seasonsPerRow,
@@ -118,11 +115,35 @@ class CustomizationViewModelTest : FunSpec({
                 state.color shouldBe color
                 state.waveProgress shouldBe waveProgress
                 state.oldBlurredHeader shouldBe oldBlurredHeader
-                state.largeEpisodeImage shouldBe largeEpisodeImage
                 state.itemsPerRow shouldBe itemsPerRow
                 state.itemsCorners shouldBe itemsCorners
                 state.seasonsPerRow shouldBe seasonsPerRow
                 state.navigationStyle shouldBe navigationStyle
+
+                cancelAndConsumeRemainingEvents()
+            }
+
+        }
+
+    }
+
+    test("UiState should react to reduceAnimations DataStore change") {
+
+        checkAll(
+            Exhaustive.boolean()
+        ) { reduceAnimations ->
+
+            // Given
+            dataStoreFlow.value = CustomizationDataStore.State(
+                reduceAnimations = reduceAnimations
+            )
+
+            // When
+            viewModel.uiState.test {
+                val state = awaitItem()
+
+                // Then
+                state.reduceAnimations shouldBe reduceAnimations
 
                 cancelAndConsumeRemainingEvents()
             }
@@ -310,29 +331,6 @@ class CustomizationViewModelTest : FunSpec({
 
     }
 
-    test("OnLargeEpisodeImageCheck - should call datastore setLargeEpisodeImage") {
-
-        checkAll(
-            Exhaustive.boolean()
-        ) { check ->
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(CustomizationIntent.OnLargeEpisodeImageCheck(check))
-
-                // Then
-                coVerify { customizationDataStore.setLargeEpisodeImage(check) }
-
-                cancelAndConsumeRemainingEvents()
-            }
-
-        }
-
-    }
-
     test("SetItemsPerRowValue - should call datastore setItemsPerRow") {
 
         checkAll(
@@ -419,6 +417,29 @@ class CustomizationViewModelTest : FunSpec({
 
                 // Then
                 coVerify { customizationDataStore.setNavigationStyle(style) }
+
+                cancelAndConsumeRemainingEvents()
+            }
+
+        }
+
+    }
+
+    test("OnReduceAnimationsCheck - should call datastore setReduceAnimations") {
+
+        checkAll(
+            Exhaustive.boolean()
+        ) { check ->
+
+            // Given
+            viewModel.uiState.test {
+                awaitItem()
+
+                // When
+                viewModel.handleIntent(CustomizationIntent.OnReduceAnimationsCheck(check))
+
+                // Then
+                coVerify { customizationDataStore.setReduceAnimations(check) }
 
                 cancelAndConsumeRemainingEvents()
             }

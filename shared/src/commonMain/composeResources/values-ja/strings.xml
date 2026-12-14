@@ -35,15 +35,15 @@
     <string name="welcome_description">通常のファイルマネージャーとはサヨナラ！映画、ドラマ、アニメをモダンでスムーズな視聴体験でお楽しみください。</string>
     <string-array name="welcome_features">
         <item>TMDBを使用して、カバー画像、あらすじ、詳細情報を自動取得します</item>
-        <item>プレーヤーの選択：内蔵プレーヤーとお好みの外部プレーヤーを選択できます</item>
-        <item>Material 3 ExpressiveとMaterial Youを採用し、お使いのデバイスに馴染むスムーズで動的なデザインを実現しています</item>
+        <item>内蔵プレーヤーまたはお好みの外部プレーヤーを使用できます</item>
+        <item>お使いのデバイスに馴染む、表現力豊かでモダンかつ動的なデザイン</item>
     </string-array>
-    <string name="setup_sources_default_title">デフォルト</string>
-    <string name="setup_sources_default_desc">%1$s フォルダーと %2$s フォルダーは、デフォルトのファイル ソースとして使用されます。必要に応じて、後で新しいフォルダーを追加できます。</string>
-    <string name="setup_sources_custom_title">カスタム</string>
-    <string name="setup_sources_custom_desc">ソースフォルダーを直接選択します</string>
-    <string name="setup_sources_title">動画ファイルへのアクセス</string>
-    <string name="setup_sources_desc">動画を表示・再生するには、Flux が端末内のファイルにアクセスする必要があります。\n個人データを収集したり共有したりすることはありませんのでご安心ください。</string>
+    <string-array name="welcome_features_titles">
+        <item>TMDBによる豊富なメタデータ</item>
+        <item>プレーヤーを選択</item>
+        <item>Material 3 Expressive</item>
+    </string-array>
+    <string name="setup_sources_privacy">個人データの収集・共有なし</string>
     <string name="empty_catalog">ライブラリが空です</string>
     <string name="empty_catalog_desc">始めるには、動画ファイルの名前が正しく付けられているか確認してください。これによりアプリが自動的に整理できるようになります。</string>
     <string name="refresh">更新</string>
@@ -144,7 +144,6 @@
     </plurals>
     <string name="read_more">続きを読む</string>
     <string name="read_less">折りたたむ</string>
-    <string name="large_episode_image">エピソードの大型画像</string>
     <string name="items_per_row">1行あたりの項目数</string>
     <string name="items_per_row_desc">1行に表示する項目数（ホームおよび検索画面）</string>
     <string name="seasons_per_row">1行あたりのシーズン数</string>
@@ -191,6 +190,9 @@
     <string name="pill">ピル</string>
     <string name="bottom_bar">下のバー</string>
     <string name="top_bar">トップバー</string>
+    <string name="reduce_animations">アニメーションを減らす</string>
+    <string name="reduce_animations_desc">バウンス効果を無効にする</string>
+    <string name="reduce_animations_system_desc">システム設定により有効</string>
     <string name="continue_watching">続きを見る</string>
     <string name="show_details">詳細を表示</string>
 
@@ -229,8 +231,8 @@
 
     <string name="cast">座組</string>
     <string name="biography">略歴</string>
-    <string name="born">生まれ: %1$s</string>
-    <string name="died">死没: %1$s</string>
+    <string name="born">%1$s生まれ</string>
+    <string name="died">%1$s没</string>
     <string name="age">%1$d歳</string>
     <string name="place_of_birth">出生地: %1$s</string>
     <string name="known_for_department">担当: %1$s</string>
@@ -284,4 +286,12 @@
     <string name="play_store_promo_support">アプリの開発を応援してくださる方は、こちらから Play ストアをご覧ください：</string>
     <string name="play_store_promo_outro">Fluxをお楽しみください！</string>
     <string name="play_store_promo_title">FluxがPlayストアに登場</string>
+    <string name="subtitle_appearance">字幕の外観</string>
+    <string name="subtitle_size">サイズ</string>
+    <string name="subtitle_background_opacity">背景の不透明度</string>
+    <string name="subtitle_preview_sample">字幕はこのように表示されます</string>
+    <string name="subtitle_appearance_text_only_note">これらの設定はテキスト字幕にのみ適用されます。画像として埋め込まれた字幕は元の表示のままになります。</string>
+    <string name="unknown_info_title">一致しない動画</string>
+    <string name="unknown_info_desc">これらの動画は映画やドラマ・アニメに自動で紐付けることができませんでした。詳細を確認するにはここをタップしてください。</string>
+    <string name="selected">選択中</string>
 </resources>

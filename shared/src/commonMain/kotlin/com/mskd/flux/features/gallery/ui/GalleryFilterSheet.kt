@@ -1,14 +1,10 @@
 package com.mskd.flux.features.gallery.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import com.mskd.flux.features.gallery.domain.model.GalleryImageType
@@ -17,11 +13,12 @@ import com.mskd.flux.system.languageDisplayName
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.modal.bottomSheet.BottomSheetCheckBoxItem
+import com.mskd.flux.ui.components.items.CheckListItem
 import com.mskd.flux.ui.modal.bottomSheet.FluxBottomSheet
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.clear
+import flux.shared.generated.resources.filters
 import flux.shared.generated.resources.gallery_filter_language
 import flux.shared.generated.resources.gallery_filter_type
 import flux.shared.generated.resources.gallery_language_global
@@ -49,31 +46,26 @@ fun GalleryFilterSheet(
 
     FluxBottomSheet(
         isVisible = isVisible,
+        title = stringResource(Res.string.filters),
         onDismiss = { sendIntent(GalleryIntent.OnFilterDismiss) },
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Design.Space.medium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-
-            Text.List.Title(text = stringResource(Res.string.gallery_filter_type))
-
+        top = {
             TextButton(
                 modifier = Modifier.alpha(clearButtonAlpha),
                 onClick = { if (selectedTypes.isNotEmpty() || selectedLanguages.isNotEmpty()) sendIntent(GalleryIntent.OnFilterClearTap) }
             ) {
                 Text.Button.Default(text = stringResource(Res.string.clear))
             }
-
         }
+    ) {
+
+        Text.List.Title(
+            modifier = Modifier.padding(horizontal = Design.Space.medium, vertical = Design.Space.small),
+            text = stringResource(Res.string.gallery_filter_type)
+        )
 
         GalleryImageType.entries.forEach { type ->
-            BottomSheetCheckBoxItem(
-                isSelected = type in selectedTypes,
+            CheckListItem(
+                selected = type in selectedTypes,
                 text = stringResource(type.label()),
                 onClick = { sendIntent(GalleryIntent.OnFilterTypeTap(type)) }
             )
@@ -86,9 +78,9 @@ fun GalleryFilterSheet(
                 text = stringResource(Res.string.gallery_filter_language)
             )
 
-            sortedLanguages.forEach { (code, label) ->
-                BottomSheetCheckBoxItem(
-                    isSelected = code in selectedLanguages,
+            sortedLanguages.forEach { [code, label] ->
+                CheckListItem(
+                    selected = code in selectedLanguages,
                     text = label,
                     onClick = { sendIntent(GalleryIntent.OnFilterLanguageTap(code)) }
                 )

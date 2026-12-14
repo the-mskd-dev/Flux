@@ -52,10 +52,10 @@ fun CheckCase(
     selected: Boolean
 ) {
 
-    val shape = RoundedCornerShape(percent = 40)
+    val shape = RoundedCornerShape(percent = 30)
 
     val boxAnim by animateDpAsState(
-        targetValue = if (selected) 16.dp else 0.dp,
+        targetValue = if (selected) 12.dp else 0.dp,
         animationSpec = Motion.fastSpatial(),
         label = "CheckCaseAnimation"
     )
@@ -63,13 +63,13 @@ fun CheckCase(
     Box(
         modifier = modifier
             .clip(shape)
-            .size(24.dp)
+            .size(20.dp)
             .border(
-                width = .5.dp,
+                width = 1.5.dp,
                 color = MaterialTheme.colorScheme.primary,
                 shape = shape
             )
-            .background(Color.White),
+            .background(Color.Transparent),
         contentAlignment = Alignment.Center
     ) {
 

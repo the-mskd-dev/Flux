@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.player.presentation.AmbientOverlay
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.LandscapePreview
+import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_brightness
@@ -113,7 +113,7 @@ fun PlayerAmbientOverlay(
 
 }
 
-@LandscapePreview
+@FluxPreview
 @Composable
 fun PlayerAmbientOverlay_Preview() {
     FluxTheme {

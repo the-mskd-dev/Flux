@@ -1,0 +1,89 @@
+{
+  "id": 372058,
+  "cast": [
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 225730,
+      "known_for_department": "Acting",
+      "name": "Ryunosuke Kamiki",
+      "original_name": "神木隆之介",
+      "popularity": 4.0775,
+      "profile_path": "/ut7ewXjdgUmgkhJ1EtbOo9tbc7s.jpg",
+      "cast_id": 28,
+      "character": "Taki Tachibana (voice)",
+      "credit_id": "58a0634e9251412603006efc",
+      "order": 0
+    },
+    {
+      "adult": false,
+      "gender": 1,
+      "id": 1369100,
+      "known_for_department": "Acting",
+      "name": "Mone Kamishiraishi",
+      "original_name": "上白石萌音",
+      "popularity": 2.6315,
+      "profile_path": "/cPydoy2sSqFDsbXeBPmzQGPmq0R.jpg",
+      "cast_id": 12,
+      "character": "Mitsuha Miyamizu (voice)",
+      "credit_id": "57b915b0c3a3685c15002500",
+      "order": 1
+    },
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 1668610,
+      "known_for_department": "Acting",
+      "name": "Ryo Narita",
+      "original_name": "成田凌",
+      "popularity": 2.4829,
+      "profile_path": "/nuDFEGyuL4b1u5JUNee7WmJfgp3.jpg",
+      "cast_id": 19,
+      "character": "Katsuhiko Teshigawara (voice)",
+      "credit_id": "57b915c89251413f5700273c",
+      "order": 2
+    },
+    {
+      "adult": false,
+      "gender": 1,
+      "id": 936275,
+      "known_for_department": "Acting",
+      "name": "Aoi Yuki",
+      "original_name": "悠木碧",
+      "popularity": 6.5047,
+      "profile_path": "/a5Mkd66GV1l3c9bZZtnvjUf33T2.jpg",
+      "cast_id": 16,
+      "character": "Sayaka Natori (voice)",
+      "credit_id": "57b915be92514141ae002413",
+      "order": 3
+    }
+  ],
+  "crew": [
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 1895798,
+      "known_for_department": "Production",
+      "name": "Masanori Yumiya",
+      "original_name": "弓矢政法",
+      "popularity": 0.6409,
+      "profile_path": null,
+      "credit_id": "620e760c383df2006ca1f83f",
+      "department": "Production",
+      "job": "Co-Executive Producer"
+    },
+    {
+      "adult": false,
+      "gender": 2,
+      "id": 1161664,
+      "known_for_department": "Production",
+      "name": "Shinichirou Inoue",
+      "original_name": "井上伸一郎",
+      "popularity": 0.4004,
+      "profile_path": "/qxdvBbkO8QBIdPETF8SJ87R5u4H.jpg",
+      "credit_id": "620e761c9512e1001ccd8f8c",
+      "department": "Production",
+      "job": "Co-Executive Producer"
+    }
+  ]
+}

@@ -45,7 +45,7 @@ class ShowViewModel(
         getPeopleUseCase(artworkId = artworkId),
         tokenAndSync,
         _userState,
-    ) { artworkState, people, (tokenAvailable, syncing), dialog ->
+    ) { artworkState, people, [tokenAvailable, syncing], dialog ->
         when (artworkState) {
             is State.Loading -> ShowUiState(state = State.Loading)
             is State.Error -> ShowUiState(state = State.Error())

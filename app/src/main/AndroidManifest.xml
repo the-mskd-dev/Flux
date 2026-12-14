@@ -31,7 +31,7 @@
             android:windowSoftInputMode="adjustResize"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
-            android:theme="@style/Theme.Flux">
+            android:theme="@style/Theme.Flux.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

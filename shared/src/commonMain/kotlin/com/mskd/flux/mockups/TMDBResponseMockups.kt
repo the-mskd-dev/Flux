@@ -8,23 +8,44 @@ object TMDBResponseMockups {
           "results": [
             {
               "adult": false,
-              "backdrop_path": "/8x9iKH8kWA0zdkgNdpAew7OstYe.jpg",
+              "backdrop_path": "/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg",
               "genre_ids": [
                 16,
                 10749,
                 18
               ],
               "id": 372058,
+              "title": "Your Name.",
               "original_language": "ja",
               "original_title": "君の名は。",
               "overview": "High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other.",
-              "popularity": 78.742,
+              "popularity": 34.5649,
               "poster_path": "/vfJFJPepRKapMd5G2ro7klIRysq.jpg",
-              "release_date": "2016-08-26",
-              "title": "Your Name.",
+              "release_date": "2016-07-01",
+              "softcore": false,
               "video": false,
-              "vote_average": 8.5,
-              "vote_count": 11485
+              "vote_average": 8.491,
+              "vote_count": 13298
+            },
+            {
+              "adult": false,
+              "backdrop_path": "/4Xh2a1WeTp6b8Ksvug0pAMbX3dT.jpg",
+              "genre_ids": [
+                10749,
+                18
+              ],
+              "id": 398818,
+              "title": "Call Me by Your Name",
+              "original_language": "en",
+              "original_title": "Call Me by Your Name",
+              "overview": "In the summer of 1983, a 17-year-old Elio spends his days in his family's villa in Italy. One day Oliver, a graduate student, arrives to assist Elio's father, a professor of Greco-Roman culture. Soon, Elio and Oliver discover a summer that will alter their lives forever.",
+              "popularity": 18.2798,
+              "poster_path": "/gXiE0WveDnT0n5J4sW9TMxXF4oT.jpg",
+              "release_date": "2017-10-01",
+              "softcore": false,
+              "video": false,
+              "vote_average": 8.07,
+              "vote_count": 13111
             },
             {
               "adult": false,
@@ -35,179 +56,37 @@ object TMDBResponseMockups {
                 10749
               ],
               "id": 553301,
+              "title": "Your Name",
               "original_language": "en",
               "original_title": "Your Name",
               "overview": "Two teenagers discover they are magically and intermittently swapping bodies. When a disaster threatens to upend their lives, they must journey to meet and save their worlds.",
-              "popularity": 9.708,
+              "popularity": 1.4174,
               "poster_path": null,
               "release_date": "",
-              "title": "Your Name",
+              "softcore": false,
               "video": false,
-              "vote_average": 0,
+              "vote_average": 0.0,
               "vote_count": 0
             },
             {
               "adult": false,
-              "backdrop_path": "/gM1WB9sbqTdBri5XYtxPz0ectr.jpg",
+              "backdrop_path": "/rhsvTWUeH6RKXk8pQ830oBw56qb.jpg",
               "genre_ids": [
                 10749,
                 18
               ],
               "id": 719410,
+              "title": "Your Name Engraved Herein",
               "original_language": "zh",
               "original_title": "刻在你心底的名字",
               "overview": "In 1987, as martial law ends in Taiwan, Jia-han and Birdy fall in love amid family pressure, homophobia and social stigma.",
-              "popularity": 16.713,
-              "poster_path": "/234L9GsZuxEIWgae1ktFUzQZgBC.jpg",
+              "popularity": 3.7548,
+              "poster_path": "/ynNO5FhArEz68wRKOn4NgqVntmS.jpg",
               "release_date": "2020-09-30",
-              "title": "Your Name Engraved Herein",
+              "softcore": false,
               "video": false,
-              "vote_average": 7.9,
-              "vote_count": 252
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/zvOJawrnmgK0sL293mOXOdLvTXQ.jpg",
-              "genre_ids": [
-                10749,
-                18
-              ],
-              "id": 398818,
-              "original_language": "en",
-              "original_title": "Call Me by Your Name",
-              "overview": "In 1980s Italy, a relationship begins between seventeen-year-old teenage Elio and the older adult man hired as his father's research assistant.",
-              "popularity": 65.784,
-              "poster_path": "/mZ4gBdfkhP9tvLH1DO4m4HYtiyi.jpg",
-              "release_date": "2017-07-28",
-              "title": "Call Me by Your Name",
-              "video": false,
-              "vote_average": 8.1,
-              "vote_count": 12116
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/eRQQdkTHB8ct3A6itgOEIomnxl3.jpg",
-              "genre_ids": [
-                18
-              ],
-              "id": 953521,
-              "original_language": "fr",
-              "original_title": "Garder Ton Nom",
-              "overview": "Fabrice grew up fascinated by his father. His only way to get his admiration: follow in his footsteps, become the local boss and stick up for their land at all costs. But now, his wife Laetitia is urging him to move on, to break free from his father's grip. Torn by the conflict between his desire for freedom and the fear of losing his father's love, he will fall into a spiral of violence.",
-              "popularity": 2.186,
-              "poster_path": "/h1zoBnDc7gDr2jnNyaob7RkyGZL.jpg",
-              "release_date": "2023-10-11",
-              "title": "Defend Your Name",
-              "video": false,
-              "vote_average": 6,
-              "vote_count": 7
-            },
-            {
-              "adult": false,
-              "backdrop_path": null,
-              "genre_ids": [],
-              "id": 657763,
-              "original_language": "et",
-              "original_title": "Your Name",
-              "overview": "Documents the rehearsals and premiere of Arvo Pärt’s work “Which was the son of…” performed by the Voices of Europe youth choir in Iceland in August 2000, conducted by Thorgerdur Ingolfsdottir",
-              "popularity": 0.125,
-              "poster_path": null,
-              "release_date": "2002-06-01",
-              "title": "Your Name",
-              "video": false,
-              "vote_average": 0,
-              "vote_count": 0
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/oxorJxlrkx2Ec4xudJyzyk22Ygl.jpg",
-              "genre_ids": [
-                53
-              ],
-              "id": 65302,
-              "original_language": "pl",
-              "original_title": "Masz na imię Justine",
-              "overview": "While living with her grandmother in Poland, a young woman falls in love. Her boyfriend is charming and suggests they travel around Europe and work here and there to pay for their trip. Unfortunately, the boyfriend isn't as he seems and the young woman is sold as a prostitute when they cross over to Germany. We follow her ordeal as she tries to free herself and stay sane as time goes by and her captors try to break and condition her to a new life of servitude.",
-              "popularity": 2.41,
-              "poster_path": "/vK0Vd3lVWEkCFmzNMVNREhgkynu.jpg",
-              "release_date": "2005-08-30",
-              "title": "Your Name is Justine",
-              "video": false,
-              "vote_average": 6.1,
-              "vote_count": 17
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/66claTulg8SMJ48t0wN1vwEiHmV.jpg",
-              "genre_ids": [
-                10752,
-                18
-              ],
-              "id": 294716,
-              "original_language": "ru",
-              "original_title": "Помни имя свое",
-              "overview": "Beginning of WWII. Zinaida, a Russian woman, is taken prisoner by the Germans and sent to Auschwitz concentration camp together with several other women. She is imprisoned with her baby son, Gena, who is learning to walk and takes his first steps in the snow, in the concentration camp. They spend a few years together in the camp until they are separated, first within Auschwitz itself, then, for good, when the Germans are losing the war and decide to evacuate.",
-              "popularity": 1.298,
-              "poster_path": "/sAs2ir6RTJ5u0dJ6ntOV3SASPnP.jpg",
-              "release_date": "1974-11-05",
-              "title": "Remember Your Name",
-              "video": false,
-              "vote_average": 5.9,
-              "vote_count": 10
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/zPgsnruE8l6mlPNnZLMU2k2hP5Y.jpg",
-              "genre_ids": [
-                10749,
-                35,
-                18
-              ],
-              "id": 414085,
-              "original_language": "vi",
-              "original_title": "Taxi, em tên gì?",
-              "overview": "After a missed flight, an absent-minded scientist must catch a cab to make his marriage proposal but a stern driver veers him further off-course.",
-              "popularity": 0.92,
-              "poster_path": "/oh1dt0ww3ZsW2zPrYxvTocAMjvz.jpg",
-              "release_date": "2016-03-04",
-              "title": "Taxi, What's Your Name?",
-              "video": false,
-              "vote_average": 6.611,
-              "vote_count": 9
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/g5VoVgw8H0b5K1VktAJ1OGwCTay.jpg",
-              "genre_ids": [
-                18
-              ],
-              "id": 140528,
-              "original_language": "es",
-              "original_title": "Tu nombre envenena mis sueños",
-              "overview": "Angel Barciela and the police inspector Francisco Valduque meets after several years in the funeral of Buendía engineer. Both expect to see Julia, the daughter of the deceased and one of those involved in the investigation.",
-              "popularity": 1.046,
-              "poster_path": "/5bCNZv4sJsXl6JT02iE4vlI5ver.jpg",
-              "release_date": "1996-09-25",
-              "title": "Your Name Poisons My Dreams",
-              "video": false,
-              "vote_average": 4.9,
-              "vote_count": 8
-            },
-            {
-              "adult": false,
-              "backdrop_path": null,
-              "genre_ids": [],
-              "id": 1146526,
-              "original_language": "en",
-              "original_title": "Enter Your Name",
-              "overview": "A surreal fantasy film that serves as an allegory to the experiences of a pre-transition trans person, with horror elements to allude to the complex emotions and inner turmoil that one can go through.",
-              "popularity": 0.048,
-              "poster_path": "/kFeyCrYhtVJu5XmRhzM4GdPzCaq.jpg",
-              "release_date": "2023-09-11",
-              "title": "Enter Your Name",
-              "video": false,
-              "vote_average": 0,
-              "vote_count": 0
+              "vote_average": 7.89,
+              "vote_count": 327
             },
             {
               "adult": false,
@@ -217,139 +96,247 @@ object TMDBResponseMockups {
                 18
               ],
               "id": 1399134,
+              "title": "Your Name",
               "original_language": "en",
               "original_title": "Your Name",
               "overview": "Brandon takes the chance in talking to the girl he is interested at a party, not knowing what the outcome could be.",
-              "popularity": 0.459,
+              "popularity": 0.3997,
               "poster_path": "/bXE0gPdWpQIfG5GbiqqYxt7MkZJ.jpg",
               "release_date": "2021-02-14",
-              "title": "Your Name",
+              "softcore": false,
               "video": false,
-              "vote_average": 0,
+              "vote_average": 0.0,
               "vote_count": 0
             },
             {
               "adult": false,
-              "backdrop_path": "/5En1U4PGJ7VdTOBE71BpTeaqjlA.jpg",
+              "backdrop_path": null,
               "genre_ids": [
-                10402
+                18,
+                27
               ],
-              "id": 627611,
-              "original_language": "ja",
-              "original_title": "「君の名は。」 オーケストラコンサート",
-              "overview": "The \"Your Name.\" Orchestra Concert was held on December 4-5, 2017 at the Tokyo International Forum.",
-              "popularity": 1.154,
-              "poster_path": "/5DDNc7zxPS7w5IQEdJwaGl76LL0.jpg",
-              "release_date": "2017-12-05",
-              "title": "your name. orchestra concert",
+              "id": 135252,
+              "title": "Your Name Here",
+              "original_language": "en",
+              "original_title": "Your Name Here",
+              "overview": "The lines between reality and perception blur in this comic journey into the life and mind (literally!) of one of sci-fi's most brilliant authors. Paranoid conspiracies of the highest order, drug-fueled interdimensional shifts, and 1970's pop culture combine for the mind-bending adventure of the century.",
+              "popularity": 0.8695,
+              "poster_path": "/x56q9vO9lLxfCWJPqNKodcx7UI4.jpg",
+              "release_date": "2008-06-13",
+              "softcore": false,
               "video": false,
-              "vote_average": 8,
-              "vote_count": 13
+              "vote_average": 3.5,
+              "vote_count": 4
             },
             {
               "adult": false,
               "backdrop_path": null,
               "genre_ids": [],
-              "id": 1321030,
-              "original_language": "en",
-              "original_title": "Bring Your Name – the Sean Bell All-Stars",
-              "overview": "This film profiles Rah Wiggins, coach of New York City’s most prolific street basketball team, the Sean Bell All-Stars, who’ve dominated the summer tournament scene for more than 20 years. After the NYPD’s infamous killing of Sean Bell in 2006, Coach Wiggins renamed the team after his fallen friend. In this short documentary, Coach Wiggins visits his former neighborhood in Queens, where his friendship with Sean Bell once blossomed. We also get a coach’s view inside a tournament game at Gersh Park in Brooklyn.",
-              "popularity": 0.149,
+              "id": 657763,
+              "title": "Your Name",
+              "original_language": "et",
+              "original_title": "Your Name",
+              "overview": "Documents the rehearsals and premiere of Arvo Pärt’s work “Which was the son of…” performed by the Voices of Europe youth choir in Iceland in August 2000, conducted by Thorgerdur Ingolfsdottir",
+              "popularity": 0.2059,
               "poster_path": null,
-              "release_date": "2024-08-03",
-              "title": "Bring Your Name – the Sean Bell All-Stars",
+              "release_date": "2002-06-01",
+              "softcore": false,
               "video": false,
-              "vote_average": 0,
+              "vote_average": 0.0,
               "vote_count": 0
             },
             {
               "adult": false,
               "backdrop_path": null,
               "genre_ids": [
+                99,
                 18
               ],
-              "id": 229665,
-              "original_language": "pt",
-              "original_title": "Em Teu Nome",
-              "overview": "Early 1970s. Latin America was under a military dictatorship. Some political groups opted for armed struggle to confront the regime. Boni, an engineering student of humble background adheres to the armed struggle, but carries doubts and fears as to whether this would really be the best way, as he fears for his family, his girlfriend and the future, which seems more uncertain every day. Like so many, he is arrested, tortured and banished from the country. In exile in Chile, together with his partner Cecilia, he comes to understand society in a different way. He begins to work and live with the Chilean people, realizing that to change reality it is first necessary to understand it.",
-              "popularity": 0.3,
-              "poster_path": "/7HtDqc8UfV9T43WdmEjlS4V3csY.jpg",
-              "release_date": "2010-05-28",
-              "title": "In Your Name",
-              "video": false,
-              "vote_average": 0,
-              "vote_count": 0
-            },
-            {
-              "adult": false,
-              "backdrop_path": null,
-              "genre_ids": [
-                18
-              ],
-              "id": 293510,
+              "id": 412258,
+              "title": "Spell Your Name",
               "original_language": "en",
-              "original_title": "In jouw naam",
-              "overview": "A perfectly happy couple believe they live their dream when they expect their first child. That dream is shattered when the child dies, leaving them to cope with their loss, their environment, and ultimately themselves.",
-              "popularity": 0.955,
-              "poster_path": "/7qnDfb96tZOcQoqNb3Kx4FPWko3.jpg",
-              "release_date": "2014-10-09",
-              "title": "In Your Name",
+              "original_title": "Spell Your Name",
+              "overview": "The film is based on the testimonies of Holocaust survivors, recorded by the Shoah Foundation, The Institue for Visual History and Education in Ukraine, between 1994 and 1998. It also features the stories of the Righteous Among the Nations, who helped Jewish children—and even entire families—to hide and survive. The film also explores the historical consequences of the events of the Second World War. Three female students from the Faculty of Journalism at Taras Shevchenko National University also feature in the film, transcribing the witnesses’ testimonies for the production. Their thoughts and comments lend the film a special resonance, reflecting the personal engagement of today’s young people with the tragic chapters of our country’s past.",
+              "popularity": 0.5221,
+              "poster_path": "/yEMyoDztQ1Wr4FJQQmuMkZQXmHe.jpg",
+              "release_date": "2006-09-01",
+              "softcore": false,
               "video": false,
-              "vote_average": 4,
-              "vote_count": 3
+              "vote_average": 7.0,
+              "vote_count": 6
             },
             {
               "adult": false,
               "backdrop_path": null,
               "genre_ids": [
-                16,
+                27
+              ],
+              "id": 104184,
+              "title": "Death Knows Your Name",
+              "original_language": "en",
+              "original_title": "Death Knows Your Name",
+              "overview": "Bruce Taylor works as a doctor at a mental hospital with a dark mysterious history. When the nightmares of a patient start to affect Bruce's sleep, he thinks he might be going crazy himself. Worse still, the discovery of an old human skull threatens everyone with disease. Bruce must call upon his father Anthony for help to figure out the truth behind the skull and stop the spread of the disease.",
+              "popularity": 0.4909,
+              "poster_path": "/jwt5Nimxe10lncbis7OAVOm4b6.jpg",
+              "release_date": "2007-10-06",
+              "softcore": false,
+              "video": false,
+              "vote_average": 3.7,
+              "vote_count": 6
+            },
+            {
+              "adult": false,
+              "backdrop_path": null,
+              "genre_ids": [
+                18,
+                10749
+              ],
+              "id": 515330,
+              "title": "Burn Your Name",
+              "original_language": "en",
+              "original_title": "Burn Your Name",
+              "overview": "A struggling musician moves in with his gay best friend in order to restart his life only to find himself falling in love with their lesbian roommate.",
+              "popularity": 0.2363,
+              "poster_path": "/eFBHDR16Z9AFg1Tn9Nh88oORmoa.jpg",
+              "release_date": "2015-10-31",
+              "softcore": false,
+              "video": false,
+              "vote_average": 1.0,
+              "vote_count": 2
+            },
+            {
+              "adult": false,
+              "backdrop_path": "/3A7OJYnE1Vq777KSNKpORmE3GbD.jpg",
+              "genre_ids": [
+                18,
+                10770
+              ],
+              "id": 105326,
+              "title": "...And Your Name Is Jonah",
+              "original_language": "en",
+              "original_title": "...And Your Name Is Jonah",
+              "overview": "A couple whose son had been institutionalized for three years are shocked to discover that the diagnosis was wrong, and that their son is, in fact, deaf.",
+              "popularity": 1.4013,
+              "poster_path": "/c7g3wX824ZMo1gd7hobEJFCRfW1.jpg",
+              "release_date": "1979-01-28",
+              "softcore": false,
+              "video": false,
+              "vote_average": 6.816,
+              "vote_count": 19
+            },
+            {
+              "adult": false,
+              "backdrop_path": null,
+              "genre_ids": [
+                16
+              ],
+              "id": 1366143,
+              "title": "Your Name, Your Choice",
+              "original_language": "en",
+              "original_title": "Your Name, Your Choice",
+              "overview": "“Your Name, Your Choice,” offers a deep insight into something we often take for granted - our own name and our choice to not be defined by it. With characters and themes ranging from loving parents and connected families to disapproval, disregard, and gender identification, the message of joy from having the courage to freely express ourselves, is brought to life. Set in contrasting homes, council buildings, and a pub - we are transported into a familiar world that feels personal and relevant to us all and gives us an empowering message of how we have the choice to walk away from what no longer feels true and live the name that we choose.",
+              "popularity": 0.0669,
+              "poster_path": "/5BOzXbsbHq29TnGHDzMNht2H7Zy.jpg",
+              "release_date": "2022-05-24",
+              "softcore": false,
+              "video": false,
+              "vote_average": 0.0,
+              "vote_count": 0
+            },
+            {
+              "adult": false,
+              "backdrop_path": "/e5CUFYXRRdGi4DDvCF3tMjh9qza.jpg",
+              "genre_ids": [
+                10752,
+                18
+              ],
+              "id": 294716,
+              "title": "Remember Your Name",
+              "original_language": "ru",
+              "original_title": "Помни имя свое",
+              "overview": "Beginning of WWII. Zinaida, a Russian woman, is taken prisoner by the Germans and sent to Auschwitz concentration camp together with several other women. She is imprisoned with her baby son, Gena, who is learning to walk and takes his first steps in the snow, in the concentration camp. They spend a few years together in the camp until they are separated, first within Auschwitz itself, then, for good, when the Germans are losing the war and decide to evacuate.",
+              "popularity": 0.5874,
+              "poster_path": "/3Q1AS9n2ffz5k7R28ExRXbgG2lU.jpg",
+              "release_date": "1974-11-05",
+              "softcore": false,
+              "video": false,
+              "vote_average": 6.417,
+              "vote_count": 12
+            },
+            {
+              "adult": false,
+              "backdrop_path": null,
+              "genre_ids": [
+                35,
+                10749
+              ],
+              "id": 1714489,
+              "title": "Lend Me Your Name",
+              "original_language": "en",
+              "original_title": "Lend Me Your Name",
+              "overview": "The Earl of Gilleigh, whose dyspepsia has been severely aggravated by the news that his ill-tempered wife Sophronia is due to arrive from abroad, is startled by the noise of a burglar and enters the room to find his long-lost brother, Warren Ellis, voraciously helping himself to a meal. Warren accepts the Earl's proposal that the two trade identities, and while he remains in Gilleigh, the Earl retreats to his country estate. After meeting Sophronia, however, Warren quickly follows his brother to the country, where he is entranced by a lovely shepherdess named Rosalind.",
+              "popularity": 0.3403,
+              "poster_path": "/6DSVidIPfVjiANFlKf7K0l8nBiG.jpg",
+              "release_date": "",
+              "softcore": false,
+              "video": false,
+              "vote_average": 0.0,
+              "vote_count": 0
+            },
+            {
+              "adult": false,
+              "backdrop_path": "/zYeZ9ZgQKFjYgeGCUPI4s7kCDUR.jpg",
+              "genre_ids": [
                 99
               ],
-              "id": 835379,
-              "original_language": "pt",
-              "original_title": "O Teu Nome É",
-              "overview": "Animated documentary evoking Gisberta Salce Jr., a transsexual brutally tortured and murdered in Portugal in 2006, through the memories and testimonials of transexual friends and two of the young men involved in her death.",
-              "popularity": 0.077,
-              "poster_path": "/pFwtB4PErWWYooNj6QaKwPXUKr0.jpg",
-              "release_date": "2021-07-18",
-              "title": "Your Name Is",
+              "id": 1446533,
+              "title": "Untangling Your Name",
+              "original_language": "en",
+              "original_title": "Untangling Your Name",
+              "overview": "Join me as I travel across Japan to every location which inspired Makoto Shinkai's \"Your Name\". A short documentary.",
+              "popularity": 0.1946,
+              "poster_path": "/hKbrVL8AmZIn1sRGma5qYoUnYkM.jpg",
+              "release_date": "2025-03-08",
+              "softcore": false,
               "video": false,
-              "vote_average": 8,
+              "vote_average": 7.0,
               "vote_count": 1
             },
             {
               "adult": false,
               "backdrop_path": null,
               "genre_ids": [],
-              "id": 696359,
-              "original_language": "tl",
-              "original_title": "Ania ‘ti Naganmo?",
-              "overview": "A six year old girl gets lost in a cemetery in her mother's hometown. Despite the language barrier, a local stranger helps her find her way back home.",
-              "popularity": 0.181,
-              "poster_path": "/pTG7kImPQxiuFrxzSqLe7mkCnx3.jpg",
-              "release_date": "2017-10-27",
-              "title": "What is Your Name?",
+              "id": 976991,
+              "title": "State Your Name",
+              "original_language": "en",
+              "original_title": "State Your Name",
+              "overview": "There are a million stories to be told about New York City. This one is about the outlaw art form called Graffiti (bombing) where your name and the crew you rep is key. To society it’s vandalism, to graffiti writers it’s a part of everyday life. The late nights, the rattle of a spray can being emptied of its paint, running subway tunnels dodging the iron giants, the dangerous city nights, the chase from the law, the beef, the battles, and the rush. That’s what every graffiti writer experiences during his/her graffiti career. The purpose of putting \"State Your Name\" together is to show the true essence of graffiti, it’s not the watered down shit you see on the music videos or on trucker hats. To the old school cats this is a shout out for paving the way, to the newer generation of Graff writers pay your dues and learn your history...",
+              "popularity": 0.0899,
+              "poster_path": "/cbpF7LWiVHfTlHS0TEViI6uEa3c.jpg",
+              "release_date": "2004-04-01",
+              "softcore": false,
               "video": false,
-              "vote_average": 0,
+              "vote_average": 0.0,
               "vote_count": 0
             },
             {
               "adult": false,
-              "backdrop_path": "/nO4v2fOwX88rJhG1tq9BVQzXfeW.jpg",
+              "backdrop_path": "/oxorJxlrkx2Ec4xudJyzyk22Ygl.jpg",
               "genre_ids": [
-                36
+                53
               ],
-              "id": 303936,
-              "original_language": "es",
-              "original_title": "De todos modos Juan te llamas",
-              "overview": "Analytical view of one of the least reported conflicts of national cinema: the Cristero movement that developed in the regions of western Mexico between 1926 and 1929, highlighting the inability to be faithful to both the Church and the State.",
-              "popularity": 0.778,
-              "poster_path": "/bcc9mO7fbf78NyvagxZ2CnU72nc.jpg",
-              "release_date": "1976-12-22",
-              "title": "Anyway, Juan is Your Name",
+              "id": 65302,
+              "title": "Your Name is Justine",
+              "original_language": "pl",
+              "original_title": "Masz na imię Justine",
+              "overview": "While living with her grandmother in Poland, a young woman falls in love. Her boyfriend is charming and suggests they travel around Europe and work here and there to pay for their trip. Unfortunately, the boyfriend isn't as he seems and the young woman is sold as a prostitute when they cross over to Germany. We follow her ordeal as she tries to free herself and stay sane as time goes by and her captors try to break and condition her to a new life of servitude.",
+              "popularity": 0.9637,
+              "poster_path": "/vK0Vd3lVWEkCFmzNMVNREhgkynu.jpg",
+              "release_date": "2005-08-30",
+              "softcore": false,
               "video": false,
-              "vote_average": 5,
-              "vote_count": 4
+              "vote_average": 6.024,
+              "vote_count": 21
             },
             {
               "adult": false,
@@ -357,31 +344,65 @@ object TMDBResponseMockups {
               "genre_ids": [
                 18
               ],
-              "id": 417522,
-              "original_language": "ko",
-              "original_title": "에미 이름은 조센삐였다",
-              "overview": "At the end of 1944, Japanese imperialists stuck to nothing to reverse the war situation as they were defeated in war. They recruited young people by force to use them as student soldiers and drafted workers while they took women to use as comfort women by force. The girl who has lived in a town on the border between Jeon Ra Do and Kyeong Sang Do was kidnapped by armed Japanese army. She was dispatched to a front of the Philippines where she went through miserable pains that weren't understandable not only for as human being but also as women. Her dream was to marry Young-Su of the next door school and to be a good mother who has a son and two daughters.",
-              "popularity": 0.402,
-              "poster_path": null,
-              "release_date": "1991-10-05",
-              "title": "Your Ma's Name Was Chosun Whore",
+              "id": 917237,
+              "title": "Leave Your Name",
+              "original_language": "en",
+              "original_title": "Leave Your Name",
+              "overview": "Brian Austin, a low budget filmmaker, listens to voicemails from friends and family while walking home from the subway. Only when matters are life and death does Brian understand the gravity of his apathy.",
+              "popularity": 0.0921,
+              "poster_path": "/6vCkvE5tECiu8NuzgKKVLQjLNN1.jpg",
+              "release_date": "2022-02-02",
+              "softcore": false,
               "video": false,
-              "vote_average": 0,
+              "vote_average": 0.0,
+              "vote_count": 0
+            },
+            {
+              "adult": false,
+              "backdrop_path": null,
+              "genre_ids": [],
+              "id": 1146526,
+              "title": "Enter Your Name",
+              "original_language": "en",
+              "original_title": "Enter Your Name",
+              "overview": "A surreal fantasy film that serves as an allegory to the experiences of a pre-transition trans person, with horror elements to allude to the complex emotions and inner turmoil that one can go through.",
+              "popularity": 0.0063,
+              "poster_path": "/kFeyCrYhtVJu5XmRhzM4GdPzCaq.jpg",
+              "release_date": "2023-09-11",
+              "softcore": false,
+              "video": false,
+              "vote_average": 0.0,
+              "vote_count": 0
+            },
+            {
+              "adult": true,
+              "backdrop_path": null,
+              "genre_ids": [],
+              "id": 1273957,
+              "title": "Name Your Pleasure",
+              "original_language": "en",
+              "original_title": "Name Your Pleasure",
+              "overview": "NAME YOUR PLEASURE is a new release from Catalina's Fantasy Features Series. This time around, one man's fetish is another man's pleasure. Each scene introduces a fetish, and then the guys show us the pleasure of it!",
+              "popularity": 0.0,
+              "poster_path": "/mbX4rgGvSaiY9GGNDQa81PP7mKA.jpg",
+              "release_date": "2002-01-01",
+              "softcore": false,
+              "video": false,
+              "vote_average": 0.0,
               "vote_count": 0
             }
           ],
-          "total_pages": 4,
-          "total_results": 73
+          "total_pages": 6,
+          "total_results": 101
         }
     """.trimIndent()
-
 
     val movie = """
         {
           "adult": false,
-          "backdrop_path": "/8x9iKH8kWA0zdkgNdpAew7OstYe.jpg",
+          "backdrop_path": "/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg",
           "belongs_to_collection": null,
-          "budget": 0,
+          "budget": 7500000,
           "genres": [
             {
               "id": 16,
@@ -396,7 +417,7 @@ object TMDBResponseMockups {
               "name": "Drama"
             }
           ],
-          "homepage": "https://www.funimationfilms.com/movie/yourname/",
+          "homepage": "https://gkids.com/films/your-name",
           "id": 372058,
           "imdb_id": "tt5311514",
           "origin_country": [
@@ -405,7 +426,7 @@ object TMDBResponseMockups {
           "original_language": "ja",
           "original_title": "君の名は。",
           "overview": "High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other.",
-          "popularity": 78.742,
+          "popularity": 34.5649,
           "poster_path": "/vfJFJPepRKapMd5G2ro7klIRysq.jpg",
           "production_companies": [
             {
@@ -446,7 +467,7 @@ object TMDBResponseMockups {
             },
             {
               "id": 104184,
-              "logo_path": null,
+              "logo_path": "/reEBh8dBl2y1DbXe2EdgxtMtaim.png",
               "name": "Lawson Entertainment",
               "origin_country": "JP"
             }
@@ -457,9 +478,10 @@ object TMDBResponseMockups {
               "name": "Japan"
             }
           ],
-          "release_date": "2016-08-26",
-          "revenue": 358000000,
+          "release_date": "2016-07-01",
+          "revenue": 407210429,
           "runtime": 106,
+          "softcore": false,
           "spoken_languages": [
             {
               "english_name": "Japanese",
@@ -471,8 +493,8 @@ object TMDBResponseMockups {
           "tagline": "Separated by distance, connected by fate.",
           "title": "Your Name.",
           "video": false,
-          "vote_average": 8.5,
-          "vote_count": 11485
+          "vote_average": 8.491,
+          "vote_count": 13297
         }
     """.trimIndent()
 
@@ -495,129 +517,49 @@ object TMDBResponseMockups {
               "original_language": "ja",
               "original_name": "ナルト 疾風伝",
               "overview": "After 2 and a half years Naruto finally returns to his village of Konoha, and sets about putting his ambitions to work. It will not be easy though as he has amassed a few more dangerous enemies, in the likes of the shinobi organization; Akatsuki.",
-              "popularity": 295.31,
-              "poster_path": "/71mASgFgSiPl9QUexVH8BubU0lD.jpg",
+              "popularity": 110.644,
+              "poster_path": "/kV27j3Nz4d5z8u6mN3EJw9RiLg2.jpg",
               "first_air_date": "2007-02-15",
+              "softcore": false,
               "name": "Naruto Shippūden",
-              "vote_average": 8.542,
-              "vote_count": 8175
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/xuJ0F9RfKvVSJNDg2usurQ9WvY5.jpg",
-              "genre_ids": [
-                16,
-                10759,
-                10765
-              ],
-              "id": 46260,
-              "origin_country": [
-                "JP"
-              ],
-              "original_language": "ja",
-              "original_name": "ナルト",
-              "overview": "Naruto Uzumaki, a mischievous adolescent ninja, struggles as he searches for recognition and dreams of becoming the Hokage, the village's leader and strongest ninja.",
-              "popularity": 527.389,
-              "poster_path": "/xppeysfvDKVx775MFuH8Z9BlpMk.jpg",
-              "first_air_date": "2002-10-03",
-              "name": "Naruto",
-              "vote_average": 8.363,
-              "vote_count": 5541
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/wL4WeLEBsXLvC07tbJtKfTaIVtg.jpg",
-              "genre_ids": [
-                10759,
-                16,
-                35
-              ],
-              "id": 70881,
-              "origin_country": [
-                "JP"
-              ],
-              "original_language": "ja",
-              "original_name": "BORUTO-ボルト- NARUTO NEXT GENERATIONS",
-              "overview": "The life of the shinobi is beginning to change. Boruto Uzumaki, son of Seventh Hokage Naruto Uzumaki, has enrolled in the Ninja Academy to learn the ways of the ninja. Now, as a series of mysterious events unfolds, Boruto’s story is about to begin!",
-              "popularity": 38.04,
-              "poster_path": "/e0B6i48kxdRkMcK4tR4YNfXGWOc.jpg",
-              "first_air_date": "2017-04-05",
-              "name": "Boruto: Naruto Next Generations",
-              "vote_average": 7.9,
-              "vote_count": 2416
-            },
-            {
-              "adult": false,
-              "backdrop_path": "/1836hXRxGLS53lImrl3IN002AbD.jpg",
-              "genre_ids": [
-                16,
-                35,
-                10759,
-                10765
-              ],
-              "id": 43168,
-              "origin_country": [
-                "JP"
-              ],
-              "original_language": "ja",
-              "original_name": "NARUTO SD ロック・リーの青春フルパワー忍伝",
-              "overview": "Welcome to the Hidden Leaf Village. The village where Uzumaki Naruto, star of the TV show \"Naruto\" makes his home. Every day, countless powerful ninjas carry out missions and train to hone their skills. Our main character is one of these powerful ninjas... but it's not Naruto! It's the ninja who can't use ninjutsu, Rock Lee!",
-              "popularity": 54.954,
-              "poster_path": "/2OTMpFejspg3fYnRbiuVuLsZtaq.jpg",
-              "first_air_date": "2012-04-03",
-              "name": "NARUTO Spin-Off: Rock Lee & His Ninja Pals",
-              "vote_average": 6.4,
-              "vote_count": 45
-            },
-            {
-              "adult": false,
-              "backdrop_path": null,
-              "genre_ids": [
-                18,
-                10759
-              ],
-              "id": 86790,
-              "origin_country": [
-                "JP"
-              ],
-              "original_language": "ja",
-              "original_name": "鳴門秘帖",
-              "overview": "Norizuki Gennojo, a commander of the Shogunate’s troops, sets out on a journey to train in swordplay. In that time, Koka Yoami, the father of his betrothed Chie, receives a special mission and goes to Awa Tokushima to search for the secret records of Naruto in which a pledge to overthrow the shogunate is sealed with blood. He is never heard of again. 10 years later, Gennojo returns to Edo as a wandering monk and in despair about his swordsmanship. He is slashed by Sekiya Magobei but survives because of the quick wits of a female pickpocket Mikaeri Otsuna. Gennojo gets entangled in conflict surrounding the secret records of Naruto. He and Otsuna try to infiltrate Awa Tokushima in order to obtain the secret records and face continuous attacks by assassins on the way there.",
-              "popularity": 44.911,
-              "poster_path": "/jd5BBhwCjbAD8lJKReaTWBLAbXC.jpg",
-              "first_air_date": "2018-04-20",
-              "name": "Naruto Hichou",
-              "vote_average": 5,
-              "vote_count": 1
-            },
-            {
-              "adult": false,
-              "backdrop_path": null,
-              "genre_ids": [],
-              "id": 245545,
-              "origin_country": [
-                "JP"
-              ],
-              "original_language": "ja",
-              "original_name": "『FLOW THE CARNIVAL 2023 〜NARUTO縛り〜』SPECIAL",
-              "overview": "Broadcasting the tour for the album \"FLOW THE COVER ~NARUTO Shibari~\", in which FLOW covered the theme song of the NARUTO series.\n\nIn addition to FLOW's covers of the theme songs of the NARUTO series, you can also listen to songs that FLOW has worked on in the past, making it a must-see for the full contents of \"NARUTO\"!",
-              "popularity": 1.83,
-              "poster_path": null,
-              "first_air_date": "2024-02-07",
-              "name": "\"FLOW THE CARNIVAL 2023 ~NARUTO SHIBARI~\" SPECIAL",
-              "vote_average": 0,
-              "vote_count": 0
+              "vote_average": 8.527,
+              "vote_count": 8889
             }
           ],
           "total_pages": 1,
-          "total_results": 6
+          "total_results": 1
         }
     """.trimIndent()
 
     val episode = """
         {
           "air_date": "2007-02-15",
+          "episode_number": 1,
+          "episode_type": "standard",
+          "id": 761472,
+          "name": "Homecoming",
+          "overview": "A figure passes through the gates. It's an older Naruto, who has returned from a long training journey with Jiraiya. Naruto Uzumaki is back!",
+          "production_code": "",
+          "runtime": 23,
+          "season_number": 1,
+          "show_id": 31910,
+          "still_path": "/lFg0YnHI7sJkPSv38a8ctE96sqr.jpg",
+          "vote_average": 8.1,
+          "vote_count": 14,
           "crew": [
+            {
+              "job": "Key Animation",
+              "department": "Visual Effects",
+              "credit_id": "632a57c2c51acd007a8711e6",
+              "adult": false,
+              "gender": 1,
+              "id": 2398143,
+              "known_for_department": "Visual Effects",
+              "name": "Chiyuki Tanaka",
+              "original_name": "田中ちゆき",
+              "popularity": 0.9057,
+              "profile_path": null
+            },
             {
               "job": "Key Animation",
               "department": "Visual Effects",
@@ -628,20 +570,7 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Seiko Asai",
               "original_name": "朝井聖子",
-              "popularity": 9.665,
-              "profile_path": null
-            },
-            {
-              "job": "Key Animation",
-              "department": "Visual Effects",
-              "credit_id": "632a57c2c51acd007a8711e6",
-              "adult": false,
-              "gender": 1,
-              "id": 2398143,
-              "known_for_department": "Visual Effects",
-              "name": "Chiyuki Tanaka",
-              "original_name": "Chiyuki Tanaka",
-              "popularity": 8.501,
+              "popularity": 0.7265,
               "profile_path": null
             },
             {
@@ -654,7 +583,7 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Hirofumi Suzuki",
               "original_name": "鈴木博文",
-              "popularity": 9.567,
+              "popularity": 1.5892,
               "profile_path": "/vb6JC2n5pDwrY7QX9laj4shzIwX.jpg"
             },
             {
@@ -667,20 +596,7 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Toshiyuki Tsuru",
               "original_name": "都留稔幸",
-              "popularity": 8.298,
-              "profile_path": null
-            },
-            {
-              "job": "Storyboard Artist",
-              "department": "Art",
-              "credit_id": "631ff7dd0bb076008024343a",
-              "adult": false,
-              "gender": 2,
-              "id": 84196,
-              "known_for_department": "Visual Effects",
-              "name": "Toshiyuki Tsuru",
-              "original_name": "都留稔幸",
-              "popularity": 8.298,
+              "popularity": 1.5024,
               "profile_path": null
             },
             {
@@ -693,7 +609,20 @@ object TMDBResponseMockups {
               "known_for_department": "Directing",
               "name": "Masaaki Kumagai",
               "original_name": "熊谷雅晃",
-              "popularity": 5.536,
+              "popularity": 0.7354,
+              "profile_path": null
+            },
+            {
+              "job": "Storyboard Artist",
+              "department": "Art",
+              "credit_id": "631ff7dd0bb076008024343a",
+              "adult": false,
+              "gender": 2,
+              "id": 84196,
+              "known_for_department": "Visual Effects",
+              "name": "Toshiyuki Tsuru",
+              "original_name": "都留稔幸",
+              "popularity": 1.5024,
               "profile_path": null
             },
             {
@@ -705,8 +634,8 @@ object TMDBResponseMockups {
               "id": 2484380,
               "known_for_department": "Visual Effects",
               "name": "Yasuhiko Kanezuka",
-              "original_name": "Yasuhiko Kanezuka",
-              "popularity": 4.434,
+              "original_name": "金塚泰彦",
+              "popularity": 0.752,
               "profile_path": null
             },
             {
@@ -719,7 +648,7 @@ object TMDBResponseMockups {
               "known_for_department": "Writing",
               "name": "Satoru Nishizono",
               "original_name": "西園悟",
-              "popularity": 7.38,
+              "popularity": 0.9666,
               "profile_path": null
             },
             {
@@ -732,59 +661,7 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Miho Inoue",
               "original_name": "Miho Inoue",
-              "popularity": 2.421,
-              "profile_path": null
-            },
-            {
-              "job": "Key Animation",
-              "department": "Visual Effects",
-              "credit_id": "63540564385202007dd07f7e",
-              "adult": false,
-              "gender": 2,
-              "id": 2398146,
-              "known_for_department": "Visual Effects",
-              "name": "Retsu Ohkawara",
-              "original_name": "Retsu Ohkawara",
-              "popularity": 5.938,
-              "profile_path": null
-            },
-            {
-              "job": "Key Animation",
-              "department": "Visual Effects",
-              "credit_id": "6354093a244182007f23ef2b",
-              "adult": false,
-              "gender": 1,
-              "id": 1848182,
-              "known_for_department": "Visual Effects",
-              "name": "Hiromi Okazaki",
-              "original_name": "岡崎洋美",
-              "popularity": 7.669,
-              "profile_path": null
-            },
-            {
-              "job": "Key Animation",
-              "department": "Visual Effects",
-              "credit_id": "63540d57946318007a340ce0",
-              "adult": false,
-              "gender": 2,
-              "id": 3721117,
-              "known_for_department": "Visual Effects",
-              "name": "Akihiro Tsuda",
-              "original_name": "津田昭宏",
-              "popularity": 0.843,
-              "profile_path": null
-            },
-            {
-              "job": "Key Animation",
-              "department": "Visual Effects",
-              "credit_id": "63540d9b9463180082cd84e6",
-              "adult": false,
-              "gender": 0,
-              "id": 3734971,
-              "known_for_department": "Visual Effects",
-              "name": "Yuko Kurume",
-              "original_name": "Yuko Kurume",
-              "popularity": 0.087,
+              "popularity": 0.3086,
               "profile_path": null
             },
             {
@@ -797,7 +674,33 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Ichiro Uno",
               "original_name": "夘野一郎",
-              "popularity": 7.878,
+              "popularity": 1.0342,
+              "profile_path": null
+            },
+            {
+              "job": "Key Animation",
+              "department": "Visual Effects",
+              "credit_id": "63540564385202007dd07f7e",
+              "adult": false,
+              "gender": 2,
+              "id": 2398146,
+              "known_for_department": "Visual Effects",
+              "name": "Retsu Ohkawara",
+              "original_name": "大河原烈",
+              "popularity": 0.8164,
+              "profile_path": null
+            },
+            {
+              "job": "Key Animation",
+              "department": "Visual Effects",
+              "credit_id": "6354093a244182007f23ef2b",
+              "adult": false,
+              "gender": 1,
+              "id": 1848182,
+              "known_for_department": "Visual Effects",
+              "name": "Hiromi Okazaki",
+              "original_name": "岡崎洋美",
+              "popularity": 1.3169,
               "profile_path": null
             },
             {
@@ -810,7 +713,33 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Kayano Tomizawa",
               "original_name": "Kayano Tomizawa",
-              "popularity": 1.36,
+              "popularity": 0.4055,
+              "profile_path": null
+            },
+            {
+              "job": "Key Animation",
+              "department": "Visual Effects",
+              "credit_id": "63540d57946318007a340ce0",
+              "adult": false,
+              "gender": 2,
+              "id": 3721117,
+              "known_for_department": "Visual Effects",
+              "name": "Akihiro Tsuda",
+              "original_name": "津田昭宏",
+              "popularity": 0.4412,
+              "profile_path": null
+            },
+            {
+              "job": "Key Animation",
+              "department": "Visual Effects",
+              "credit_id": "63540d9b9463180082cd84e6",
+              "adult": false,
+              "gender": 0,
+              "id": 3734971,
+              "known_for_department": "Visual Effects",
+              "name": "Yuko Kurume",
+              "original_name": "Yuko Kurume",
+              "popularity": 0.2613,
               "profile_path": null
             },
             {
@@ -822,8 +751,8 @@ object TMDBResponseMockups {
               "id": 3473528,
               "known_for_department": "Visual Effects",
               "name": "Yoshifumi Miyaji",
-              "original_name": "Yoshifumi Miyaji",
-              "popularity": 5.474,
+              "original_name": "宮司好文",
+              "popularity": 0.802,
               "profile_path": null
             },
             {
@@ -835,8 +764,8 @@ object TMDBResponseMockups {
               "id": 1672036,
               "known_for_department": "Visual Effects",
               "name": "Tomomi Ishikawa",
-              "original_name": "Tomomi Ishikawa",
-              "popularity": 3.661,
+              "original_name": "石川智美",
+              "popularity": 0.6934,
               "profile_path": null
             },
             {
@@ -849,7 +778,20 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Kazue Hashimoto",
               "original_name": "Kazue Hashimoto",
-              "popularity": 0.779,
+              "popularity": 0.2244,
+              "profile_path": null
+            },
+            {
+              "job": "Key Animation",
+              "department": "Visual Effects",
+              "credit_id": "63598949c439c0008de60425",
+              "adult": false,
+              "gender": 0,
+              "id": 3107951,
+              "known_for_department": "Visual Effects",
+              "name": "Mifumi Tomita",
+              "original_name": "富田美文",
+              "popularity": 0.909,
               "profile_path": null
             },
             {
@@ -862,20 +804,7 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Yukari Watabe",
               "original_name": "渡部ゆかり",
-              "popularity": 7.39,
-              "profile_path": null
-            },
-            {
-              "job": "Key Animation",
-              "department": "Visual Effects",
-              "credit_id": "63598949c439c0008de60425",
-              "adult": false,
-              "gender": 0,
-              "id": 3107951,
-              "known_for_department": "Visual Effects",
-              "name": "Mifumi Tomita",
-              "original_name": "Mifumi Tomita",
-              "popularity": 5.793,
+              "popularity": 1.0345,
               "profile_path": null
             },
             {
@@ -888,7 +817,20 @@ object TMDBResponseMockups {
               "known_for_department": "Visual Effects",
               "name": "Mari Tominaga",
               "original_name": "とみながまり",
-              "popularity": 5.565,
+              "popularity": 1.0469,
+              "profile_path": null
+            },
+            {
+              "job": "Background Designer",
+              "department": "Art",
+              "credit_id": "63ccbd65d363e50079c1e523",
+              "adult": false,
+              "gender": 2,
+              "id": 555546,
+              "known_for_department": "Art",
+              "name": "Shigenori Takada",
+              "original_name": "高田茂祝",
+              "popularity": 0.8427,
               "profile_path": null
             },
             {
@@ -901,20 +843,7 @@ object TMDBResponseMockups {
               "known_for_department": "Production",
               "name": "Yuu Okada",
               "original_name": "Yuu Okada",
-              "popularity": 0.039,
-              "profile_path": null
-            },
-            {
-              "job": "Background Designer",
-              "department": "Art",
-              "credit_id": "63ccbd65d363e50079c1e523",
-              "adult": false,
-              "gender": 2,
-              "id": 555546,
-              "known_for_department": "Art",
-              "name": "Shigenori Takada",
-              "original_name": "Shigenori Takada",
-              "popularity": 2.692,
+              "popularity": 0.1586,
               "profile_path": null
             },
             {
@@ -922,12 +851,12 @@ object TMDBResponseMockups {
               "department": "Art",
               "credit_id": "63f2ab7933a5330081ecae7e",
               "adult": false,
-              "gender": 0,
+              "gender": 2,
               "id": 3845124,
               "known_for_department": "Art",
               "name": "Noriyoshi Doi",
-              "original_name": "Noriyoshi Doi",
-              "popularity": 0.409,
+              "original_name": "土井則良",
+              "popularity": 0.7155,
               "profile_path": null
             },
             {
@@ -940,7 +869,7 @@ object TMDBResponseMockups {
               "known_for_department": "Art",
               "name": "Katsuke Okamura",
               "original_name": "岡村勝介",
-              "popularity": 1.306,
+              "popularity": 0.5172,
               "profile_path": null
             },
             {
@@ -948,25 +877,12 @@ object TMDBResponseMockups {
               "department": "Visual Effects",
               "credit_id": "64cab0919ee0ef00e490e071",
               "adult": false,
-              "gender": 2,
+              "gender": 1,
               "id": 2823958,
               "known_for_department": "Visual Effects",
               "name": "Kim Bo-min",
-              "original_name": "Kim Bo-min",
-              "popularity": 1.58,
-              "profile_path": null
-            },
-            {
-              "job": "Series Composition",
-              "department": "Writing",
-              "credit_id": "65b68e0e2faf4d0163dd26d3",
-              "adult": false,
-              "gender": 2,
-              "id": 201835,
-              "known_for_department": "Writing",
-              "name": "Junki Takegami",
-              "original_name": "武上純希",
-              "popularity": 14.147,
+              "original_name": "김보민",
+              "popularity": 0.9159,
               "profile_path": null
             },
             {
@@ -979,7 +895,20 @@ object TMDBResponseMockups {
               "known_for_department": "Writing",
               "name": "Satoru Nishizono",
               "original_name": "西園悟",
-              "popularity": 7.38,
+              "popularity": 0.9666,
+              "profile_path": null
+            },
+            {
+              "job": "Series Composition",
+              "department": "Writing",
+              "credit_id": "65b68e0e2faf4d0163dd26d3",
+              "adult": false,
+              "gender": 2,
+              "id": 201835,
+              "known_for_department": "Writing",
+              "name": "Junki Takegami",
+              "original_name": "武上純希",
+              "popularity": 1.8814,
               "profile_path": null
             },
             {
@@ -991,8 +920,8 @@ object TMDBResponseMockups {
               "id": 555546,
               "known_for_department": "Art",
               "name": "Shigenori Takada",
-              "original_name": "Shigenori Takada",
-              "popularity": 2.692,
+              "original_name": "高田茂祝",
+              "popularity": 0.8427,
               "profile_path": null
             },
             {
@@ -1004,22 +933,51 @@ object TMDBResponseMockups {
               "id": 555546,
               "known_for_department": "Art",
               "name": "Shigenori Takada",
-              "original_name": "Shigenori Takada",
-              "popularity": 2.692,
+              "original_name": "高田茂祝",
+              "popularity": 0.8427,
+              "profile_path": null
+            },
+            {
+              "job": "Compositing Artist",
+              "department": "Visual Effects",
+              "credit_id": "67cbd7fd2fe71b8c45f5895b",
+              "adult": false,
+              "gender": 0,
+              "id": 3798296,
+              "known_for_department": "Visual Effects",
+              "name": "Anna Torii",
+              "original_name": "Anna Torii",
+              "popularity": 0.1499,
+              "profile_path": null
+            },
+            {
+              "job": "Compositing Artist",
+              "department": "Visual Effects",
+              "credit_id": "67d5f1f324b7ebc3767bbf77",
+              "adult": false,
+              "gender": 1,
+              "id": 3762363,
+              "known_for_department": "Visual Effects",
+              "name": "Yuka Nakatani",
+              "original_name": "中谷友香",
+              "popularity": 0.1719,
+              "profile_path": null
+            },
+            {
+              "job": "Compositing Artist",
+              "department": "Visual Effects",
+              "credit_id": "67d5f1fc24b7ebc3767bbf88",
+              "adult": false,
+              "gender": 1,
+              "id": 3769070,
+              "known_for_department": "Visual Effects",
+              "name": "Yoshiko Shimizu",
+              "original_name": "清水佳子",
+              "popularity": 0.3666,
               "profile_path": null
             }
           ],
-          "episode_number": 1,
-          "guest_stars": [],
-          "name": "Homecoming",
-          "overview": "A figure passes through the gates. It's an older Naruto, who has returned from a long training journey with Jiraiya. Naruto Uzumaki is back!",
-          "id": 761472,
-          "production_code": "",
-          "runtime": 23,
-          "season_number": 1,
-          "still_path": "/lFg0YnHI7sJkPSv38a8ctE96sqr.jpg",
-          "vote_average": 7.8,
-          "vote_count": 8
+          "guest_stars": []
         }
     """.trimIndent()
 
@@ -1036,33 +994,55 @@ object TMDBResponseMockups {
           "id": "372058",
           "translations": [
             {
-              "iso_639_1": "en",
               "iso_3166_1": "US",
+              "iso_639_1": "en",
               "name": "English",
               "english_name": "English",
               "data": {
-                "name": "Your Name.",
-                "overview": "High schoolers Mitsuha and Taki are complete strangers living separate lives."
+                "homepage": "https://gkids.com/films/your-name",
+                "overview": "High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other.",
+                "runtime": 106,
+                "tagline": "Separated by distance, connected by fate.",
+                "title": "Your Name."
               }
             },
             {
-              "iso_639_1": "fr",
               "iso_3166_1": "FR",
-              "name": "Français",
+              "iso_639_1": "fr",
+              "name": "français",
               "english_name": "French",
               "data": {
-                "name": "Your Name.",
-                "overview": "Mitsuha, une lycéenne, rêve de quitter sa vie à la campagne pour découvrir la vie trépidante de Tokyo."
+                "homepage": "",
+                "overview": "Mitsuha est une lycéenne, la fille du maire d'une petite ville nichée entre les montagnes. Vivant avec sa petite sœur et sa grand-mère, c'est une demoiselle franche qui n'hésite pas à dire qu'elle n'a pas envie de participer aux rituels shinto, ou d'aider son père dans ses campagnes électorales. En fait, elle rêve de pouvoir quitter cette ville où elle s'ennuie, pour partir tenter sa chance à la capitale. Taki est un lycéen, un tokyoïte qui travaille à mi-temps dans un restaurant italien, tout en aspirant à des études d'architecture ou dans les Beaux-Arts. Chaque nuit, il fait un rêve étrange, où il devient… une lycéenne campagnarde, vivant dans une petite ville entre les montagnes.  Quel secret se cache derrière ces rêves mutuels, qui unissent ces deux êtres qui ne se sont jamais rencontrés ?",
+                "runtime": 107,
+                "tagline": "C'était comme une séquence d'un rêve. Ni plus, ni moins qu'une vue absolument sublime.",
+                "title": "Your Name."
               }
             },
             {
-              "iso_639_1": "ja",
               "iso_3166_1": "JP",
+              "iso_639_1": "ja",
               "name": "日本語",
               "english_name": "Japanese",
               "data": {
-                "name": "君の名は。",
-                "overview": "千年ぶりとなる彗星の来訪を一か月後に控えた日本。"
+                "homepage": "http://www.kiminona.com",
+                "overview": "1,000年に1度のすい星来訪が、1か月後に迫る日本。山々に囲まれた田舎町に住む女子高生の三葉は、町長である父の選挙運動や、家系の神社の風習などに鬱屈（うっくつ）していた。それゆえに都会への憧れを強く持っていたが、ある日彼女は自分が都会に暮らしている少年になった夢を見る。夢では東京での生活を楽しみながらも、その不思議な感覚に困惑する三葉。一方、東京在住の男子高校生・瀧も自分が田舎町に生活する少女になった夢を見る。やがて、その奇妙な夢を通じて彼らは引き合うようになっていくが……。",
+                "runtime": 107,
+                "tagline": "まだ会ったことのない君を、探している。",
+                "title": ""
+              }
+            },
+            {
+              "iso_3166_1": "CA",
+              "iso_639_1": "fr",
+              "name": "français",
+              "english_name": "French",
+              "data": {
+                "homepage": "",
+                "overview": "Mitsuha est une lycéenne, la fille du maire d'une petite ville nichée entre les montagnes. Vivant avec sa petite sœur et sa grand-mère, c'est une demoiselle franche qui n'hésite pas à dire qu'elle n'a pas envie de participer aux rituels shinto, ou d'aider son père dans ses campagnes électorales. En fait, elle rêve de pouvoir quitter cette ville où elle s'ennuie, pour partir tenter sa chance à la capitale. Taki est un lycéen, un tokyoïte qui travaille à mi-temps dans un restaurant italien, tout en aspirant à des études d'architecture ou dans les Beaux-Arts. Chaque nuit, il fait un rêve étrange, où il devient... une lycéenne campagnarde, vivant dans une petite ville entre les montagnes. Quel secret se cache derrière ces rêves mutuels, qui unissent ces deux êtres qui ne se sont jamais rencontrés ?",
+                "runtime": 0,
+                "tagline": "",
+                "title": ""
               }
             }
           ]
@@ -1073,30 +1053,102 @@ object TMDBResponseMockups {
         {
           "id": 372058,
           "backdrops": [
-            { "aspect_ratio": 1.778, "height": 1080, "width": 1920, "iso_639_1": null, "file_path": "/backdrop1.jpg", "vote_average": 5.3, "vote_count": 10 },
-            { "aspect_ratio": 1.778, "height": 1080, "width": 1920, "iso_639_1": "ja", "file_path": "/backdrop2.jpg", "vote_average": 5.9, "vote_count": 4 }
+            {
+              "aspect_ratio": 1.778,
+              "height": 2160,
+              "iso_3166_1": null,
+              "iso_639_1": null,
+              "file_path": "/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg",
+              "vote_average": 6.438,
+              "vote_count": 24,
+              "width": 3840
+            },
+            {
+              "aspect_ratio": 1.778,
+              "height": 1152,
+              "iso_3166_1": null,
+              "iso_639_1": null,
+              "file_path": "/8x9iKH8kWA0zdkgNdpAew7OstYe.jpg",
+              "vote_average": 6.2,
+              "vote_count": 10,
+              "width": 2048
+            }
           ],
           "logos": [
-            { "aspect_ratio": 3.0, "height": 200, "width": 600, "iso_639_1": "en", "file_path": "/logo1.png", "vote_average": 7.0, "vote_count": 2 }
+            {
+              "aspect_ratio": 9.467,
+              "height": 135,
+              "iso_3166_1": "US",
+              "iso_639_1": "en",
+              "file_path": "/zKI7UKmsB5ywy6Rjs3wWvBfhafJ.png",
+              "vote_average": 6.722,
+              "vote_count": 6,
+              "width": 1278
+            }
           ],
           "posters": [
-            { "aspect_ratio": 0.667, "height": 3000, "width": 2000, "iso_639_1": "en", "file_path": "/poster1.jpg", "vote_average": 5.5, "vote_count": 8 }
+            {
+              "aspect_ratio": 0.667,
+              "height": 3000,
+              "iso_3166_1": "US",
+              "iso_639_1": "en",
+              "file_path": "/vfJFJPepRKapMd5G2ro7klIRysq.jpg",
+              "vote_average": 10.0,
+              "vote_count": 9,
+              "width": 2000
+            }
           ]
         }
     """.trimIndent()
 
     val showImages = """
         {
-          "id": 46260,
+          "id": 31910,
           "backdrops": [
-            { "aspect_ratio": 1.778, "height": 1080, "width": 1920, "iso_639_1": null, "file_path": "/showBackdrop1.jpg", "vote_average": 5.1, "vote_count": 6 }
+            {
+              "aspect_ratio": 1.778,
+              "height": 2160,
+              "iso_3166_1": null,
+              "iso_639_1": null,
+              "file_path": "/z0YhJvomqedHF85bplUJEotkN5l.jpg",
+              "vote_average": 4.722,
+              "vote_count": 9,
+              "width": 3840
+            }
           ],
           "logos": [
-            { "aspect_ratio": 3.0, "height": 200, "width": 600, "iso_639_1": "en", "file_path": "/showLogo1.png", "vote_average": 6.0, "vote_count": 2 }
+            {
+              "aspect_ratio": 1.931,
+              "height": 451,
+              "iso_3166_1": "US",
+              "iso_639_1": "en",
+              "file_path": "/5fHucuDcgj301sS7yicHVZNGqsT.svg",
+              "vote_average": 3.334,
+              "vote_count": 3,
+              "width": 871
+            }
           ],
           "posters": [
-            { "aspect_ratio": 0.667, "height": 3000, "width": 2000, "iso_639_1": "en", "file_path": "/showPoster1.jpg", "vote_average": 5.5, "vote_count": 8 },
-            { "aspect_ratio": 0.667, "height": 3000, "width": 2000, "iso_639_1": "ja", "file_path": "/showPoster2.jpg", "vote_average": 5.2, "vote_count": 3 }
+            {
+              "aspect_ratio": 0.659,
+              "height": 879,
+              "iso_3166_1": "US",
+              "iso_639_1": "en",
+              "file_path": "/kV27j3Nz4d5z8u6mN3EJw9RiLg2.jpg",
+              "vote_average": 7.362,
+              "vote_count": 18,
+              "width": 579
+            },
+            {
+              "aspect_ratio": 0.667,
+              "height": 1500,
+              "iso_3166_1": "US",
+              "iso_639_1": "en",
+              "file_path": "/71mASgFgSiPl9QUexVH8BubU0lD.jpg",
+              "vote_average": 7.05,
+              "vote_count": 10,
+              "width": 1000
+            }
           ]
         }
     """.trimIndent()

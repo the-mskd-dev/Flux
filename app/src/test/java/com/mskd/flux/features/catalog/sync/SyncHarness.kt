@@ -62,7 +62,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -76,13 +78,16 @@ internal class SyncHarness(tmdbToken: String = "test-token", tmdbMaxRequests: In
 
     companion object {
         const val DEVICE_ROOT = "content://media/external/video/"
-        const val FILE_DURATION = 42
+        val FILE_DURATION = 42.minutes.inWholeMilliseconds
     }
 
     val tmdb = FakeTmdb()
 
     /** Files whose duration cannot be read from the file. */
     val unreadableDurations = CopyOnWriteArrayList<String>()
+
+    /** Custom per-file durations in milliseconds, overriding [FILE_DURATION]. */
+    val fileDurations = ConcurrentHashMap<String, Long>()
 
     /** The device storage, always available. */
     val deviceStorage = FakeFilesDataSource(availableFiles = emptyList(), root = DEVICE_ROOT)
@@ -131,9 +136,9 @@ internal class SyncHarness(tmdbToken: String = "test-token", tmdbMaxRequests: In
                 single<SourcesRepository> { FakeSourcesRepository() }
                 single<GetFileDurationUseCase> {
                     object : GetFileDurationUseCase {
-                        override suspend fun invoke(file: UserFile): Int {
+                        override suspend fun invoke(file: UserFile): Long {
                             if (file.name in unreadableDurations) error("Cannot read ${file.name}")
-                            return FILE_DURATION
+                            return fileDurations[file.name] ?: FILE_DURATION
                         }
                     }
                 }

@@ -32,6 +32,7 @@ import com.mskd.flux.features.player.fake.spannedText
 import com.mskd.flux.features.player.fake.stubSpannedStringValueOf
 import com.mskd.flux.features.player.fake.styleSpan
 import com.mskd.flux.features.player.fake.underlineSpan
+import com.mskd.flux.utils.extensions.minToMs
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.external_subtitle
 import flux.shared.generated.resources.season_and_episode
@@ -436,7 +437,7 @@ class AndroidPlayerManagerTest : FunSpec({
             description = "",
             voteAverage = 8f,
             voteCount = 10,
-            duration = 120,
+            duration = 120.minToMs,
             currentTime = 5_000L,
             file = UserFile(
                 name = "Episode01.mkv",

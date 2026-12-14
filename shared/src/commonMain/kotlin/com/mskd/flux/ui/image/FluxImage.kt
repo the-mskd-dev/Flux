@@ -90,6 +90,7 @@ fun FluxImage(
     media: Media,
     contentScale: ContentScale = ContentScale.Crop,
     contentDescription: String,
+    placeholder: Painter? = Image.placeholder,
     videoFrame: Boolean = false,
 ) {
 
@@ -116,8 +117,8 @@ fun FluxImage(
                 .crossfade(true)
                 .build(),
             contentScale = contentScale,
-            placeholder = Image.placeholder,
-            error = Image.error,
+            placeholder = placeholder,
+            error = placeholder,
             contentDescription = contentDescription
         )
     }

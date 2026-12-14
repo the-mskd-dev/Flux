@@ -29,7 +29,7 @@ object Text {
     object Style {
 
         @Composable
-        fun topbarTitle() = MaterialTheme.typography.headlineSmall
+        fun topbarTitle() = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
         @Composable
         fun mainTitle() = LocalEmphasizedTypography.current.displaySmall
         @Composable
@@ -47,15 +47,25 @@ object Text {
         @Composable
         fun listSection() = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
         @Composable
-        fun listTitle() = MaterialTheme.typography.bodyLarge
+        fun listTitle() = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.W500)
         @Composable
         fun listBody() = MaterialTheme.typography.bodyMedium
         @Composable
-        fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum")
+        fun dialogTitle() = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.W500)
+        @Composable
+        fun dialogBody() = MaterialTheme.typography.bodyMedium
+        @Composable
+        fun buttonDefault() = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum").copy(fontWeight = FontWeight.W500)
         @Composable
         fun buttonNavigationBarItem() = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.W500)
         @Composable
         fun buttonChip() = MaterialTheme.typography.bodyMedium
+
+        @Composable
+        fun labelMedium() = MaterialTheme.typography.labelMedium
+
+        @Composable
+        fun labelSmall() = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.W300)
 
     }
 
@@ -496,6 +506,77 @@ object Text {
 
     }
 
+    object Dialog {
+
+        @Composable
+        fun Title(
+            text: String?,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+            textAlign: TextAlign? = null,
+            overflow: TextOverflow = TextOverflow.Clip,
+            maxLines: Int = Int.MAX_VALUE,
+            minLines: Int = 1,
+        ) {
+
+            if (text.isNullOrBlank())
+                return
+
+            val style = Style.dialogTitle()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                text = text,
+                color = textColor,
+                modifier = modifier,
+                textAlign = textAlign,
+                overflow = overflow,
+                maxLines = maxLines,
+                minLines = minLines,
+                style = style,
+            )
+
+        }
+
+        @Composable
+        fun Body(
+            text: String?,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+            autoSize: TextAutoSize? = null,
+            fontStyle: FontStyle? = null,
+            textDecoration: TextDecoration? = null,
+            textAlign: TextAlign? = null,
+            overflow: TextOverflow = TextOverflow.Clip,
+            maxLines: Int = Int.MAX_VALUE,
+            minLines: Int = 1,
+            allowEmpty: Boolean = false
+        ) {
+
+            if (text.isNullOrBlank() && !allowEmpty)
+                return
+
+            val style = Style.dialogBody()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                text = text.orEmpty(),
+                color = textColor,
+                modifier = modifier,
+                autoSize = autoSize,
+                fontStyle = fontStyle,
+                textDecoration = textDecoration,
+                textAlign = textAlign,
+                overflow = overflow,
+                maxLines = maxLines,
+                minLines = minLines,
+                style = style,
+            )
+
+        }
+
+    }
+
     object Button {
 
         @Composable
@@ -546,6 +627,52 @@ object Text {
         ) {
 
             val style = Style.buttonChip()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                modifier = modifier,
+                text = text,
+                color = textColor,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+        }
+
+    }
+
+    object Label {
+
+        @Composable
+        fun Medium(
+            text: String,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+        ) {
+
+            val style = Style.labelMedium()
+            val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+
+            Text(
+                modifier = modifier,
+                text = text,
+                color = textColor,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+        }
+
+        @Composable
+        fun Small(
+            text: String,
+            modifier: Modifier = Modifier,
+            color: Color = Color.Unspecified,
+        ) {
+
+            val style = Style.labelSmall()
             val textColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
 
             Text(

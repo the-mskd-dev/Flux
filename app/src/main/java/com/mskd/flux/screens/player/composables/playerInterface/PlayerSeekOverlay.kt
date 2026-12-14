@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.constraintlayout.compose.layoutId
 import com.mskd.flux.features.player.presentation.SeekOverlay
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.LandscapePreview
+import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
@@ -182,7 +182,7 @@ fun PlayerSeekOverlayText(amount: String?) {
 
 }
 
-@LandscapePreview
+@FluxPreview
 @Composable
 fun PlayerSeekOverlay_Preview() {
     FluxTheme {

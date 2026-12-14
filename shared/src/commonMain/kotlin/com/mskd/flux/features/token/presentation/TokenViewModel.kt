@@ -16,7 +16,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TokenViewModel(
-    fromSetup: Boolean,
+    private val fromSetup: Boolean,
+    canGoBack: Boolean = !fromSetup,
     private val tokenDataStore: TokenDataStore,
     private val saveTokenAndSyncUseCase: SaveTokenAndSyncUseCase,
     private val appInfo: AppInfo
@@ -25,7 +26,7 @@ class TokenViewModel(
     private val _event = MutableSharedFlow<TokenEvent>()
     val event = _event.asSharedFlow()
 
-    private val _uiState = MutableStateFlow(TokenUiState(showBackButton = !fromSetup))
+    private val _uiState = MutableStateFlow(TokenUiState(fromSetup = fromSetup, showBackButton = canGoBack))
     val uiState: StateFlow<TokenUiState> = _uiState.asStateFlow()
 
     init {
@@ -62,14 +63,16 @@ class TokenViewModel(
 
         when (authenticateResult) {
             AuthenticateResult.SUCCESS -> {
-                if (_uiState.value.showBackButton) {
+                if (fromSetup) {
+                    onNextTap()
+                } else {
                     _uiState.update {
                         it.copy(
                             message = TokenMessage.Success,
                             isLoading = false
                         )
                     }
-                } else onNextTap()
+                }
             }
             AuthenticateResult.FAILURE -> {
                 _uiState.update {

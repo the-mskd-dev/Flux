@@ -1,0 +1,250 @@
+package com.mskd.flux.features.sources.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mskd.flux.core.model.core.State
+import com.mskd.flux.features.sources.presentation.SourcesContent
+import com.mskd.flux.features.sources.presentation.SourcesEvent
+import com.mskd.flux.features.sources.presentation.SourcesIntent
+import com.mskd.flux.features.sources.presentation.SourcesViewModel
+import com.mskd.flux.features.sources.ui.items.CustomSourceItem
+import com.mskd.flux.mockups.FilesMockups
+import com.mskd.flux.navigation.domain.Route
+import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.components.ErrorScreen
+import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.components.InfoTag
+import com.mskd.flux.ui.components.LoadingScreen
+import com.mskd.flux.ui.components.buttons.FluxButton
+import com.mskd.flux.ui.global.BackGesture
+import com.mskd.flux.ui.plus
+import com.mskd.flux.ui.text.Text
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.add_source
+import flux.shared.generated.resources.folder_deleted
+import flux.shared.generated.resources.ic_add
+import flux.shared.generated.resources.ic_shield
+import flux.shared.generated.resources.next
+import flux.shared.generated.resources.oups_an_error_occured
+import flux.shared.generated.resources.setup_sources_privacy
+import flux.shared.generated.resources.sources
+import flux.shared.generated.resources.undo
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+@Composable
+fun SourcesScreen(
+    navigate: (Route) -> Unit,
+    onBack: () -> Unit,
+    fromSetup: Boolean,
+    viewModel: SourcesViewModel = koinViewModel(parameters = { parametersOf(fromSetup) })
+) {
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    BackGesture {
+        viewModel.handleIntent(SourcesIntent.OnBackTap)
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.event.collect { event ->
+            when (event) {
+                SourcesEvent.BackToPreviousScreen -> onBack()
+                SourcesEvent.NavigateToCatalog -> navigate(Route.Catalog)
+                SourcesEvent.NavigateToToken -> navigate(Route.Token(fromSetup = true, canGoBack = true))
+            }
+        }
+    }
+
+    AnimatedContent(
+        targetState = uiState.state,
+        label = "SourcesScreenState",
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        contentKey = { state ->
+            when (state) {
+                is State.Loading -> "loading"
+                is State.Error -> "error"
+                is State.Content -> "content"
+            }
+        }
+    ) { state ->
+
+        when (state) {
+            State.Loading -> LoadingScreen()
+            is State.Error -> {
+                ErrorScreen(
+                    message = stringResource(Res.string.oups_an_error_occured),
+                    onBackButtonClick = { viewModel.handleIntent(SourcesIntent.OnBackTap) }
+                )
+            }
+            is State.Content<SourcesContent> -> {
+
+                SourcesScreenContent(
+                    content = state.content,
+                    snackbarHostState = snackbarHostState,
+                    sendIntent = { viewModel.handleIntent(intent = it) }
+                )
+
+            }
+        }
+
+    }
+
+}
+
+@Composable
+fun SourcesScreenContent(
+    content: SourcesContent,
+    snackbarHostState: SnackbarHostState? = null,
+    sendIntent: (SourcesIntent) -> Unit
+) {
+
+    val folderDeleted = stringResource(Res.string.folder_deleted)
+    val undo = stringResource(Res.string.undo)
+
+    LaunchedEffect(content.waitingDeleteFolder) {
+        if (content.waitingDeleteFolder != null) {
+            snackbarHostState?.showSnackbar(
+                message = folderDeleted,
+                actionLabel = undo,
+                duration = SnackbarDuration.Short
+            )?.let { result ->
+                when (result) {
+                    SnackbarResult.Dismissed -> sendIntent(SourcesIntent.FinalizeDelete)
+                    SnackbarResult.ActionPerformed -> sendIntent(SourcesIntent.UndoDelete)
+                }
+            }
+        }
+    }
+
+    FluxScaffold(
+        title = stringResource(Res.string.sources),
+        onBackTap = { sendIntent(SourcesIntent.OnBackTap) },
+        showBackButton = true,
+        floatingActionButton = {
+            if (content.fromSetup) {
+                ExtendedFloatingActionButton(
+                    onClick = { sendIntent(SourcesIntent.OnNextTap) }
+                ) {
+                    Text.Button.Default(stringResource(Res.string.next))
+                }
+            }
+        },
+        snackbarHost = { snackbarHostState?.let { SnackbarHost(hostState = it) } }
+    ) { innerPadding ->
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .consumeWindowInsets(innerPadding),
+            contentPadding = innerPadding.plus(
+                bottom = if (content.fromSetup) 88.dp else Design.Space.large
+            ),
+        ) {
+
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Design.Space.medium)
+                        .padding(bottom = Design.Space.medium),
+                    contentAlignment = Alignment.Center
+                ) {
+                    InfoTag(
+                        painter = painterResource(Res.drawable.ic_shield),
+                        text = stringResource(Res.string.setup_sources_privacy),
+                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                }
+            }
+
+            item {
+                SystemSourcesCard(
+                    systemFoldersEnabled = content.systemFoldersEnabled,
+                    sendIntent = sendIntent
+                )
+            }
+
+            item {
+                FluxButton(
+                    modifier = Modifier
+                        .padding(top = Design.Space.large, bottom = Design.Space.small)
+                        .padding(horizontal = Design.Space.medium),
+                    icon = painterResource(Res.drawable.ic_add),
+                    text = stringResource(Res.string.add_source),
+                    onClick = { sendIntent(SourcesIntent.OpenFolderSelection) }
+                )
+            }
+
+            val folders = content.folders.filterNot { it.path == content.waitingDeleteFolder?.path }
+            itemsIndexed(
+                items = folders,
+                key = { _, folder -> folder.path },
+            ) { index, folder ->
+
+                CustomSourceItem(
+                    modifier = Modifier
+                        .animateItem()
+                        .fillMaxSize(),
+                    folder = folder,
+                    index = index,
+                    lastIndex = folders.lastIndex,
+                    onDelete = { sendIntent(SourcesIntent.Delete(folder)) }
+                )
+
+                if (index != folders.lastIndex)
+                    Spacer(Modifier.height(Design.Space.listItem))
+
+            }
+
+        }
+
+    }
+
+}
+
+@Composable
+@FluxPreview
+fun SourcesScreenContent_Preview() {
+    FluxThemePreview {
+        SourcesScreenContent(
+            content = SourcesContent(
+                folders = FilesMockups.userFolders,
+                fromSetup = true
+            )
+        ) { }
+    }
+}

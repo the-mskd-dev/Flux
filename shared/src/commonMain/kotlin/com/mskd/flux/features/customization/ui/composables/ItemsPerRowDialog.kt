@@ -14,8 +14,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.validate
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ItemsPerRowDialog(
@@ -30,7 +34,10 @@ fun ItemsPerRowDialog(
 
     FluxDialog(
         onDismiss = onDismiss,
-        onValidate = { onValidate(currentValue) },
+        validate = ButtonEntry(
+            text = stringResource(Res.string.validate),
+            action = { onValidate(currentValue) }
+        ),
         title = title,
         content = {
 

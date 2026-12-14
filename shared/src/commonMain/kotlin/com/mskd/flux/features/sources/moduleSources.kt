@@ -42,6 +42,8 @@ val moduleSources = module {
             addSourceUseCase = get(),
             deleteSourceUseCase = get(),
             syncCatalogUseCase = get(),
+            permissionsManager = get(),
+            folderPicker = get(),
         )
     }
 

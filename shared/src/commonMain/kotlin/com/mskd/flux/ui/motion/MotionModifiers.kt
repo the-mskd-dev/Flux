@@ -40,10 +40,12 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrain
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-/** Press scale of expressive controls when held down. */
-const val PRESS_SCALE = 0.85f
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Observes press, release, and cancellation on this modifier without consuming pointer events.
@@ -131,9 +133,10 @@ internal fun Modifier.observeExpressivePress(
 fun Modifier.expressivePress(
     enabled: Boolean = true,
     interactionSource: InteractionSource? = null,
-    pressedScale: Float = PRESS_SCALE,
+    pressedScale: Float = Motion.PRESSED_SCALE,
     spring: FluxSpring = Motion.press
 ): Modifier {
+    if (!Motion.expressiveBounceEnabled) return this
 
     var isPressed by remember { mutableStateOf(false) }
 
@@ -168,9 +171,11 @@ fun Modifier.expressivePress(
 fun Modifier.expressiveBounceOnChange(
     state: Any?,
     enabled: Boolean = true,
-    pressedScale: Float = PRESS_SCALE,
+    pressedScale: Float = Motion.PRESSED_SCALE,
     animationSpec: FiniteAnimationSpec<Float> = Motion.slowEffects()
 ): Modifier {
+    if (!Motion.expressiveBounceEnabled) return this
+
     val bounceScale = remember { Animatable(1f) }
     var previousState by remember { mutableStateOf(state) }
     val currentEnabled by rememberUpdatedState(enabled)
@@ -367,6 +372,234 @@ private class ExpressiveContentSizeNode(
             )
             // alignment.align already accounts for layoutDirection.
             placeable.place(offset)
+        }
+    }
+}
+
+private const val SIZE_BOUNCE_SCALE_PEAK = -0.03f
+
+/** Compose's default threshold (0.01) would cut the subtle scale rebound short. */
+private const val SIZE_BOUNCE_VISIBILITY_THRESHOLD = 0.001f
+
+private const val SIZE_BOUNCE_START_THRESHOLD_PX = 8
+private const val SIZE_BOUNCE_REVERSAL_MIN_PX = 24
+private const val SIZE_BOUNCE_REVERSAL_EXCURSION_RATIO = 0.25f
+private val SIZE_BOUNCE_SETTLE_DELAY = 120.milliseconds
+
+/**
+ * Drives a spring-impulse scale bounce whenever a layout starts changing size or reverses direction mid-resize.
+ *
+ * The first [onSizeMeasured] call records the baseline size without bouncing; continuous multi-frame animations
+ * (such as `AnimatedVisibility` or [expressiveContentSize]) trigger a single bounce at onset rather than on
+ * every frame, while ignoring tiny rounding jitter and spring-overshoot pullbacks.
+ */
+class ExpressiveSizeBounceState(
+    private val scope: CoroutineScope,
+    var spring: FluxSpring = Motion.Expressive.sizeBounce,
+    var scalePeak: Float = SIZE_BOUNCE_SCALE_PEAK,
+) {
+    private val scaleDelta = Animatable(0f)
+    private var lastSize: IntSize = InvalidSize
+    private var anchorSize: IntSize = InvalidSize
+    private var activeDirection: Int = 0
+    private var peakExcursionPx: Int = 0
+    private var oppositeAccumulatedPx: Int = 0
+    private var settleJob: Job? = null
+    private var bounceJob: Job? = null
+
+    val scale: Float
+        get() = 1f + scaleDelta.value
+
+    fun onSizeMeasured(measuredSize: IntSize) {
+        if (lastSize == InvalidSize) {
+            lastSize = measuredSize
+            anchorSize = measuredSize
+            return
+        }
+
+        if (measuredSize == lastSize) return
+
+        val stepDeltaH = measuredSize.height - lastSize.height
+        val stepDeltaW = measuredSize.width - lastSize.width
+        lastSize = measuredSize
+
+        if (activeDirection == 0) {
+            val totalDeltaH = measuredSize.height - anchorSize.height
+            val totalDeltaW = measuredSize.width - anchorSize.width
+            val dominantTotal = if (abs(totalDeltaH) >= abs(totalDeltaW)) totalDeltaH else totalDeltaW
+            if (abs(dominantTotal) >= SIZE_BOUNCE_START_THRESHOLD_PX) {
+                activeDirection = if (dominantTotal > 0) 1 else -1
+                peakExcursionPx = abs(dominantTotal)
+                oppositeAccumulatedPx = 0
+                triggerBounce()
+                scheduleSettle()
+            }
+        } else {
+            val dominantStep = if (abs(stepDeltaH) >= abs(stepDeltaW)) stepDeltaH else stepDeltaW
+            val stepSign = when {
+                dominantStep > 0 -> 1
+                dominantStep < 0 -> -1
+                else -> 0
+            }
+            if (stepSign == -activeDirection) {
+                oppositeAccumulatedPx += abs(dominantStep)
+                val reversalThreshold = max(
+                    SIZE_BOUNCE_REVERSAL_MIN_PX,
+                    (peakExcursionPx * SIZE_BOUNCE_REVERSAL_EXCURSION_RATIO).toInt()
+                )
+                if (oppositeAccumulatedPx >= reversalThreshold) {
+                    activeDirection = stepSign
+                    peakExcursionPx = oppositeAccumulatedPx
+                    oppositeAccumulatedPx = 0
+                    triggerBounce()
+                }
+            } else if (stepSign == activeDirection) {
+                val totalDeltaH = measuredSize.height - anchorSize.height
+                val totalDeltaW = measuredSize.width - anchorSize.width
+                val dominantTotal = if (abs(totalDeltaH) >= abs(totalDeltaW)) totalDeltaH else totalDeltaW
+                peakExcursionPx = max(peakExcursionPx, abs(dominantTotal))
+                oppositeAccumulatedPx = 0
+            }
+            scheduleSettle()
+        }
+    }
+
+    private fun triggerBounce() {
+        val currentSpring = spring
+        val peak = scalePeak
+        bounceJob = scope.launch {
+            scaleDelta.animateTo(
+                targetValue = 0f,
+                animationSpec = currentSpring.toSpec(visibilityThreshold = SIZE_BOUNCE_VISIBILITY_THRESHOLD),
+                initialVelocity = scaleDelta.velocity + currentSpring.impulseVelocity(peak)
+            )
+        }
+    }
+
+    private fun scheduleSettle() {
+        settleJob?.cancel()
+        settleJob = scope.launch {
+            delay(SIZE_BOUNCE_SETTLE_DELAY)
+            activeDirection = 0
+            peakExcursionPx = 0
+            oppositeAccumulatedPx = 0
+            anchorSize = lastSize
+        }
+    }
+
+    fun reset() {
+        settleJob?.cancel()
+        settleJob = null
+        bounceJob?.cancel()
+        bounceJob = null
+        lastSize = InvalidSize
+        anchorSize = InvalidSize
+        activeDirection = 0
+        peakExcursionPx = 0
+        oppositeAccumulatedPx = 0
+    }
+}
+
+/**
+ * Plays a gentle, slow spring-impulse bounce whenever this layout changes size after initial measurement.
+ *
+ * Applied in the graphics layer phase only via `placeWithLayer`, so the animation never recomposes the caller.
+ */
+fun Modifier.expressiveBounceOnSizeChange(
+    spring: FluxSpring? = null,
+    scalePeak: Float = SIZE_BOUNCE_SCALE_PEAK,
+): Modifier = this then ExpressiveSizeBounceElement(
+    spring = spring,
+    scalePeak = scalePeak,
+)
+
+private data class ExpressiveSizeBounceElement(
+    val spring: FluxSpring?,
+    val scalePeak: Float,
+) : ModifierNodeElement<ExpressiveSizeBounceNode>() {
+
+    override fun create(): ExpressiveSizeBounceNode = ExpressiveSizeBounceNode(
+        spring = spring,
+        scalePeak = scalePeak,
+    )
+
+    override fun update(node: ExpressiveSizeBounceNode) {
+        node.spring = spring
+        node.scalePeak = scalePeak
+        node.state?.let {
+            if (node.isAttached) {
+                it.spring = node.resolveSpring()
+            } else if (spring != null) {
+                it.spring = spring
+            }
+            it.scalePeak = scalePeak
+        }
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "expressiveBounceOnSizeChange"
+        properties["spring"] = spring
+        properties["scalePeak"] = scalePeak
+    }
+}
+
+private class ExpressiveSizeBounceNode(
+    var spring: FluxSpring?,
+    var scalePeak: Float,
+) : LayoutModifierNode, CompositionLocalConsumerModifierNode, Modifier.Node() {
+
+    var state: ExpressiveSizeBounceState? = null
+
+    fun resolveSpring(): FluxSpring = spring ?: currentValueOf(LocalFluxMotionScheme).sizeBounce
+
+    private fun isExpressiveBounceEnabled(): Boolean =
+        currentValueOf(LocalFluxMotionScheme).expressiveBounceEnabled
+
+    override fun onReset() {
+        state?.reset()
+        state = null
+    }
+
+    override fun onDetach() {
+        state?.reset()
+        state = null
+    }
+
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints
+    ): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        val measuredSize = IntSize(placeable.width, placeable.height)
+
+        if (isLookingAhead || !isExpressiveBounceEnabled()) {
+            if (!isLookingAhead) {
+                state?.reset()
+                state = null
+            }
+            return layout(measuredSize.width, measuredSize.height) {
+                placeable.place(0, 0)
+            }
+        }
+
+        val resolvedSpring = resolveSpring()
+        val animState = state?.also {
+            it.spring = resolvedSpring
+            it.scalePeak = scalePeak
+        } ?: ExpressiveSizeBounceState(
+            scope = coroutineScope,
+            spring = resolvedSpring,
+            scalePeak = scalePeak,
+        ).also { state = it }
+
+        animState.onSizeMeasured(measuredSize)
+
+        return layout(measuredSize.width, measuredSize.height) {
+            placeable.placeWithLayer(0, 0) {
+                val scale = animState.scale
+                scaleX = scale
+                scaleY = scale
+            }
         }
     }
 }

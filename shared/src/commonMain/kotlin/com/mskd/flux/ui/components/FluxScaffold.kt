@@ -16,8 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -32,9 +30,11 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.blur.ProgressiveBlur
 import com.mskd.flux.ui.blurBackground
 import com.mskd.flux.ui.blurForeground
-import com.mskd.flux.ui.global.animateAlphaState
+import com.mskd.flux.ui.components.buttons.ScaffoldButton
+import com.mskd.flux.ui.motion.animateAlphaState
 import com.mskd.flux.ui.text.Text
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -77,7 +77,7 @@ fun FluxScaffold(
                 modifier = Modifier.blurForeground(
                     state = hazeState,
                     alpha = animatedAlpha,
-                    progressive = true
+                    progressive = ProgressiveBlur.TO_BOTTOM
                 ),
                 title = title,
                 titleGraphicsLayer = { alpha = if (animatedTitle) animatedAlpha else 1f },
@@ -128,18 +128,15 @@ fun FluxTopAppBar(
         actions = actions,
         navigationIcon = {
             onBackTap?.let {
-                IconButton(
+                ScaffoldButton(
                     onClick = { it() },
-                    content = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "back button"
-                        )
-                    }
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "back button"
                 )
             }
         },
         scrollBehavior = scrollBehavior,
+        contentPadding = PaddingValues(horizontal = Design.Space.medium),
         windowInsets = fluxSafeSystemInsets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     )
 

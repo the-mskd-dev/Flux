@@ -5,6 +5,7 @@ import com.mskd.flux.core.model.artwork.ContentType
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.features.history.data.model.HistoryEntity
 import com.mskd.flux.features.identification.domain.model.IdentificationSource
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -17,8 +18,8 @@ class UnknownManualIdentificationBehaviourTest : FunSpec({
 
     lateinit var harness: SyncHarness
 
-    val breakingBad = 1396L
-    val inception = Artwork(id = 27205, title = "Inception", type = ContentType.MOVIE)
+    val narutoShippuden = 31910L
+    val yourName = Artwork(id = 372058, title = "Your Name.", type = ContentType.MOVIE)
     val forgottenTale = Artwork(id = 990002, title = "Forgotten Tale", type = ContentType.MOVIE)
     val lostPages = Artwork(id = 990003, title = "Lost Pages", type = ContentType.SHOW)
     val lostPagesS01E01 = 70011L
@@ -49,7 +50,7 @@ class UnknownManualIdentificationBehaviourTest : FunSpec({
         artwork.isManuallyIdentified shouldBe true
         val movie = harness.catalog.getMovie(artworkId = forgottenTale.id)!!
         movie.artworkId shouldBe forgottenTale.id
-        movie.duration shouldBe 95
+        movie.duration shouldBe 95.minToMs
         movie.file.name shouldBe "Mystery Clip.mkv"
         movie.status shouldBe Status.IS_WATCHING
         movie.currentTime shouldBe 1234L
@@ -640,7 +641,7 @@ class UnknownManualIdentificationBehaviourTest : FunSpec({
         // When
         val result = harness.identifyManually(
             source = IdentificationSource.UnknownMedia(media = stale),
-            target = inception,
+            target = yourName,
         )
 
         // Then
@@ -653,9 +654,9 @@ class UnknownManualIdentificationBehaviourTest : FunSpec({
     test("a known Episode cannot be identified as an UnknownMedia source") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
         harness.lightSync()
-        val knownEpisode = harness.catalog.getEpisodes(artworkId = breakingBad).single()
+        val knownEpisode = harness.catalog.getEpisodes(artworkId = narutoShippuden).single()
 
         // When
         val result = harness.identifyManually(
@@ -665,8 +666,8 @@ class UnknownManualIdentificationBehaviourTest : FunSpec({
 
         // Then
         result.isFailure shouldBe true
-        harness.catalog.getArtworks(includePrivates = true).map { it.id } shouldBe listOf(breakingBad)
-        harness.catalog.getArtwork(artworkId = breakingBad)?.isManuallyIdentified shouldBe false
+        harness.catalog.getArtworks(includePrivates = true).map { it.id } shouldBe listOf(narutoShippuden)
+        harness.catalog.getArtwork(artworkId = narutoShippuden)?.isManuallyIdentified shouldBe false
 
     }
 

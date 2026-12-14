@@ -8,7 +8,6 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.core.State
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
-import com.mskd.flux.features.artwork.presentation.ArtworkOverviewContent
 import com.mskd.flux.features.artwork.presentation.ArtworkViewModel
 import com.mskd.flux.features.catalog.domain.coordinator.CatalogSyncCoordinator
 import com.mskd.flux.features.player.domain.playback.PlaybackLaunch
@@ -20,14 +19,13 @@ import com.mskd.flux.system.FilesLauncher
 import com.mskd.flux.system.UrlLauncher
 import com.mskd.flux.utils.extensions.firstEpisodeToWatch
 import com.mskd.flux.utils.extensions.getPreviousEpisodesFor
-import kotlinx.collections.immutable.ImmutableSet
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -53,9 +51,7 @@ class SeasonViewModel(
 
     private data class UserState(
         val selectedEpisodeId: Long? = null,
-        val expandedEpisodeId: Long? = null,
-        val revealedEpisodeIds: Set<Long> = emptySet(),
-        val isOverviewRevealed: Boolean = false,
+        val revealedEpisodeId: Long? = null,
         val dialog: SeasonPageDialog? = null,
     )
 
@@ -64,7 +60,7 @@ class SeasonViewModel(
     private val _userState = MutableStateFlow(UserState())
 
     override val uiState: StateFlow<SeasonUiState> = combine(
-        observedArtwork,
+        observedArtwork.onEach(::ensureSelectedEpisode),
         settingsDataStore.flow,
         _userState,
     ) { artworkState, settings, userState ->
@@ -115,9 +111,9 @@ class SeasonViewModel(
             SeasonIntent.ResetProgress -> resetProgress()
 
             // Other
-            is SeasonIntent.ExpandEpisodeDescription -> _userState.update { it.copy(expandedEpisodeId = intent.episode.id) }
-            SeasonIntent.CollapseEpisodeDescription -> _userState.update { it.copy(expandedEpisodeId = null) }
-            is SeasonIntent.ToggleEpisodeSpoiler -> toggleEpisodeSpoiler(episode = intent.episode)
+            is SeasonIntent.SelectEpisode -> selectEpisode(episodeId = intent.episode.id)
+            SeasonIntent.SelectPreviousEpisode -> selectAdjacentEpisode(offset = -1)
+            SeasonIntent.SelectNextEpisode -> selectAdjacentEpisode(offset = 1)
             SeasonIntent.ToggleOverviewSpoiler -> toggleOverviewSpoiler()
         }
     }
@@ -126,25 +122,39 @@ class SeasonViewModel(
 
     //region Private Methods
 
+    private fun FullArtwork.FullShow.seasonEpisodes(): List<Episode> =
+        episodes.filter { it.season == season }.sortedBy { it.number }
+
+    /** Locks the initial episode selection on arrival (or recovers if the selected episode disappears). */
+    private fun ensureSelectedEpisode(artworkState: State<FullArtwork>) {
+        val fullShow = (artworkState as? State.Content)?.content as? FullArtwork.FullShow ?: return
+        val episodes = fullShow.seasonEpisodes()
+        if (episodes.any { it.id == _userState.value.selectedEpisodeId }) return
+        val initialEpisode = episodes.firstEpisodeToWatch() ?: return
+        _userState.update { state ->
+            if (episodes.any { it.id == state.selectedEpisodeId }) state
+            else state.copy(selectedEpisodeId = initialEpisode.id)
+        }
+    }
+
     private fun buildContent(
         fullShow: FullArtwork.FullShow,
         blurSpoilers: Boolean,
         userState: UserState,
     ): State<SeasonContent> {
 
-        val episodes = fullShow.episodes.filter { it.season == season }.sortedBy { it.number }
+        val episodes = fullShow.seasonEpisodes()
         val selectedEpisode = episodes.firstOrNull { it.id == userState.selectedEpisodeId }
             ?: episodes.firstEpisodeToWatch()
             ?: return State.Error()
 
-        val overview = resolveOverview(fullShow, episodes, selectedEpisode)
         val spoilerIds = resolveSpoilerEpisodeIds(episodes, blurSpoilers)
-        val readableIds = userState.revealedEpisodeIds + listOfNotNull(userState.expandedEpisodeId)
-        val blurredIds = (spoilerIds - readableIds).toImmutableSet()
+        val revealedId = userState.revealedEpisodeId?.takeIf { it == selectedEpisode.id }
+        val blurredIds = (if (revealedId != null) spoilerIds - revealedId else spoilerIds).toImmutableSet()
         // An Episode shown in ArtworkOverview shares its revealed state with the Episode itself.
-        val overviewEpisodeId = (overview as? ArtworkOverviewContent.EpisodeOverview)?.episode?.id
-        val isOverviewSpoiler = if (overviewEpisodeId != null) overviewEpisodeId in spoilerIds else isSeasonOverviewSpoiler(fullShow, episodes, blurSpoilers)
-        val isOverviewBlurred = if (overviewEpisodeId != null) overviewEpisodeId in blurredIds else isOverviewSpoiler && !userState.isOverviewRevealed
+        val overviewEpisodeId = selectedEpisode.id
+        val isOverviewSpoiler = overviewEpisodeId in spoilerIds
+        val isOverviewBlurred = overviewEpisodeId in blurredIds
 
         return State.Content(
             SeasonContent(
@@ -152,11 +162,8 @@ class SeasonViewModel(
                 season = season,
                 episodes = episodes.toImmutableList(),
                 selectedEpisode = selectedEpisode,
-                overview = overview,
                 isOverviewSpoiler = isOverviewSpoiler,
                 isOverviewBlurred = isOverviewBlurred,
-                expandedEpisodeId = userState.expandedEpisodeId,
-                spoilerEpisodeIds = spoilerIds,
                 blurredEpisodeIds = blurredIds,
                 isArtworkImageBlurred = selectedEpisode.id in blurredIds,
                 dialog = userState.dialog,
@@ -164,43 +171,18 @@ class SeasonViewModel(
         )
     }
 
-    /** Only a Season description whose Episode are all still to watch is a spoiler. */
-    private fun isSeasonOverviewSpoiler(fullShow: FullArtwork.FullShow, episodes: List<Episode>, blurSpoilers: Boolean): Boolean {
-        if (!blurSpoilers) return false
-        if (fullShow.season(season)?.description.isNullOrEmpty()) return false
-        val known = episodes.filter { !it.isUnknown }
-        return known.isNotEmpty() && known.all { it.status == Status.TO_WATCH }
-    }
-
-    private fun resolveSpoilerEpisodeIds(episodes: List<Episode>, blurSpoilers: Boolean): ImmutableSet<Long> {
-        if (!blurSpoilers) return persistentSetOf()
+    private fun resolveSpoilerEpisodeIds(episodes: List<Episode>, blurSpoilers: Boolean): Set<Long> {
+        if (!blurSpoilers) return emptySet()
         return episodes
             .filter { it.status == Status.TO_WATCH && !it.isUnknown }
             .map { it.id }
-            .toImmutableSet()
-    }
-
-    private fun resolveOverview(
-        fullShow: FullArtwork.FullShow,
-        episodes: List<Episode>,
-        selectedEpisode: Episode,
-    ): ArtworkOverviewContent {
-        val seasonStarted = episodes.any { it.status != Status.TO_WATCH }
-        val seasonFinished = episodes.all { it.status == Status.WATCHED }
-        return if ((selectedEpisode.status == Status.IS_WATCHING || seasonStarted) && !seasonFinished) {
-            ArtworkOverviewContent.EpisodeOverview(episode = selectedEpisode)
-        } else {
-            val description = fullShow.season(season)?.description?.takeIf { it.isNotEmpty() }
-                ?: fullShow.artwork.description.takeIf { it.isNotEmpty() }
-            ArtworkOverviewContent.Summary(description = description)
-        }
+            .toSet()
     }
 
     /** While the selected Episode is a Spoiler, its Artwork image reveals / hides it instead of opening the Gallery. */
     private suspend fun onArtworkImageClick() {
         val content = seasonContent ?: return
-        val episode = content.selectedEpisode
-        if (episode.id in content.spoilerEpisodeIds) toggleEpisodeSpoiler(episode = episode)
+        if (content.isOverviewSpoiler) toggleEpisodeSpoiler(episode = content.selectedEpisode)
         else navigateToGallery()
     }
 
@@ -215,7 +197,7 @@ class SeasonViewModel(
         val outcome = playbackLaunch.play(media = media, forceInternal = forceInternal)
         if (outcome == PlaybackOutcome.Unavailable) return
 
-        _userState.update { it.copy(selectedEpisodeId = media.mediaId) }
+        selectEpisode(episodeId = media.mediaId)
 
         if (outcome is PlaybackOutcome.OpenInternalPlayer) emit(SeasonEvent.OpenInternalPlayer(media = outcome.media))
 
@@ -252,7 +234,30 @@ class SeasonViewModel(
     private suspend fun resetProgress() {
         val content = seasonContent ?: return
         resetProgress(artwork = content.fullShow.artwork, season = season)
-        _userState.update { it.copy(selectedEpisodeId = content.episodes.first().id, dialog = null) }
+        _userState.update {
+            it.copy(
+                selectedEpisodeId = content.episodes.first().id,
+                revealedEpisodeId = null,
+                dialog = null,
+            )
+        }
+    }
+
+    private fun selectAdjacentEpisode(offset: Int) {
+        val content = seasonContent ?: return
+        val currentIndex = content.episodes.indexOfFirst { it.id == content.selectedEpisode.id }
+        if (currentIndex < 0) return
+        val targetEpisode = content.episodes.getOrNull(currentIndex + offset) ?: return
+        selectEpisode(episodeId = targetEpisode.id)
+    }
+
+    private fun selectEpisode(episodeId: Long) {
+        _userState.update {
+            it.copy(
+                selectedEpisodeId = episodeId,
+                revealedEpisodeId = it.revealedEpisodeId.takeIf { revealedId -> revealedId == episodeId },
+            )
+        }
     }
 
     private fun setDialog(dialog: SeasonPageDialog?) {
@@ -261,16 +266,14 @@ class SeasonViewModel(
 
     private fun toggleEpisodeSpoiler(episode: Episode) {
         _userState.update {
-            val revealed = it.revealedEpisodeIds
-            it.copy(revealedEpisodeIds = if (episode.id in revealed) revealed - episode.id else revealed + episode.id)
+            it.copy(revealedEpisodeId = if (it.revealedEpisodeId == episode.id) null else episode.id)
         }
     }
 
     /** An Episode shown in ArtworkOverview is revealed as the Episode itself, Artwork image included. */
     private fun toggleOverviewSpoiler() {
-        when (val overview = seasonContent?.overview) {
-            is ArtworkOverviewContent.EpisodeOverview -> toggleEpisodeSpoiler(episode = overview.episode)
-            else -> _userState.update { it.copy(isOverviewRevealed = !it.isOverviewRevealed) }
+        seasonContent?.selectedEpisode?.let {
+            toggleEpisodeSpoiler(episode = it)
         }
     }
 

@@ -12,6 +12,7 @@ import com.mskd.flux.core.network.tmdb.data.TMDB_MAX_REQUESTS
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.catalog.domain.model.SyncType
 import com.mskd.flux.features.history.data.model.HistoryEntity
+import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -40,20 +41,20 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E02.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E02.mkv"),
         )
 
         // When
         harness.lightSync()
 
         // Then
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Breaking Bad")
-        harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("Season 1")
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Pilot", "Cat's in the Bag...")
-        harness.catalog.getMedias().filterIsInstance<Movie>().single().duration shouldBe 148
-        harness.catalog.getMedias().filterIsInstance<Episode>().map { it.artworkId }.distinct() shouldBe listOf(1396L)
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Naruto Shippūden")
+        harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("S1 • Kazekage Rescue")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Homecoming", "The Akatsuki Makes Its Move")
+        harness.catalog.getMedias().filterIsInstance<Movie>().single().duration shouldBe 106.minToMs
+        harness.catalog.getMedias().filterIsInstance<Episode>().map { it.artworkId }.distinct() shouldBe listOf(31910L)
 
     }
 
@@ -61,11 +62,11 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.settings.setDataLanguage(Language.FRENCH)
-        val inception = harness.deviceFile("Inception (2010).mkv")
-        harness.deviceStorage.availableFiles = listOf(inception)
+        val yourName = harness.deviceFile("Your Name (2016).mkv")
+        harness.deviceStorage.availableFiles = listOf(yourName)
         harness.lightSync()
 
-        harness.deviceStorage.availableFiles = listOf(inception, harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(yourName, harness.deviceFile("Naruto Shippuden S01E01.mkv"))
         harness.tmdb.resetCalls()
 
         // When
@@ -76,15 +77,15 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.tmdb.callCount("movie/{id}") shouldBe 0
         harness.tmdb.callCount("search/tv") shouldBe 1
         harness.tmdb.callCount("tv/{id}/season/{season}") shouldBeInRange  1..2
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Breaking Bad")
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Pilot")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Naruto Shippūden")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Homecoming")
 
     }
 
     test("a Synchro complète fetches every file again and refreshes the genres") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         harness.tmdb.resetCalls()
 
@@ -96,7 +97,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.tmdb.callCount("movie/{id}") shouldBe 1
         harness.tmdb.callCount("genre/movie/list") shouldBe 1
         harness.tmdb.callCount("genre/tv/list") shouldBe 1
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
 
     }
 
@@ -122,7 +123,7 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("a file whose search fails because of the network is not saved and is fetched again by the next light sync") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.tmdb.cutNetwork()
 
         // When
@@ -138,7 +139,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.lightSync()
 
         // Then
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 0)
 
     }
@@ -148,7 +149,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         // Given
         harness.close()
         harness = SyncHarness(tmdbToken = "")
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
 
         // When
         harness.lightSync()
@@ -163,8 +164,8 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.tmdb.failEndpoint("movie/{id}")
 
@@ -172,8 +173,8 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.lightSync()
 
         // Then
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Breaking Bad")
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Pilot")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Naruto Shippūden")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Homecoming")
         harness.states.last() shouldBe SyncState.Idle(failedFiles = 1)
 
     }
@@ -182,23 +183,23 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E02.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E02.mkv"),
         )
-        harness.unreadableDurations += "Breaking Bad S01E01.mkv"
+        harness.unreadableDurations += "Naruto Shippuden S01E01.mkv"
 
         // When
         harness.lightSync()
 
         // Then
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Pilot", "Cat's in the Bag...")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Homecoming", "The Akatsuki Makes Its Move")
 
     }
 
     test("the state goes from Idle to Syncing and back to Idle") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
 
         // When
         harness.lightSync()
@@ -213,7 +214,7 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("a light sync requested during a Synchro complète is ignored") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.tmdb.pause()
         harness.requestFullSync()
 
@@ -225,14 +226,14 @@ class SyncCatalogBehaviourTest : FunSpec({
         // Then
         harness.states.filterIsInstance<SyncState.Syncing>().map { it.type }.distinct() shouldBe listOf(SyncType.FULL)
         harness.tmdb.callCount("genre/movie/list") shouldBe 1
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
 
     }
 
     test("a Synchro complète requested during a light sync replaces it") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.tmdb.pause()
         harness.requestLightSync()
 
@@ -246,7 +247,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.tmdb.callCount("genre/movie/list") shouldBe 1
         // The cancelled light sync never got further than its search
         harness.tmdb.callCount("movie/{id}") shouldBe 1
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
 
     }
 
@@ -254,19 +255,19 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
-        harness.catalog.setArtworkPrivate(artworkId = 27205L, isPrivate = true)
+        harness.catalog.setArtworkPrivate(artworkId = 372058L, isPrivate = true)
 
         // When
         harness.fullSync()
 
         // Then
         harness.catalog.getArtworks(includePrivates = true).associate { it.title to it.isPrivate } shouldBe mapOf(
-            "Inception" to true,
-            "Breaking Bad" to false,
+            "Your Name." to true,
+            "Naruto Shippūden" to false,
         )
 
     }
@@ -275,21 +276,21 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.lightSync()
         harness.catalog.saveMedias(harness.catalog.getMedias().map { it.withProgress(time = 5_000L, status = Status.IS_WATCHING) })
 
         // When
-        harness.deviceStorage.availableFiles += harness.deviceFile("Breaking Bad S01E02.mkv")
+        harness.deviceStorage.availableFiles += harness.deviceFile("Naruto Shippuden S01E02.mkv")
         harness.lightSync()
-        val afterLight = harness.catalog.getMedias().filter { it.title != "Cat's in the Bag..." }
+        val afterLight = harness.catalog.getMedias().filter { it.title != "The Akatsuki Makes Its Move" }
         harness.fullSync()
 
         // Then
         afterLight.map { it.currentTime to it.status }.distinct() shouldBe listOf(5_000L to Status.IS_WATCHING)
-        harness.catalog.getMedias().filter { it.title != "Cat's in the Bag..." }
+        harness.catalog.getMedias().filter { it.title != "The Akatsuki Makes Its Move" }
             .map { it.currentTime to it.status }.distinct() shouldBe listOf(5_000L to Status.IS_WATCHING)
 
     }
@@ -297,7 +298,7 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("the playback progress follows the file when a Synchro complète attaches it to another Artwork") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         val movie = harness.catalog.getMedias().single() as Movie
         // The file was previously identified as another Artwork
@@ -308,7 +309,7 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Then
         val result = harness.catalog.getMedias().single()
-        result.artworkId shouldBe 27205L
+        result.artworkId shouldBe 372058L
         result.currentTime shouldBe 7_000L
         result.status shouldBe Status.IS_WATCHING
 
@@ -318,7 +319,7 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         val path = "${SyncHarness.DEVICE_ROOT}42"
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv", path = path))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv", path = path))
         harness.lightSync()
 
         // When
@@ -338,7 +339,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.privateFolder.setEnabled(true)
         harness.privateFolder.setIncludeNsfw(true)
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
             harness.deviceFile("Forbidden Film (2020).mkv"),
         )
 
@@ -347,7 +348,7 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Then
         harness.catalog.getArtworks(includePrivates = true).associate { it.title to it.isPrivate } shouldBe mapOf(
-            "Inception" to false,
+            "Your Name." to false,
             "Forbidden Film" to true,
         )
 
@@ -357,15 +358,15 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
             harness.deviceFile("Forbidden Film (2020).mkv"),
         )
         harness.lightSync()
 
         val medias = harness.catalog.getMedias()
-        val inception = medias.first { it.title == "Inception" }
+        val yourName = medias.first { it.title == "Your Name." }
         val forbidden = medias.first { it.title == "Forbidden Film" }
-        harness.history.upsert(HistoryEntity(artworkId = inception.artworkId, mediaId = inception.mediaId, timestamp = 1_000L))
+        harness.history.upsert(HistoryEntity(artworkId = yourName.artworkId, mediaId = yourName.mediaId, timestamp = 1_000L))
         harness.history.upsert(HistoryEntity(artworkId = forbidden.artworkId, mediaId = forbidden.mediaId, timestamp = 2_000L))
 
         harness.privateFolder.setEnabled(true)
@@ -376,28 +377,28 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Then
         harness.catalog.getArtworks(includePrivates = true).associate { it.title to it.isPrivate } shouldBe mapOf(
-            "Inception" to false,
+            "Your Name." to false,
             "Forbidden Film" to true,
         )
-        harness.history.getAll().map { it.artworkId } shouldBe listOf(inception.artworkId)
+        harness.history.getAll().map { it.artworkId } shouldBe listOf(yourName.artworkId)
 
     }
 
     test("a Fichier manquant of an available Source is deleted by a light sync") {
 
         // Given
-        val inception = harness.deviceFile("Inception (2010).mkv")
-        val pilot = harness.deviceFile("Breaking Bad S01E01.mkv")
-        harness.deviceStorage.availableFiles = listOf(inception, pilot)
+        val yourName = harness.deviceFile("Your Name (2016).mkv")
+        val pilot = harness.deviceFile("Naruto Shippuden S01E01.mkv")
+        harness.deviceStorage.availableFiles = listOf(yourName, pilot)
         harness.lightSync()
 
         // When
-        harness.deviceStorage.availableFiles = listOf(inception)
+        harness.deviceStorage.availableFiles = listOf(yourName)
         harness.lightSync()
 
         // Then
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.")
         harness.catalog.getSeasons() shouldBe emptyList()
 
     }
@@ -405,9 +406,9 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("a Fichier manquant of an available Source is deleted by a Synchro complète") {
 
         // Given
-        val inception = harness.deviceFile("Inception (2010).mkv")
-        val pilot = harness.deviceFile("Breaking Bad S01E01.mkv")
-        harness.deviceStorage.availableFiles = listOf(inception, pilot)
+        val yourName = harness.deviceFile("Your Name (2016).mkv")
+        val pilot = harness.deviceFile("Naruto Shippuden S01E01.mkv")
+        harness.deviceStorage.availableFiles = listOf(yourName, pilot)
         harness.lightSync()
 
         // When
@@ -415,8 +416,8 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.fullSync()
 
         // Then
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Pilot")
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Breaking Bad")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Homecoming")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Naruto Shippūden")
 
     }
 
@@ -424,9 +425,9 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         val root = "content://custom/tree/sd"
-        val pilot = harness.customFile(root, "Breaking Bad S01E01.mkv")
+        val pilot = harness.customFile(root, "Naruto Shippuden S01E01.mkv")
         val source = harness.addCustomSource(root = root, files = listOf(pilot))
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
 
         // When
@@ -435,8 +436,8 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.lightSync()
 
         // Then
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Pilot")
-        harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("Season 1")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Homecoming")
+        harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("S1 • Kazekage Rescue")
 
     }
 
@@ -444,9 +445,9 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         val root = "content://custom/tree/sd"
-        val pilot = harness.customFile(root, "Breaking Bad S01E01.mkv")
+        val pilot = harness.customFile(root, "Naruto Shippuden S01E01.mkv")
         val source = harness.addCustomSource(root = root, files = listOf(pilot))
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
 
         // When
@@ -454,9 +455,9 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.fullSync()
 
         // Then
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Pilot")
-        harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("Season 1")
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Breaking Bad")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Homecoming")
+        harness.catalog.getSeasons().map { it.title } shouldContainExactlyInAnyOrder listOf("S1 • Kazekage Rescue")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Naruto Shippūden")
 
     }
 
@@ -464,10 +465,10 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E02.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E02.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
             harness.deviceFile("Holidays in Brittany.mkv"),
         )
 
@@ -486,7 +487,7 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("a new movie costs exactly one search and one details call") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
 
         // When
         harness.lightSync()
@@ -501,7 +502,7 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("a new show costs a single show details call and no separate translation call") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
 
         // When
         harness.lightSync()
@@ -602,16 +603,16 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
 
         // When
         harness.lightSync()
 
         // Then
-        harness.people.flowPeople(artworkId = 27205L).first().map { it.name } shouldContainExactlyInAnyOrder listOf("Leonardo DiCaprio", "Christopher Nolan")
-        harness.people.flowPeople(artworkId = 1396L).first().map { it.name } shouldContainExactlyInAnyOrder listOf("Bryan Cranston")
+        harness.people.flowPeople(artworkId = 372058L).first().map { it.name } shouldContainExactlyInAnyOrder listOf("Ryunosuke Kamiki", "Mone Kamishiraishi", "Ryo Narita", "Aoi Yuki", "Masanori Yumiya", "Shinichirou Inoue")
+        harness.people.flowPeople(artworkId = 31910L).first().map { it.name } shouldContainExactlyInAnyOrder listOf("Junko Takeuchi", "Noriaki Sugiyama", "Chie Nakamura", "Kazuhiko Inoue", "Makoto Hijikata", "Shigenori Takada")
         harness.tmdb.callCount("movie/{id}/credits") shouldBe 0
         harness.tmdb.callCount("tv/{id}/credits") shouldBe 0
 
@@ -620,17 +621,17 @@ class SyncCatalogBehaviourTest : FunSpec({
     test("the credits that TMDB no longer returns are removed by the next Synchro of the Artwork") {
 
         // Given
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
         harness.lightSync()
         harness.people.savePeople(
-            listOf(Person(id = 1, creditId = "stale", artworkId = 27205L, name = "Former Actor", profilePath = null, role = "Cobb", type = PersonType.CAST))
+            listOf(Person(id = 1, creditId = "stale", artworkId = 372058L, name = "Former Actor", profilePath = null, role = "Cobb", type = PersonType.CAST))
         )
 
         // When
         harness.fullSync()
 
         // Then
-        harness.people.flowPeople(artworkId = 27205L).first().map { it.name } shouldContainExactlyInAnyOrder listOf("Leonardo DiCaprio", "Christopher Nolan")
+        harness.people.flowPeople(artworkId = 372058L).first().map { it.name } shouldContainExactlyInAnyOrder listOf("Ryunosuke Kamiki", "Mone Kamishiraishi", "Ryo Narita", "Aoi Yuki", "Masanori Yumiya", "Shinichirou Inoue")
 
     }
 
@@ -649,8 +650,8 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.tmdb.pause("tv/{id}/season/{season}")
 
@@ -662,12 +663,12 @@ class SyncCatalogBehaviourTest : FunSpec({
             while (harness.catalog.getArtworks(includePrivates = true).isEmpty()) delay(10)
         }
         harness.states.last().shouldBeInstanceOf<SyncState.Syncing>()
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldBe listOf("Inception")
-        harness.catalog.getMedias().map { it.title } shouldBe listOf("Inception")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldBe listOf("Your Name.")
+        harness.catalog.getMedias().map { it.title } shouldBe listOf("Your Name.")
 
         harness.tmdb.resume()
         harness.awaitIdle()
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Breaking Bad")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Naruto Shippūden")
 
     }
 
@@ -675,8 +676,8 @@ class SyncCatalogBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Inception (2010).mkv"),
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
         )
         harness.tmdb.pause("tv/{id}/season/{season}")
         harness.requestLightSync()
@@ -690,19 +691,19 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.awaitIdle()
 
         // Then
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Breaking Bad")
-        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Inception", "Pilot")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Naruto Shippūden")
+        harness.catalog.getMedias().map { it.title } shouldContainExactlyInAnyOrder listOf("Your Name.", "Homecoming")
 
     }
 
     test("a Fichier manquant is deleted even if the rest of the Synchro does not end") {
 
         // Given
-        val inception = harness.deviceFile("Inception (2010).mkv")
-        harness.deviceStorage.availableFiles = listOf(inception)
+        val yourName = harness.deviceFile("Your Name (2016).mkv")
+        harness.deviceStorage.availableFiles = listOf(yourName)
         harness.lightSync()
 
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
         harness.tmdb.pause()
 
         // When
@@ -740,7 +741,7 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness.close()
         harness = SyncHarness(tmdbMaxRequests = 1)
         harness.settings.setDataLanguage(Language.FRENCH)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Breaking Bad S01E01.mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Naruto Shippuden S01E01.mkv"))
         harness.tmdb.latencyMillis = 20
 
         // When
@@ -759,14 +760,80 @@ class SyncCatalogBehaviourTest : FunSpec({
         harness = SyncHarness(tmdbMaxRequests = 1)
         harness.tmdb.latencyMillis = 20
         harness.tmdb.tooManyRequests(times = 2)
-        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Inception (2010).mkv"))
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv"))
 
         // When
         harness.lightSync()
 
         // Then
-        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldBe listOf("Inception")
+        harness.catalog.getArtworks(includePrivates = true).map { it.title } shouldBe listOf("Your Name.")
         harness.tmdb.maxInFlight shouldBe 1
+
+    }
+
+    test("an unrecognized short video under one minute keeps its exact millisecond duration on Light sync") {
+
+        // Given
+        val shortClip = harness.deviceFile("PXL_20251025_114315184.mp4")
+        harness.deviceStorage.availableFiles = listOf(shortClip)
+        harness.fileDurations[shortClip.name] = 54_550L
+
+        // When
+        harness.lightSync()
+
+        // Then
+        val media = harness.catalog.getMedias().single()
+        media.artworkId shouldBe Artwork.UNKNOWN_ID
+        media.duration shouldBe 54_550L
+
+    }
+
+    test("an existing unrecognized file with missing duration gets backfilled on the next Light sync without TMDB calls") {
+
+        // Given: first sync failed to read duration so the file was saved with 0L
+        val shortClip = harness.deviceFile("Holidays in Brittany.mkv")
+        harness.deviceStorage.availableFiles = listOf(shortClip)
+        harness.unreadableDurations += shortClip.name
+        harness.lightSync()
+
+        val saved = harness.catalog.getMedias().single().withProgress(time = 12_000L, status = Status.IS_WATCHING)
+        harness.catalog.saveMedias(listOf(saved))
+        saved.duration shouldBe 0L
+
+        harness.unreadableDurations.clear()
+        harness.fileDurations[shortClip.name] = 40_128L
+        harness.tmdb.resetCalls()
+
+        // When
+        harness.lightSync()
+
+        // Then
+        val updated = harness.catalog.getMedias().single()
+        updated.duration shouldBe 40_128L
+        updated.currentTime shouldBe 12_000L
+        updated.status shouldBe Status.IS_WATCHING
+        harness.tmdb.callCount("search/{type}") shouldBe 0
+
+    }
+
+    test("an existing zero-duration media from an Unavailable source is skipped during Light sync duration backfill") {
+
+        // Given
+        val root = "content://nas/"
+        val shortClip = harness.customFile(root, "Holidays in Brittany.mkv")
+        val nasSource = harness.addCustomSource(root = root, files = listOf(shortClip))
+        harness.unreadableDurations += shortClip.name
+        harness.lightSync()
+
+        nasSource.available = false
+        harness.unreadableDurations.clear()
+        harness.fileDurations[shortClip.name] = 40_128L
+
+        // When
+        harness.lightSync()
+
+        // Then
+        harness.catalog.getMedias().single().duration shouldBe 0L
 
     }
 

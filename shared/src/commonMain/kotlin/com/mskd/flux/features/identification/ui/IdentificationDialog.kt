@@ -50,6 +50,7 @@ fun IdentificationDialog(
     FluxDialog(
         title = stringResource(Res.string.identification_select_data),
         onDismiss = { if (!uiState.isIdentifying) onDismiss() },
+        scrollable = false,
         content = {
             IdentificationDialogContent(
                 uiState = uiState,

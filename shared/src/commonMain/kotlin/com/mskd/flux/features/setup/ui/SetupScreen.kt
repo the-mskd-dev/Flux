@@ -1,16 +1,16 @@
 package com.mskd.flux.features.setup.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -19,26 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mskd.flux.features.setup.domain.model.SetupScreen
-import com.mskd.flux.features.setup.presentation.SetupEvent
-import com.mskd.flux.features.setup.presentation.SetupIntent
-import com.mskd.flux.features.setup.presentation.SetupUiState
-import com.mskd.flux.features.setup.presentation.SetupViewModel
-import com.mskd.flux.features.setup.ui.composables.SetupSourcesContent
 import com.mskd.flux.features.setup.ui.composables.SetupWelcomeContent
-import com.mskd.flux.navigation.domain.Route
-import com.mskd.flux.navigation.domain.Route.Catalog
-import com.mskd.flux.navigation.domain.Route.Sources
-import com.mskd.flux.navigation.domain.Route.Token
-import com.mskd.flux.system.rememberStoragePermission
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
@@ -49,89 +34,44 @@ import flux.shared.generated.resources.ic_flux
 import flux.shared.generated.resources.next
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SetupScreen(
-    navigate: (Route) -> Unit,
-    viewModel: SetupViewModel = koinViewModel()
-) {
-
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val permissions = rememberStoragePermission { isGranted ->
-        if (isGranted)
-            viewModel.handleIntent(SetupIntent.OnPermissionGranted)
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.event.collect { event ->
-            when (event) {
-                SetupEvent.NavigateToSources -> navigate(Sources(fromSetup = true))
-                SetupEvent.NavigateToToken -> navigate(Token(fromSetup = true))
-                SetupEvent.NavigateToCatalog -> navigate(Catalog)
-                SetupEvent.ShowPermissionDialog -> {
-                    if (permissions.isGranted) viewModel.handleIntent(SetupIntent.OnPermissionGranted)
-                    else permissions.request()
-                }
-            }
-        }
-    }
-
-    SetupScreenContent(
-        state = state,
-        sendIntent = { viewModel.handleIntent(it) }
-    )
-
-}
-
-@Composable
-fun SetupScreenContent(
-    state: SetupUiState,
-    sendIntent: (SetupIntent) -> Unit
+    onNext: () -> Unit,
 ) {
 
     Box(
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.background)
             .fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
 
-        Image(
-            modifier = Modifier
-                .sizeIn(maxWidth = 600.dp, maxHeight = 600.dp)
-                .fillMaxSize()
-                .alpha(.15f),
-            painter = painterResource(Res.drawable.ic_flux),
-            contentDescription = "logo",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-        )
-
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidthWithLimit()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                 .padding(
-                    start = Design.Space.medium,
-                    end = Design.Space.medium,
                     top = Design.Space.medium,
                     bottom = 88.dp
                 ),
+            verticalArrangement = Arrangement.spacedBy(Design.Space.large)
         ) {
 
-            AnimatedContent(
-                targetState = state.screen
-            ) { screen ->
+            Image(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = Design.Space.medium),
+                painter = painterResource(Res.drawable.ic_flux),
+                contentDescription = "logo",
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            )
 
-                when (screen) {
-                    SetupScreen.WELCOME -> SetupWelcomeContent()
-                    SetupScreen.SOURCES -> SetupSourcesContent(
-                        systemFoldersEnabled = state.systemFoldersEnabled,
-                        sendIntent = sendIntent
-                    )
-                }
-
+            Box(
+                modifier = Modifier.padding(horizontal = Design.Space.medium)
+            ) {
+                SetupWelcomeContent()
             }
 
         }
@@ -140,9 +80,8 @@ fun SetupScreenContent(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom + WindowInsetsSides.End))
-                .padding(all = Design.Space.medium)
-            ,
-            onClick = { sendIntent(SetupIntent.OnNextButton) }
+                .padding(all = Design.Space.medium),
+            onClick = onNext
         ) {
             Text.Button.Default(stringResource(Res.string.next))
         }
@@ -153,26 +92,10 @@ fun SetupScreenContent(
 
 @FluxPreview
 @Composable
-fun SetupScreenContent_Welcome_Preview() {
+fun SetupScreen_Preview() {
     FluxThemePreview {
-        SetupScreenContent(
-            state = SetupUiState(
-                screen = SetupScreen.WELCOME
-            ),
-            sendIntent = {}
-        )
-    }
-}
-
-@FluxPreview
-@Composable
-fun SetupScreenContent_Sources_Preview() {
-    FluxThemePreview {
-        SetupScreenContent(
-            state = SetupUiState(
-                screen = SetupScreen.SOURCES
-            ),
-            sendIntent = {}
+        SetupScreen(
+            onNext = {}
         )
     }
 }

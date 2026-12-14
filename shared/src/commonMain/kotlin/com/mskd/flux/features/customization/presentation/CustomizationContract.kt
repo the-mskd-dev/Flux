@@ -11,11 +11,11 @@ data class CustomizationUiState(
     val color: Int? = null,
     val waveProgress: Boolean = true,
     val oldBlurredHeader: Boolean = false,
-    val largeEpisodeImage: Boolean = false,
     val itemsPerRow: Int = 3,
     val itemsCorners: Int = 12,
     val seasonsPerRow: Int = 3,
     val navigationStyle: NavigationStyle = NavigationStyle.PILL,
+    val reduceAnimations: Boolean = false,
     val dialog: CustomizationDialog? = null
 )
 
@@ -42,7 +42,7 @@ sealed interface CustomizationIntent {
     data class SetNavigationStyle(val style: NavigationStyle): CustomizationIntent
     data class OnWaveProgressCheck(val checked: Boolean): CustomizationIntent
     data class OnOldBlurredHeaderCheck(val checked: Boolean): CustomizationIntent
-    data class OnLargeEpisodeImageCheck(val checked: Boolean): CustomizationIntent
+    data class OnReduceAnimationsCheck(val checked: Boolean): CustomizationIntent
 }
 
 sealed interface CustomizationEvent {

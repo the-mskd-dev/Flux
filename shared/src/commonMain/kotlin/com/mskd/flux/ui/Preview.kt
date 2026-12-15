@@ -36,25 +36,28 @@ import org.jetbrains.compose.resources.painterResource
     name = "3. Foldable Closed",
     group = "Devices",
     device = "spec:width=374dp,height=841dp,dpi=420",
-    showBackground = true
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "4. Z Fold 8",
     group = "Devices",
     device = "spec:width=710dp,height=841dp,dpi=420",
-    showBackground = true
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
-    name = "5. Z Fold 8 Ultra",
+    name = "5. Foldable",
     group = "Devices",
-    device = "spec:width=860dp,height=940dp,dpi=420",
+    device = Devices.PIXEL_9_PRO_FOLD,
     showBackground = true
 )
 @Preview(
     name = "6. Tablet 7\"",
     group = "Devices",
     device = "spec:width=600dp,height=960dp,dpi=240",
-    showBackground = true
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "7. Tablet 10\"",

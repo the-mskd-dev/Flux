@@ -35,41 +35,31 @@ import org.jetbrains.compose.resources.painterResource
 @Preview(
     name = "3. Foldable Closed",
     group = "Devices",
-    heightDp = 841,
-    widthDp = 526,
-    showBackground = true,
-    showSystemUi = true
+    device = "spec:width=525dp,height=840dp,dpi=420",
+    showBackground = true
 )
 @Preview(
-    name = "4. Foldable 1:1",
+    name = "4. Foldable 4:3",
     group = "Devices",
-    heightDp = 841,
-    widthDp = 841,
-    showBackground = true,
-    showSystemUi = true
+    device = "spec:width=1120dp,height=840dp,dpi=420",
+    showBackground = true
 )
 @Preview(
-    name = "5. Foldable 4:3",
+    name = "5. Foldable 1:1",
     group = "Devices",
-    heightDp = 841,
-    widthDp = 1121,
-    device = Devices.PIXEL_9_PRO_FOLD,
+    device = "spec:width=840dp,height=840dp,dpi=420",
     showBackground = true
 )
 @Preview(
     name = "6. Tablet 7\"",
     group = "Devices",
-    heightDp = 1121,
-    widthDp = 631,
-    showBackground = true,
-    showSystemUi = true
+    device = "spec:width=600dp,height=1067dp,dpi=240",
+    showBackground = true
 )
 @Preview(
     name = "7. Tablet 10\"",
     group = "Devices",
-    heightDp = 1121,
-    widthDp = 1993,
-    device = Devices.PIXEL_TABLET,
+    device = "spec:width=1280dp,height=720dp,dpi=320",
     showBackground = true
 )
 annotation class FluxPreview

@@ -8,7 +8,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mskd.flux.features.catalog.domain.model.CatalogViewMode
 import com.mskd.flux.features.catalog.presentation.CatalogIntent
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.modal.bottomSheet.BottomSheetRadioItem
+import com.mskd.flux.ui.components.items.RadioListItem
 import com.mskd.flux.ui.modal.bottomSheet.FluxBottomSheet
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.view
@@ -28,8 +28,8 @@ fun CatalogViewModeSheet(
         content = {
 
             CatalogViewMode.entries.forEach { option ->
-                BottomSheetRadioItem(
-                    isSelected = option == selectedMode,
+                RadioListItem(
+                    selected = option == selectedMode,
                     text = option.description.resolve(),
                     onClick = { sendIntent(CatalogIntent.SelectViewMode(option)) }
                 )

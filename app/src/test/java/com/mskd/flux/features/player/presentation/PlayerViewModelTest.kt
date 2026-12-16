@@ -14,6 +14,7 @@ import com.mskd.flux.features.artwork.fake.FakeObserveArtworkUseCase
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.usecase.GetSubtitlesUseCase
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
+import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
@@ -22,6 +23,7 @@ import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.features.player.domain.model.SubtitleBitmap
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleImage
+import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.features.player.domain.model.VideoChapter
 import com.mskd.flux.features.player.domain.model.VideoChapterType
 import com.mskd.flux.features.player.domain.usecase.GetChaptersUseCase
@@ -33,7 +35,6 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.utils.Constants
 import com.mskd.flux.utils.extensions.lastEpisode
-import com.mskd.flux.utils.extensions.minToMs
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
@@ -46,6 +47,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 
 class PlayerViewModelTest : FunSpec({
 
@@ -54,6 +56,7 @@ class PlayerViewModelTest : FunSpec({
     lateinit var viewModel: PlayerViewModel<Player>
     lateinit var observeArtworkUseCase: ObserveArtworkUseCase
     lateinit var settingsDataStore: SettingsDataStore
+    lateinit var subtitlesDataStore: SubtitlesDataStore
     lateinit var progressTracker: ProgressTracker
     lateinit var playerManager: PlayerManager<Player>
     lateinit var player: Player
@@ -75,6 +78,7 @@ class PlayerViewModelTest : FunSpec({
             params = playerParams,
             observeArtworkUseCase = observeArtworkUseCase,
             settingsDataStore = settingsDataStore,
+            subtitlesDataStore = subtitlesDataStore,
             playerManager = playerManager,
             pipIsEnabledUseCase = pipIsEnabledUseCase,
             progressTracker = progressTracker,
@@ -89,6 +93,10 @@ class PlayerViewModelTest : FunSpec({
 
         settingsDataStore = mockk(relaxed = true) {
             every { flow } returns MutableStateFlow(SettingsDataStore.State())
+        }
+
+        subtitlesDataStore = mockk(relaxed = true) {
+            every { flow } returns flowOf(SubtitleStyle())
         }
 
         player = mockk(relaxed = true) {
@@ -173,6 +181,10 @@ class PlayerViewModelTest : FunSpec({
             PlayerTestCases.ShowSettings(
                 description = "Show media info sheet",
                 sheet = SettingsSheet.MediaInfo,
+            ),
+            PlayerTestCases.ShowSettings(
+                description = "Show subtitle style sheet",
+                sheet = SettingsSheet.SubtitleStyle,
             )
         ) { testCase ->
 
@@ -199,37 +211,37 @@ class PlayerViewModelTest : FunSpec({
                 description = "Movie - save time at the middle",
                 artwork = MediaMockups.movieArtwork,
                 media = MediaMockups.movie,
-                time = MediaMockups.movie.duration.minToMs.times(0.5).toLong(),
+                time = MediaMockups.movie.duration.times(0.5).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Movie - save time at the end",
                 artwork = MediaMockups.movieArtwork,
                 media = MediaMockups.movie,
-                time = MediaMockups.movie.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
+                time = MediaMockups.movie.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time at the middle",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episode1,
-                time = MediaMockups.episode1.duration.minToMs.times(0.5).toLong(),
+                time = MediaMockups.episode1.duration.times(0.5).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time at the end",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episode1,
-                time = MediaMockups.episode1.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
+                time = MediaMockups.episode1.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time for last episode at the middle",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episodes.lastEpisode,
-                time = MediaMockups.episodes.lastEpisode.duration.minToMs.times(0.5).toLong(),
+                time = MediaMockups.episodes.lastEpisode.duration.times(0.5).toLong(),
             ),
             PlayerTestCases.SaveTime(
                 description = "Show - save time for last episode at the end",
                 artwork = MediaMockups.showArtwork,
                 media = MediaMockups.episodes.lastEpisode,
-                time = MediaMockups.episodes.lastEpisode.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
+                time = MediaMockups.episodes.lastEpisode.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong(),
             )
         ) { testCase ->
 
@@ -240,7 +252,7 @@ class PlayerViewModelTest : FunSpec({
             playerManager = mockk(relaxed = true) {
                 every { flow } returns MutableStateFlow(PlayerManager.State.Ready(
                     player = player,
-                    duration = testCase.media.duration.minToMs
+                    duration = testCase.media.duration
                 ))
                 every { progress } returns MutableStateFlow(testCase.time)
             }
@@ -444,7 +456,7 @@ class PlayerViewModelTest : FunSpec({
                 every { flow } returns MutableStateFlow(
                     PlayerManager.State.Ready(
                         player = player,
-                        duration = MediaMockups.episode1.duration.minToMs
+                        duration = MediaMockups.episode1.duration
                     )
                 )
                 every { progress } returns progressFlow
@@ -453,7 +465,7 @@ class PlayerViewModelTest : FunSpec({
 
             viewModel.overlays.test {
                 awaitItem()
-                progressFlow.value = MediaMockups.episode1.duration.minToMs - 10_000L
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
                 awaitItem().chapterButton shouldBe ChapterButton.NextEpisode(nextEpisode = MediaMockups.episode2)
 
                 // When
@@ -651,7 +663,7 @@ class PlayerViewModelTest : FunSpec({
                 every { flow } returns MutableStateFlow(
                     PlayerManager.State.Ready(
                         player = player,
-                        duration = MediaMockups.episode1.duration.minToMs
+                        duration = MediaMockups.episode1.duration
                     )
                 )
                 every { progress } returns progressFlow
@@ -700,7 +712,7 @@ class PlayerViewModelTest : FunSpec({
                 every { flow } returns MutableStateFlow(
                     PlayerManager.State.Ready(
                         player = player,
-                        duration = MediaMockups.episode1.duration.minToMs
+                        duration = MediaMockups.episode1.duration
                     )
                 )
                 every { progress } returns progressFlow
@@ -855,7 +867,7 @@ class PlayerViewModelTest : FunSpec({
             every { flow } returns MutableStateFlow(
                 PlayerManager.State.Ready(
                     player = player,
-                    duration = MediaMockups.episode1.duration.minToMs
+                    duration = MediaMockups.episode1.duration
                 )
             )
             every { progress } returns progressFlow
@@ -889,7 +901,7 @@ class PlayerViewModelTest : FunSpec({
             every { flow } returns MutableStateFlow(
                 PlayerManager.State.Ready(
                     player = player,
-                    duration = MediaMockups.episode1.duration.minToMs
+                    duration = MediaMockups.episode1.duration
                 )
             )
             every { progress } returns progressFlow
@@ -1431,6 +1443,53 @@ class PlayerViewModelTest : FunSpec({
                     externalSubtitles = discovered,
                 )
             }
+        }
+
+    }
+
+    context("subtitle style") {
+
+        test("session exposes reactive subtitleStyle updates from SubtitlesDataStore") {
+            val styleFlow = MutableStateFlow(SubtitleStyle())
+            subtitlesDataStore = mockk(relaxed = true) {
+                every { flow } returns styleFlow
+            }
+            updateVm()
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+                item.content.subtitleStyle shouldBe SubtitleStyle()
+
+                val customStyle = SubtitleStyle(sizePercent = 150, backgroundOpacityPercent = 20)
+                styleFlow.value = customStyle
+
+                var updated = awaitItem()
+                while (updated !is State.Content || updated.content.subtitleStyle != customStyle) {
+                    updated = awaitItem()
+                }
+                updated.content.subtitleStyle shouldBe customStyle
+
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("SetSubtitleSize delegates to subtitlesDataStore") {
+            viewModel.handleIntent(PlayerIntent.SetSubtitleSize(sizePercent = 140))
+
+            coVerify(timeout = 1000) { subtitlesDataStore.setSizePercent(sizePercent = 140) }
+        }
+
+        test("SetSubtitleBackgroundOpacity delegates to subtitlesDataStore") {
+            viewModel.handleIntent(PlayerIntent.SetSubtitleBackgroundOpacity(opacityPercent = 20))
+
+            coVerify(timeout = 1000) { subtitlesDataStore.setBackgroundOpacityPercent(opacityPercent = 20) }
+        }
+
+        test("ResetSubtitleStyle delegates to subtitlesDataStore") {
+            viewModel.handleIntent(PlayerIntent.ResetSubtitleStyle)
+
+            coVerify(timeout = 1000) { subtitlesDataStore.reset() }
         }
 
     }

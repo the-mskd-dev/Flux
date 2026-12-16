@@ -6,6 +6,7 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.MediaInfo
+import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.features.player.domain.model.VideoChapter
 
 
@@ -24,6 +25,7 @@ data class PlayerSession<out T>(
     val playbackSpeed: Float = 1f,
     val mediaInfo: MediaInfo? = null,
     val subtitleDelayMs: Long = 0L,
+    val subtitleStyle: SubtitleStyle = SubtitleStyle(),
 ) {
     /** A single Chapter is the whole file: the Chapters row is only worth showing from 2. */
     val showChapters: Boolean get() = chapters.size >= 2
@@ -68,6 +70,7 @@ sealed class SettingsSheet {
     data object Chapters : SettingsSheet()
     data object PlaybackSpeed : SettingsSheet()
     data object SubtitleDelay : SettingsSheet()
+    data object SubtitleStyle : SettingsSheet()
     data object MediaInfo : SettingsSheet()
 }
 
@@ -93,6 +96,9 @@ sealed class PlayerIntent {
     data object EndBoostSpeed : PlayerIntent()
     data class ChangeSubtitleDelay(val deltaMs: Long) : PlayerIntent()
     data object ResetSubtitleDelay : PlayerIntent()
+    data class SetSubtitleSize(val sizePercent: Int) : PlayerIntent()
+    data class SetSubtitleBackgroundOpacity(val opacityPercent: Int) : PlayerIntent()
+    data object ResetSubtitleStyle : PlayerIntent()
 
     data class OnChapterButtonTap(val button: ChapterButton?) : PlayerIntent()
     data class OnVolumeChange(val delta: Float) : PlayerIntent()

@@ -1,0 +1,31 @@
+Verwandle dein Android-Gerät in dein persönliches Kino. Flux ist ein Offline-Videoplayer und eine lokale Mediathek, die deine Ordner scannt und deine Filme, Serien und Anime in einem übersichtlichen Katalog organisiert – ganz ohne Medienserver oder Konto.
+
+Über The Movie Database (TMDB) lädt Flux automatisch offizielle Poster, Hintergrundbilder, Logos, Handlungen, Episodenlisten, Erscheinungsdaten, Bewertungen und Besetzungsdetails, damit deine lokale Videosammlung wie eine moderne Streaming-App aussieht.
+
+📂 LOKALE MEDIATHEK & TMDB-SYNCHRONISIERUNG
+- Einheitlicher Katalog: Verwalte lokale Filme, Serien und Anime an einem Ort.
+- Umfassende TMDB-Metadaten: Hochauflösende Poster, Beschreibungen, Episodendetails, Genres, Bewertungen und Cast automatisch abrufen.
+- Exakte Zuordnung & eigene Artwork-Auswahl: Verknüpfe Titel per {tmdb-ID}-Tag, korrigiere Treffer manuell und wähle deine bevorzugten Poster.
+- Spoilerschutz: Mache Titel und Beschreibungen ungesehener Episoden unkenntlich, bis du sie ansiehst.
+- Schnelle Suche & Filter: Filtere nach Genre, Medientyp sowie anpassbaren Sortier- und Ansichtsmodi.
+
+▶️ INTEGRIERTER VIDEOPLAYER & EXTERNE PLAYER
+- Flüssige Wiedergabe: Integrierte Media3 / ExoPlayer-Engine mit breiter Codec- und Formatunterstützung.
+- Mehrspur-Audio & Untertitel: Wechsle Tonspuren und Untertitel direkt bei der Wiedergabe und passe die Untertitel-Verzögerung präzise an.
+- Kapitel & Geschwindigkeit: Springe zwischen Kapiteln, stelle die Geschwindigkeit von 0,25x bis 2x ein oder halte für einen sofortigen 2x-Boost gedrückt.
+- Wiedergabeverlauf: Automatische Fortschrittsspeicherung zum nahtlosen Weitersehen.
+- Externe Player: Öffne jedes Video auf Wunsch direkt in deinem bevorzugten Drittanbieter-Player.
+
+🎨 MATERIAL 3 DESIGN & DATENSCHUTZ
+- Material 3 Expressive: Modernes, adaptives Design mit dynamischen Material-You-Farben passend zu deinem Hintergrundbild.
+- Offline & werbefrei: Keine Werbung, keine Abos und kein Konto erforderlich – deine Dateien bleiben vollständig auf deinem Gerät.
+
+💙 UNABHÄNGIGE ENTWICKLUNG UNTERSTÜTZEN
+Mit dem Kauf von Flux auf Google Play unterstützt du direkt unabhängige Open-Source-Entwicklung und hilfst, Wartungskosten zu decken – werbefrei, ohne Abo und mit automatischen Updates. Vielen Dank! 🙏
+
+---
+
+📜 RECHTLICHES & HINWEISE
+
+Dieses Produkt nutzt die TMDB-API, wird jedoch nicht von TMDB unterstützt oder zertifiziert.
+Flux ist Open-Source-Software unter der GNU General Public License v3.0 (GPL-3.0).

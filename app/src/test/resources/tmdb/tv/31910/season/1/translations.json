@@ -1,0 +1,35 @@
+{
+  "id": 43373,
+  "translations": [
+    {
+      "iso_3166_1": "US",
+      "iso_639_1": "en",
+      "name": "English",
+      "english_name": "English",
+      "data": {
+        "name": "S1 • Kazekage Rescue",
+        "overview": "Naruto Uzumaki is back! After two and a half years of training on the road with Jiraiya of the Sannin, Naruto is back in the Village Hidden in the Leaves and he's ready to show off his new skills. He and Sakura team up to take on their old master Kakashi, who's pretty impressed with their progress. They'll have plenty of opportunity to put it into action when news arrives from the Sand Village that Gaara, Naruto's former rival and now Kazekage of the Sand, has been kidnapped! And the culprits are the very same group who are after Naruto - the Akatsuki!"
+      }
+    },
+    {
+      "iso_3166_1": "FR",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+        "name": "Saison 1",
+        "overview": "Naruto est de retour !! Après trois ans d'entraînement avec Jiraya, il retrouve ses camarades de l'Académie Ninja ainsi que ses professeurs à Konoha. Tous ont évolué, y compris les ninjas du village de Suna. Seul Kakashi semble être resté fidèle à lui-même ! Hélas, les retrouvailles sont de courte durée. Gaara, devenu depuis peu Kazekage de son village est menacé par l'Akatsuki. Konoha envoie ses 2 meilleures équipes pour leurs prêter main forte : celle de Gai et Kakashi. Leur mission ? Sauver Gaara des griffes de l'Akatsuki et les empêcher de délivrer le démon qui sommeille en lui. Malheureusement, prêts à tout pour mener à bien leur mission, l'Akatsuki envoie deux de ces éléments : Deidara et Sasori, qui parviennent à enlever le Kazekage... Naruto arrivera-t-il à sauver son ami ?"
+      }
+    },
+    {
+      "iso_3166_1": "CA",
+      "iso_639_1": "fr",
+      "name": "français",
+      "english_name": "French",
+      "data": {
+        "name": "",
+        "overview": ""
+      }
+    }
+  ]
+}

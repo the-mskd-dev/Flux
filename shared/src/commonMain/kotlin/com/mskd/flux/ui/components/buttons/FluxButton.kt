@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.motion.Motion
@@ -37,9 +38,9 @@ fun FluxButton(
     icon: Painter? = null,
     checked: Boolean = false,
     enabled: Boolean = true,
+    buttonHeight: Dp = ButtonDefaults.MediumContainerHeight,
     onClick: () -> Unit,
 ) {
-    val buttonHeight = ButtonDefaults.MediumContainerHeight
 
     val containerColor = when {
         !enabled -> Design.Button.disabledContainer()

@@ -14,6 +14,7 @@ import com.mskd.flux.features.catalog.domain.sync.step.CatalogStep
 import com.mskd.flux.features.catalog.domain.sync.step.FinalizationStep
 import com.mskd.flux.features.catalog.domain.sync.step.GenresStep
 import com.mskd.flux.features.catalog.domain.sync.step.LogosStep
+import com.mskd.flux.features.catalog.domain.sync.step.MissingDurationsStep
 import com.mskd.flux.features.catalog.domain.sync.step.MissingFilesStep
 import com.mskd.flux.features.catalog.domain.sync.step.NsfwPrivateStep
 import com.mskd.flux.features.catalog.domain.sync.step.PrefetchImagesStep
@@ -36,6 +37,7 @@ val moduleCatalog = module {
     singleOf(::TranslationStep)
     singleOf(::NsfwPrivateStep)
     singleOf(::LogosStep)
+    singleOf(::MissingDurationsStep)
     singleOf(::FinalizationStep)
     singleOf(::PrefetchImagesStep)
 
@@ -59,6 +61,7 @@ val moduleCatalog = module {
                 get<GenresStep>(),
                 get<UserChoicesResetStep>(),
                 get<CatalogStep>(),
+                get<MissingDurationsStep>(),
                 get<TranslationStep>(),
                 get<LogosStep>(),
                 get<NsfwPrivateStep>(),

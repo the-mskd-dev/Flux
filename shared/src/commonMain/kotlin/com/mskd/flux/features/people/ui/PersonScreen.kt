@@ -80,8 +80,6 @@ fun PersonScreen(
 
 }
 
-
-
 @FluxPreview
 @Composable
 fun PersonScreen_Preview() {

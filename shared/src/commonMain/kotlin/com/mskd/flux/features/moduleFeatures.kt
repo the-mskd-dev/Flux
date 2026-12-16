@@ -17,7 +17,6 @@ import com.mskd.flux.features.progress.moduleProgress
 import com.mskd.flux.features.search.moduleSearch
 import com.mskd.flux.features.season.moduleSeason
 import com.mskd.flux.features.settings.moduleSettings
-import com.mskd.flux.features.setup.moduleSetup
 import com.mskd.flux.features.show.moduleShow
 import com.mskd.flux.features.sources.moduleSources
 import com.mskd.flux.features.token.moduleToken
@@ -43,7 +42,6 @@ val moduleFeatures = module {
         moduleMovie,
         moduleSeason,
         moduleSettings,
-        moduleSetup,
         moduleShow,
         moduleFiles,
         moduleSources,

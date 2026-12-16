@@ -17,9 +17,9 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
     lateinit var harness: SyncHarness
 
-    val breakingBad = 1396L
-    val pilot = 62085L
-    val breakingBadS02E01 = 62092L
+    val narutoShippuden = 31910L
+    val pilot = 761472L
+    val narutoShippudenS02E01 = 62092L
     val lostPagesS01E01 = 70011L
     val lostPagesS02E01 = 70021L
     val lostPages = Artwork(id = 990003, title = "Lost Pages", type = ContentType.SHOW)
@@ -31,14 +31,14 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E02.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E02.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.getOrNull() shouldBe lostPages.id
@@ -47,9 +47,9 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
         artwork.isManuallyIdentified shouldBe true
         harness.catalog.getSeasons().map { it.artworkId to it.season } shouldContainExactlyInAnyOrder listOf(lostPages.id to 1, lostPages.id to 2)
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name to it.title } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv" to "The Beginning",
-            "Breaking Bad S01E02.mkv" to "The Missing Page",
-            "Breaking Bad S02E01.mkv" to "The Next Chapter",
+            "Naruto Shippuden S01E01.mkv" to "The Beginning",
+            "Naruto Shippuden S01E02.mkv" to "The Missing Page",
+            "Naruto Shippuden S02E01.mkv" to "The Next Chapter",
         )
         harness.catalog.getMedias().filterIsInstance<Episode>().all { it.artworkId == lostPages.id } shouldBe true
 
@@ -59,21 +59,21 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E02.mkv"),
-            harness.deviceFile("Breaking Bad S01E03.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E02.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E03.mkv"),
         )
         harness.lightSync()
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.getOrNull() shouldBe lostPages.id
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv",
-            "Breaking Bad S01E02.mkv",
-            "Breaking Bad S01E03.mkv",
+            "Naruto Shippuden S01E01.mkv",
+            "Naruto Shippuden S01E02.mkv",
+            "Naruto Shippuden S01E03.mkv",
         )
         harness.catalog.getUnknownMedias() shouldBe emptyList()
 
@@ -81,24 +81,24 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
     test("the episodes that the automatic identification left Unrecognized in a Season of the Show are attached to the chosen Show") {
 
-        // Given: Breaking Bad lists only S01E01..E03, so S01E08 and S01E09 are saved as Unrecognized files
+        // Given: Naruto Shippūden lists only S01E01..E03, so S01E08 and S01E09 are saved as Unrecognized files
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E08.mkv"),
-            harness.deviceFile("Breaking Bad S01E09.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E08.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E09.mkv"),
         )
         harness.lightSync()
-        harness.catalog.getUnknownMedias().map { it.file.name } shouldContainExactlyInAnyOrder listOf("Breaking Bad S01E08.mkv", "Breaking Bad S01E09.mkv")
+        harness.catalog.getUnknownMedias().map { it.file.name } shouldContainExactlyInAnyOrder listOf("Naruto Shippuden S01E08.mkv", "Naruto Shippuden S01E09.mkv")
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.getOrNull() shouldBe lostPages.id
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv",
-            "Breaking Bad S01E08.mkv",
-            "Breaking Bad S01E09.mkv",
+            "Naruto Shippuden S01E01.mkv",
+            "Naruto Shippuden S01E08.mkv",
+            "Naruto Shippuden S01E09.mkv",
         )
         harness.catalog.getUnknownMedias() shouldBe emptyList()
 
@@ -108,19 +108,19 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S03E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S03E01.mkv"),
         )
         harness.lightSync()
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.getOrNull() shouldBe lostPages.id
         harness.catalog.getArtworks(includePrivates = true).map { it.id } shouldContainExactlyInAnyOrder listOf(lostPages.id, Artwork.UNKNOWN_ID)
-        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Breaking Bad S01E01.mkv")
-        harness.catalog.getUnknownMedias().map { it.file.name } shouldBe listOf("Breaking Bad S03E01.mkv")
+        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Naruto Shippuden S01E01.mkv")
+        harness.catalog.getUnknownMedias().map { it.file.name } shouldBe listOf("Naruto Shippuden S03E01.mkv")
         harness.catalog.getSeasons().map { it.artworkId to it.season } shouldBe listOf(lostPages.id to 1)
 
     }
@@ -129,22 +129,22 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
-        val failing = harness.catalog.getEpisodes(artworkId = breakingBad).single { it.season == 2 }
+        val failing = harness.catalog.getEpisodes(artworkId = narutoShippuden).single { it.season == 2 }
         harness.catalog.saveMedias(listOf(failing.copy(status = Status.WATCHED)))
         harness.tmdb.failEndpoint("tv/${lostPages.id}/season/2")
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.getOrNull() shouldBe lostPages.id
-        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Breaking Bad S01E01.mkv")
-        val stayed = harness.catalog.getEpisodes(artworkId = breakingBad).single()
-        stayed.file.name shouldBe "Breaking Bad S02E01.mkv"
+        harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldBe listOf("Naruto Shippuden S01E01.mkv")
+        val stayed = harness.catalog.getEpisodes(artworkId = narutoShippuden).single()
+        stayed.file.name shouldBe "Naruto Shippuden S02E01.mkv"
         stayed.status shouldBe Status.WATCHED
         harness.catalog.getUnknownMedias() shouldBe emptyList()
 
@@ -154,26 +154,26 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
-        harness.history.upsert(HistoryEntity(artworkId = breakingBad, mediaId = pilot, timestamp = 1000L))
+        harness.history.upsert(HistoryEntity(artworkId = narutoShippuden, mediaId = pilot, timestamp = 1000L))
         harness.tmdb.cutNetwork()
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.isFailure shouldBe true
         val artwork = harness.catalog.getArtworks(includePrivates = true).single()
-        artwork.id shouldBe breakingBad
+        artwork.id shouldBe narutoShippuden
         artwork.isManuallyIdentified shouldBe false
-        harness.catalog.getEpisodes(artworkId = breakingBad).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E01.mkv",
-            "Breaking Bad S02E01.mkv",
+        harness.catalog.getEpisodes(artworkId = narutoShippuden).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
+            "Naruto Shippuden S01E01.mkv",
+            "Naruto Shippuden S02E01.mkv",
         )
-        harness.history.getAll() shouldBe listOf(HistoryEntity(artworkId = breakingBad, mediaId = pilot, timestamp = 1000L))
+        harness.history.getAll() shouldBe listOf(HistoryEntity(artworkId = narutoShippuden, mediaId = pilot, timestamp = 1000L))
 
     }
 
@@ -181,16 +181,16 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
-        val episode = harness.catalog.getEpisodes(artworkId = breakingBad).single { it.season == 2 }
+        val episode = harness.catalog.getEpisodes(artworkId = narutoShippuden).single { it.season == 2 }
         harness.catalog.saveMedias(listOf(episode.copy(status = Status.IS_WATCHING, currentTime = 1234L)))
-        harness.history.upsert(HistoryEntity(artworkId = breakingBad, mediaId = episode.id, timestamp = 1000L))
+        harness.history.upsert(HistoryEntity(artworkId = narutoShippuden, mediaId = episode.id, timestamp = 1000L))
 
         // When
-        harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         val moved = harness.catalog.getEpisodes(artworkId = lostPages.id).single { it.season == 2 }
@@ -206,17 +206,17 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
-        val episode = harness.catalog.getEpisodes(artworkId = breakingBad).single { it.season == 2 }
+        val episode = harness.catalog.getEpisodes(artworkId = narutoShippuden).single { it.season == 2 }
         harness.catalog.saveMedias(listOf(episode.copy(status = Status.IS_WATCHING, currentTime = 1234L)))
-        harness.history.upsert(HistoryEntity(artworkId = breakingBad, mediaId = episode.id, timestamp = 1000L))
-        harness.catalog.setArtworkPrivate(artworkId = breakingBad, isPrivate = true)
+        harness.history.upsert(HistoryEntity(artworkId = narutoShippuden, mediaId = episode.id, timestamp = 1000L))
+        harness.catalog.setArtworkPrivate(artworkId = narutoShippuden, isPrivate = true)
 
         // When
-        harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         val moved = harness.catalog.getEpisodes(artworkId = lostPages.id).single { it.season == 2 }
@@ -233,15 +233,15 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Lost Pages S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S01E02.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E02.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
         harness.history.upsert(HistoryEntity(artworkId = lostPages.id, mediaId = lostPagesS01E01, timestamp = 1000L))
-        harness.history.upsert(HistoryEntity(artworkId = breakingBad, mediaId = breakingBadS02E01, timestamp = 2000L))
+        harness.history.upsert(HistoryEntity(artworkId = narutoShippuden, mediaId = narutoShippudenS02E01, timestamp = 2000L))
 
         // When
-        harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         val artwork = harness.catalog.getArtworks(includePrivates = true).single()
@@ -250,8 +250,8 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
         harness.catalog.getSeasons().map { it.artworkId to it.season } shouldContainExactlyInAnyOrder listOf(lostPages.id to 1, lostPages.id to 2)
         harness.catalog.getEpisodes(artworkId = lostPages.id).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
             "Lost Pages S01E01.mkv",
-            "Breaking Bad S01E02.mkv",
-            "Breaking Bad S02E01.mkv",
+            "Naruto Shippuden S01E02.mkv",
+            "Naruto Shippuden S02E01.mkv",
         )
         harness.history.getAll() shouldBe listOf(HistoryEntity(artworkId = lostPages.id, mediaId = lostPagesS02E01, timestamp = 2000L))
 
@@ -262,14 +262,14 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
         // Given
         harness.deviceStorage.availableFiles = listOf(
             harness.deviceFile("Lost Pages S01E01.mkv"),
-            harness.deviceFile("Breaking Bad S02E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S02E01.mkv"),
         )
         harness.lightSync()
         harness.history.upsert(HistoryEntity(artworkId = lostPages.id, mediaId = lostPagesS01E01, timestamp = 3000L))
-        harness.history.upsert(HistoryEntity(artworkId = breakingBad, mediaId = breakingBadS02E01, timestamp = 2000L))
+        harness.history.upsert(HistoryEntity(artworkId = narutoShippuden, mediaId = narutoShippudenS02E01, timestamp = 2000L))
 
         // When
-        harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         harness.history.getAll() shouldBe listOf(HistoryEntity(artworkId = lostPages.id, mediaId = lostPagesS01E01, timestamp = 3000L))
@@ -280,20 +280,20 @@ class ShowManualIdentificationBehaviourTest : FunSpec({
 
         // Given: Lost Pages has a Season 1, without a third episode, and no Season 3
         harness.deviceStorage.availableFiles = listOf(
-            harness.deviceFile("Breaking Bad S01E03.mkv"),
-            harness.deviceFile("Breaking Bad S03E01.mkv"),
+            harness.deviceFile("Naruto Shippuden S01E03.mkv"),
+            harness.deviceFile("Naruto Shippuden S03E54.mkv"),
         )
         harness.lightSync()
 
         // When
-        val result = harness.identifyManually(artworkId = breakingBad, target = lostPages)
+        val result = harness.identifyManually(artworkId = narutoShippuden, target = lostPages)
 
         // Then
         result.isFailure shouldBe true
-        harness.catalog.getArtworks(includePrivates = true).map { it.id } shouldBe listOf(breakingBad)
-        harness.catalog.getEpisodes(artworkId = breakingBad).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
-            "Breaking Bad S01E03.mkv",
-            "Breaking Bad S03E01.mkv",
+        harness.catalog.getArtworks(includePrivates = true).map { it.id } shouldBe listOf(narutoShippuden)
+        harness.catalog.getEpisodes(artworkId = narutoShippuden).map { it.file.name } shouldContainExactlyInAnyOrder listOf(
+            "Naruto Shippuden S01E03.mkv",
+            "Naruto Shippuden S03E54.mkv",
         )
         harness.catalog.getUnknownMedias() shouldBe emptyList()
 

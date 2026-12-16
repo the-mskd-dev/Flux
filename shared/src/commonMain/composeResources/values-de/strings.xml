@@ -35,15 +35,15 @@
     <string name="welcome_description">Sagen Sie herkömmlichen Dateimanagern Lebewohl und genießen Sie ein modernes, nahtloses Wiedergabeerlebnis für alle Ihre Filme, Serien und Animes!</string>
     <string-array name="welcome_features">
         <item>Ruft automatisch Cover, Zusammenfassungen und Details über TMDB ab</item>
-        <item>Wählen Sie Ihren Player: Nutzen Sie den integrierten Player oder Ihren bevorzugten externen Player</item>
-        <item>Entwickelt mit Material 3 Expressive und Material You für einen flüssigen, dynamischen Look, der sich an Ihr Gerät anpasst</item>
+        <item>Nutzen Sie den integrierten Player oder Ihren bevorzugten externen Player</item>
+        <item>Ein ausdrucksstarker, moderner und dynamischer Look, der sich an Ihr Gerät anpasst</item>
     </string-array>
-    <string name="setup_sources_default_title">Standard</string>
-    <string name="setup_sources_default_desc">Die Ordner %1$s und %2$s werden als Standarddateiquellen verwendet. Wenn Sie möchten, können Sie später neue Ordner hinzufügen.</string>
-    <string name="setup_sources_custom_title">Brauch</string>
-    <string name="setup_sources_custom_desc">Wählen Sie direkt Ihre Quellordner aus</string>
-    <string name="setup_sources_title">Greife auf deine Videos zu</string>
-    <string name="setup_sources_desc">Um deine Videos anzuzeigen und abzuspielen, benötigt Flux Zugriff auf die Dateien deines Geräts.\nKeine Sorge, wir erfassen oder teilen keine persönlichen Daten.</string>
+    <string-array name="welcome_features_titles">
+        <item>Umfangreiche Metadaten über TMDB</item>
+        <item>Wählen Sie Ihren Player</item>
+        <item>Material 3 Expressive</item>
+    </string-array>
+    <string name="setup_sources_privacy">Keine persönlichen Daten erhoben oder geteilt</string>
     <string name="empty_catalog">Deine Mediathek ist leer</string>
     <string name="empty_catalog_desc">Stelle zu Beginn sicher, dass deine Videodateien korrekt benannt sind. So kann die App sie automatisch sortieren.</string>
     <string name="refresh">Aktualisieren</string>
@@ -145,7 +145,6 @@
     </plurals>
     <string name="read_more">Mehr anzeigen</string>
     <string name="read_less">Weniger anzeigen</string>
-    <string name="large_episode_image">Großes Bild für Episoden</string>
     <string name="items_per_row">Elemente pro Reihe</string>
     <string name="items_per_row_desc">Anzahl der Elemente pro Reihe (für Startseite und Suche)</string>
     <string name="seasons_per_row">Staffeln pro Reihe</string>
@@ -192,6 +191,9 @@
     <string name="pill">Pille</string>
     <string name="bottom_bar">Untere Leiste</string>
     <string name="top_bar">Obere Leiste</string>
+    <string name="reduce_animations">Animationen reduzieren</string>
+    <string name="reduce_animations_desc">Deaktiviert Sprungeffekte</string>
+    <string name="reduce_animations_system_desc">Durch Systemeinstellungen aktiviert</string>
     <string name="continue_watching">Weiterschauen</string>
     <string name="show_details">Details anzeigen</string>
 
@@ -230,8 +232,8 @@
 
     <string name="cast">Filmteam</string>
     <string name="biography">Biografie</string>
-    <string name="born">Geboren: %1$s</string>
-    <string name="died">Gestorben: %1$s</string>
+    <string name="born">Geboren am %1$s</string>
+    <string name="died">Gestorben am %1$s</string>
     <string name="age">%1$d Jahre alt</string>
     <string name="place_of_birth">Geburtsort: %1$s</string>
     <string name="known_for_department">Bekannt für: %1$s</string>
@@ -285,4 +287,12 @@
     <string name="play_store_promo_support">Für alle, die die Entwicklung der App unterstützen möchten, hier ist der Link zum Play Store:</string>
     <string name="play_store_promo_outro">Viel Spaß mit Flux!</string>
     <string name="play_store_promo_title">Flux im Play Store</string>
+    <string name="subtitle_appearance">Untertitel-Darstellung</string>
+    <string name="subtitle_size">Größe</string>
+    <string name="subtitle_background_opacity">Hintergrunddeckkraft</string>
+    <string name="subtitle_preview_sample">So werden die Untertitel aussehen</string>
+    <string name="subtitle_appearance_text_only_note">Diese Einstellungen gelten nur für Textuntertitel. Untertitel, die als Bilder eingebettet sind, behalten ihr ursprüngliches Aussehen.</string>
+    <string name="unknown_info_title">Nicht zugeordnete Videos</string>
+    <string name="unknown_info_desc">Diese Videos konnten nicht automatisch einem Film oder einer Serie zugeordnet werden. Tippe hier für weitere Informationen.</string>
+    <string name="selected">Ausgewählt</string>
 </resources>

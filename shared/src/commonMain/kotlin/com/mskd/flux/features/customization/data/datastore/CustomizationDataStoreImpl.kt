@@ -24,11 +24,11 @@ class CustomizationDataStoreImpl(
         val COLOR = intPreferencesKey("color")
         val WAVE_PROGRESS = booleanPreferencesKey("wave_progress")
         val OLD_BLURRED_HEADER = booleanPreferencesKey("old_blurred_header")
-        val LARGE_EPISODE_IMAGE = booleanPreferencesKey("large_episode_image")
         val ITEMS_PER_ROW = intPreferencesKey("items_per_row")
         val ITEMS_CORNERS = intPreferencesKey("items_corners")
         val SEASONS_PER_ROW = intPreferencesKey("seasons_per_row")
         val NAVIGATION_STYLE = intPreferencesKey("navigation_style")
+        val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
     }
 
     override val flow: Flow<CustomizationDataStore.State> = customizationDataStore.data
@@ -39,22 +39,22 @@ class CustomizationDataStoreImpl(
             val color = preferences[Keys.COLOR]
             val waveProgress = preferences[Keys.WAVE_PROGRESS] ?: true
             val oldBlurredHeader = preferences[Keys.OLD_BLURRED_HEADER] ?: false
-            val largeEpisodeImage = preferences[Keys.LARGE_EPISODE_IMAGE] ?: false
             val itemsPerRow = preferences[Keys.ITEMS_PER_ROW] ?: 3
             val itemsCorners = preferences[Keys.ITEMS_CORNERS] ?: 24
             val seasonsPerRow = preferences[Keys.SEASONS_PER_ROW] ?: 3
             val navigationStyle = preferences[Keys.NAVIGATION_STYLE]?.let { NavigationStyle.fromOrdinal(it) } ?: NavigationStyle.PILL
+            val reduceAnimations = preferences[Keys.REDUCE_ANIMATIONS] ?: false
 
             CustomizationDataStore.State(
                 uiTheme = uiTheme,
                 color = color,
                 waveProgress = waveProgress,
                 oldBlurredHeader = oldBlurredHeader,
-                largeEpisodeImage = largeEpisodeImage,
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
                 seasonsPerRow = seasonsPerRow,
-                navigationStyle = navigationStyle
+                navigationStyle = navigationStyle,
+                reduceAnimations = reduceAnimations
             )
         }
 
@@ -85,12 +85,6 @@ class CustomizationDataStoreImpl(
         }
     }
 
-    override suspend fun setLargeEpisodeImage(large: Boolean) {
-        customizationDataStore.edit { preferences ->
-            preferences[Keys.LARGE_EPISODE_IMAGE] = large
-        }
-    }
-
     override suspend fun setItemsPerRow(count: Int) {
         customizationDataStore.edit { preferences ->
             preferences[Keys.ITEMS_PER_ROW] = count
@@ -112,6 +106,12 @@ class CustomizationDataStoreImpl(
     override suspend fun setNavigationStyle(style: NavigationStyle) {
         customizationDataStore.edit { preferences ->
             preferences[Keys.NAVIGATION_STYLE] = style.ordinal
+        }
+    }
+
+    override suspend fun setReduceAnimations(reduceAnimations: Boolean) {
+        customizationDataStore.edit { preferences ->
+            preferences[Keys.REDUCE_ANIMATIONS] = reduceAnimations
         }
     }
 

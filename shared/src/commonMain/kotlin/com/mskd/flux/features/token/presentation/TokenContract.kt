@@ -7,6 +7,7 @@ import com.mskd.flux.features.token.domain.model.TokenMessage
 @Immutable
 data class TokenUiState(
     val token: String = "",
+    val fromSetup: Boolean = false,
     val showBackButton: Boolean = false,
     val isLoading: Boolean = false,
     val message: TokenMessage = TokenMessage.None

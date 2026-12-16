@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,13 +14,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -29,8 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.SubtitleCue
+import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.text.Text
 import kotlin.math.roundToInt
@@ -64,14 +71,23 @@ private data class SubtitleLayers(
 @Composable
 fun PlayerSubtitles(
     cues: () -> List<SubtitleCue>,
-    smallText: Boolean,
     modifier: Modifier = Modifier,
+    subtitleStyle: SubtitleStyle = SubtitleStyle(),
+    minBaseFontSizeDp: Float = SubtitleStyle.DEFAULT_MIN_BASE_FONT_SIZE_DP,
     bitmapScale: () -> Float = { 1f },
 ) {
     val current = cues()
     val layers = remember(current) { current.partitionIntoLayers() }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val fontSizeDp = SubtitleStyle.resolveFontSizeDp(
+            frameHeightDp = maxHeight.value,
+            sizePercent = subtitleStyle.sizePercent,
+            minBaseFontSizeDp = minBaseFontSizeDp,
+        )
+        val fontSize = with(LocalDensity.current) { fontSizeDp.dp.toSp() }
+        val edgePadding = (maxHeight * 0.06f).coerceIn(Design.Space.small, Design.Space.large)
+
         if (layers.bitmaps.isNotEmpty()) {
             Box(
                 modifier = Modifier
@@ -89,7 +105,13 @@ fun PlayerSubtitles(
 
         if (layers.positionedText.isNotEmpty()) {
             Box(modifier = Modifier.fillMaxSize()) {
-                layers.positionedText.forEach { PositionedTextCue(cue = it, smallText = smallText) }
+                layers.positionedText.forEach {
+                    PositionedTextCue(
+                        cue = it,
+                        subtitleStyle = subtitleStyle,
+                        fontSize = fontSize,
+                    )
+                }
             }
         }
 
@@ -98,8 +120,8 @@ fun PlayerSubtitles(
                 contentAlignment = Alignment.BottomCenter,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = Design.Space.large)
-                    .padding(bottom = Design.Space.large),
+                    .padding(horizontal = edgePadding)
+                    .padding(bottom = edgePadding),
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -108,7 +130,8 @@ fun PlayerSubtitles(
                     layers.bottomText.forEach { cue ->
                         CuePill(
                             cue = cue,
-                            smallText = smallText,
+                            subtitleStyle = subtitleStyle,
+                            fontSize = fontSize,
                             modifier = Modifier.testTag(PlayerSubtitlesTags.BOTTOM_TEXT_CUE),
                         )
                     }
@@ -166,7 +189,11 @@ private fun BitmapCue(cue: SubtitleCue) {
 }
 
 @Composable
-private fun PositionedTextCue(cue: SubtitleCue, smallText: Boolean) {
+private fun PositionedTextCue(
+    cue: SubtitleCue,
+    subtitleStyle: SubtitleStyle,
+    fontSize: TextUnit,
+) {
     PositionedCueLayout(
         cue = cue,
         measureChild = { measurable, constraints ->
@@ -177,7 +204,8 @@ private fun PositionedTextCue(cue: SubtitleCue, smallText: Boolean) {
     ) {
         CuePill(
             cue = cue,
-            smallText = smallText,
+            subtitleStyle = subtitleStyle,
+            fontSize = fontSize,
             modifier = Modifier.testTag(PlayerSubtitlesTags.POSITIONED_TEXT_CUE),
         )
     }
@@ -206,19 +234,37 @@ private fun PositionedCueLayout(
 }
 
 @Composable
-private fun CuePill(cue: SubtitleCue, smallText: Boolean, modifier: Modifier = Modifier) {
+private fun CuePill(
+    cue: SubtitleCue,
+    subtitleStyle: SubtitleStyle,
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier,
+) {
     val annotatedText = remember(cue.text, cue.spans) { cue.toAnnotatedString() }
-    val base = if (smallText) Text.Style.contentLabel() else Text.Style.contentBody()
+    val base = Text.Style.contentBody()
+    val shadow = if (subtitleStyle.shadowAlpha > 0f) {
+        Shadow(
+            color = Color.Black.copy(alpha = subtitleStyle.shadowAlpha),
+            offset = Offset(1f, 2f),
+            blurRadius = 4f,
+        )
+    } else {
+        null
+    }
 
     Text.Annotated(
         modifier = modifier
             .clip(shape = MaterialTheme.shapes.extraSmall)
-            .background(color = Color.Black.copy(.5f))
+            .background(color = Color.Black.copy(alpha = subtitleStyle.backgroundAlpha))
             .padding(horizontal = Design.Space.small, vertical = Design.Space.extraSmall),
         text = annotatedText,
         color = Color.White,
         textAlign = TextAlign.Center,
-        style = base.copy(lineHeight = base.fontSize * 1.2f),
+        style = base.copy(
+            fontSize = fontSize,
+            lineHeight = fontSize * 1.2f,
+            shadow = shadow,
+        ),
     )
 }
 

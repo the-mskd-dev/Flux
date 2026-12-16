@@ -408,7 +408,7 @@ fun PlayerContent(
             PlayerSubtitles(
                 modifier = Modifier.layoutId("subtitles"),
                 cues = subtitles,
-                smallText = isPortrait,
+                subtitleStyle = session.subtitleStyle,
                 bitmapScale = { animatedScale.value }
             )
 

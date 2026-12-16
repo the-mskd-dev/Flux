@@ -2,21 +2,14 @@ package com.mskd.flux.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
-import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.ui.theme.FluxTheme
@@ -29,59 +22,53 @@ import org.jetbrains.compose.resources.painterResource
 @Preview(
     name = "1. Phone",
     group = "Devices",
-    device = Devices.PIXEL_9_PRO_XL,
-    showBackground = true
+    device = "spec:width=411dp,height=923dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
-    name = "2. Foldable",
+    name = "2. Phone Landscape",
     group = "Devices",
-    device = Devices.PIXEL_9_PRO_FOLD,
-    showBackground = true
+    device = "spec:width=411dp,height=923dp,dpi=420,orientation=landscape",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
-    name = "3. Tablet",
+    name = "3. Foldable Closed",
     group = "Devices",
-    device = Devices.PIXEL_TABLET,
-    showBackground = true
+    device = "spec:width=525dp,height=840dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
+)
+@Preview(
+    name = "4. Foldable 4:3",
+    group = "Devices",
+    device = "spec:width=1120dp,height=840dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
+)
+@Preview(
+    name = "5. Foldable 1:1",
+    group = "Devices",
+    device = "spec:width=840dp,height=840dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
+)
+@Preview(
+    name = "6. Tablet 7\"",
+    group = "Devices",
+    device = "spec:width=600dp,height=1067dp,dpi=240",
+    showBackground = true,
+    showSystemUi = true
+)
+@Preview(
+    name = "7. Tablet 10\"",
+    group = "Devices",
+    device = "spec:width=1280dp,height=720dp,dpi=320",
+    showBackground = true,
+    showSystemUi = true
 )
 annotation class FluxPreview
-
-@Target(AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
-@Retention(AnnotationRetention.BINARY)
-@Preview(
-    name = "1. Pixel 9 PRO XL",
-    group = "Devices",
-    device = Devices.PIXEL_9_PRO_XL,
-    showBackground = true
-)
-@Preview(
-    name = "2. Pixel 5",
-    group = "Devices",
-    device = Devices.PIXEL_5,
-    showBackground = true
-)
-annotation class PortraitPreview
-
-@Target(AnnotationTarget.ANNOTATION_CLASS, AnnotationTarget.FUNCTION)
-@Retention(AnnotationRetention.BINARY)
-@Preview(
-    name = "1. Phone Landscape",
-    showBackground = true,
-    device = "spec:parent=pixel_9_pro_xl,orientation=landscape"
-)
-@Preview(
-    name = "2. Foldable",
-    group = "Devices",
-    device = Devices.PIXEL_9_PRO_FOLD,
-    showBackground = true
-)
-@Preview(
-    name = "3. Tablet",
-    group = "Devices",
-    device = Devices.PIXEL_TABLET,
-    showBackground = true
-)
-annotation class LandscapePreview
 
 
 @OptIn(ExperimentalCoilApi::class)
@@ -91,15 +78,11 @@ fun FluxThemePreview(
     content: @Composable () -> Unit
 ) {
 
-    val previewHandler = remember {
-        AsyncImagePreviewHandler { ColorImage(Color.DarkGray.toArgb()) }
-    }
+    val previewHandler = rememberPreviewImageHandler()
 
     CompositionLocalProvider(LocalAsyncImagePreviewHandler provides previewHandler) {
         FluxTheme(customization = customization) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                content()
-            }
+            content()
         }
     }
 

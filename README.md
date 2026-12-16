@@ -1,24 +1,27 @@
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/the-mskd-dev?style=for-the-badge)](https://github.com/sponsors/the-mskd-dev/)
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="128" alt="Flux - Video Player & Library logo">
+</p>
 
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/the.masked.dev)
+<h1 align="center">Flux - Video Player &amp; Library</h1>
 
-[![Downloads](https://img.shields.io/github/downloads/the-mskd-dev/Flux/total)](https://github.com/the-mskd-dev/Flux/releases)
+<p align="center">
+  <strong>Material 3 offline video player &amp; local media library for Android</strong><br>
+  Organize your local movies, TV shows, and anime with rich TMDB metadata — no server or account required.
+</p>
 
-[![F-Droid Version](https://img.shields.io/f-droid/v/com.mskd.flux)](https://f-droid.org/ko/packages/com.mskd.flux/)
-
-[![X (formerly Twitter) Follow](https://img.shields.io/twitter/follow/themskddev?style=for-the-badge)](https://x.com/themskddev)
+<p align="center">
+  <a href="https://github.com/sponsors/the-mskd-dev/"><img src="https://img.shields.io/github/sponsors/the-mskd-dev?style=for-the-badge" alt="GitHub Sponsors"></a>
+  <a href="https://www.buymeacoffee.com/the.masked.dev"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me A Coffee"></a>
+  <a href="https://github.com/the-mskd-dev/Flux/releases"><img src="https://img.shields.io/github/downloads/the-mskd-dev/Flux/total?style=for-the-badge" alt="GitHub Downloads"></a>
+  <a href="https://f-droid.org/packages/com.mskd.flux/"><img src="https://img.shields.io/f-droid/v/com.mskd.flux?style=for-the-badge" alt="F-Droid Version"></a>
+  <a href="https://x.com/themskddev"><img src="https://img.shields.io/twitter/follow/themskddev?style=for-the-badge" alt="X (formerly Twitter) Follow"></a>
+</p>
 
 ---
 
-# Flux
+**Flux** is an open-source (**FOSS**) **offline video player** and **local media library for Android**, built with **Material 3 Expressive** and **Material You**. It scans your local video folders, fetches rich metadata (posters, backdrops, logos, synopses, episode guides, genres, ratings, and cast) from [The Movie Database (TMDB)](https://www.themoviedb.org/), and organizes your movies, TV shows, and anime into a clean, browsable catalog — **with no media server and no account required**. **Here you can find the completely free, ad-free, and tracker-free FOSS version.**
 
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" width="128" alt="Flux logo">
-</p>
-
-**Flux** is a modern, open-source media library and video player for Android. It scans your local video files, fetches rich metadata (posters, descriptions, genres...) from [The Movie Database (TMDB)](https://www.themoviedb.org/), and organises everything into a clean, browsable library. **Here you can find the completely free, ad-free, and tracker-free version.**
-
-> **Platform status:** Flux currently ships on **Android**. The shared module is structured for Kotlin Multiplatform, I will probably make a Desktop and iOS support in the future.
+> **Platform status:** Flux currently ships on **Android**. The shared module is structured for Kotlin Multiplatform, with Desktop and iOS support planned for the future.
 
 ---
 
@@ -33,25 +36,30 @@
   </a>
 </p>
 
+Direct APK builds are also available on [GitHub Releases](https://github.com/the-mskd-dev/Flux/releases).
+
 ---
 
 ## Features
 
-- 📂 **Local library** - Browse your movies, TV shows, and anime in one place
-- 🎬 **TMDB metadata sync** - Automatic posters, descriptions, genres, and ratings
-- ▶️ **Built-in player** - Smooth playback with persistent progress history
-- ▶️ **External player support** - If you don't like my player, you can use another one
-- 🆓 **Truly free** - No ads, no trackers, no account required
-- 📦 **Available on F-Droid** - Fully FOSS build with no proprietary dependencies
+- 📂 **Local media library (no server required)** — Scan local folders and browse your movies, TV shows, and anime in one unified catalog
+- 🎬 **Automatic TMDB metadata sync** — Posters, backdrops, logos, plot synopses, episode guides, genres, ratings, and cast & crew
+- 🎯 **Exact matching & custom artwork** — Pin entries via `{tmdb-ID}` tags, manually re-identify files, and choose your preferred posters or backdrops
+- 🙈 **Spoiler protection** — Blur unwatched episode titles and descriptions until you are ready to watch
+- 🔍 **Fast search & filtering** — Filter by genre, media type, and customizable sorting or grid view modes
+- ▶️ **Built-in Media3 / ExoPlayer + NextLib player** — Wide codec and container support, multi-track audio & subtitles, subtitle delay sync, chapter navigation, `0.25x`–`2x` playback speed, instant `2x` long-press boost, and automatic watch history & resume
+- 🔗 **External player support** — Launch any video in your preferred third-party player whenever you want
+- 🎨 **Material 3 Expressive & Material You** — Dynamic colors tailored to your wallpaper with clean adaptive layouts
+- 🆓 **Truly FOSS on F-Droid & GitHub** — Free, GPL-3.0, no ads, no trackers, no telemetry, and no proprietary dependencies
 
 ---
 
 ## Screenshots
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Flux screenshot 1">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="Flux screenshot 2">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Flux screenshot 3">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="240" alt="Flux local media library catalog screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="240" alt="Flux movie and TV show TMDB details screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="240" alt="Flux Material 3 offline video player screenshot">
 </p>
 
 ---
@@ -61,12 +69,12 @@
 | Category | Library / Tool |
 |---|---|
 | Language | Kotlin |
-| UI | Jetpack Compose · Material 3 Expressive |
+| UI | Compose Multiplatform · Jetpack Compose · Material 3 Expressive |
 | Architecture | MVI + Clean Architecture + KMP |
 | Networking | Ktor · kotlinx.serialization |
 | Dependency Injection | Koin |
 | Database | Room · DataStore |
-| Video Player | Media3 / ExoPlayer |
+| Video Player | Media3 / ExoPlayer · NextLib |
 | Image Loading | Coil |
 | Crash Reporting | ACRA (FOSS) · Firebase Crashlytics (Play Store) |
 | Metadata API | TMDB |
@@ -150,11 +158,13 @@ Game of Thrones {tmdb-1399}/Season 1/02.mkv
 - **Release tags**: Common tags (`MULTI`, `VOSTFR`, `VF`, `1080p`, `4K`, `WEB-DL`, `BluRay`, `x264`/`x265`, `HEVC`, `AAC`, `DTS`…) are ignored automatically.
 - **Folder fallback**: Generic folders (`movies`, `downloads`, `flux`) are never used as titles; numeric movie titles (e.g. `1917.mkv`) work as long as they are not inside a season folder.
 
+---
 
-
-## License
+## License & Credits
 
 [![GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](https://spdx.org/licenses/GPL-3.0-or-later.html)
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 Copyright (C) 2026 the-mskd-dev
 

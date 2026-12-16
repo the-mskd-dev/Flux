@@ -8,7 +8,7 @@ import com.mskd.flux.features.files.domain.usecase.GetFileDurationUseCase
 import com.mskd.flux.report.Trace
 import kotlinx.coroutines.CancellationException
 
-/** Duration read from the file when TMDB does not provide it. A failure keeps the Média as it is. */
+/** Duration read from the file when TMDB does not provide it. A failure keeps the Media as it is. */
 class DurationsEnrichment(private val getFileDurationUseCase: GetFileDurationUseCase) : Enrichment {
 
     private companion object { const val TAG = "DurationsEnrichment" }
@@ -19,7 +19,7 @@ class DurationsEnrichment(private val getFileDurationUseCase: GetFileDurationUse
 
         draft.medias = draft.medias.map { media ->
 
-            if (media.duration > 0) return@map media
+            if (media.duration > 0L) return@map media
 
             try {
                 media.withDuration(getFileDurationUseCase(file = media.file))
@@ -34,7 +34,7 @@ class DurationsEnrichment(private val getFileDurationUseCase: GetFileDurationUse
 
     }
 
-    private fun Media.withDuration(duration: Int): Media = when (this) {
+    private fun Media.withDuration(duration: Long): Media = when (this) {
         is Episode -> copy(duration = duration)
         is Movie -> copy(duration = duration)
     }

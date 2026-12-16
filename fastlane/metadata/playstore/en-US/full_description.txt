@@ -1,18 +1,27 @@
-Transform your video collection into a clean, organized personal library for all your movies, TV shows, and anime. Flux scans your local media files and automatically fetches rich metadata—including official posters, plot synopses, episode guides, release dates, ratings, and cast details—powered by The Movie Database (TMDB).
+Turn your Android device into a personal cinema. Flux is an offline video player and local media library that scans your device folders and transforms your movies, TV shows, and anime into a rich, browsable catalog. No media server or account required.
 
-Whether you want to organize an offline movie collection, track your favorite TV show seasons, or manage your anime library, Flux delivers a modern and seamless media experience.
+Powered by The Movie Database (TMDB), Flux automatically fetches official posters, backdrops, logos, plot synopses, episode guides, release dates, ratings, and cast details so your local video collection looks and feels like a modern streaming app.
 
-🎬 KEY FEATURES
+📂 LOCAL MEDIA LIBRARY & TMDB SYNC
+- Unified Catalog: Organize local movies, TV shows, and anime in one clean, searchable library.
+- Rich TMDB Metadata: Automatic high-resolution posters, backdrops, summaries, episode info, genres, ratings, and cast & crew.
+- Exact Matching & Custom Artwork: Pin exact titles with {tmdb-ID} tags, manually re-identify files, and choose your favorite posters or backdrops.
+- Spoiler Protection: Blur unwatched episode titles and descriptions until you are ready to watch.
+- Fast Search & Filtering: Filter by genre, media type, and customizable sorting or grid view modes.
 
-- 📂 Complete Media Catalog: Organize and browse your local movies, TV shows, and anime in one unified interface.
-- 🍿 Rich TMDB Metadata: Automatically retrieve high-resolution posters, plot summaries, episode details, genres, and cast info.
-- ▶️ Built-in Video Player: Smooth playback with automatic progress tracking, playback history, and resume options for episodes and movies.
-- 🔗 External Player Integration: Easily open your media files with third-party video players if preferred.
-- 🎨 Material 3 Design: A clean, intuitive Material 3 Expressive library optimized for browsing cinema and TV content.
-- 🔒 Privacy-First: No ads, no paywalls, no recurring subscriptions, and zero user tracking.
+▶️ BUILT-IN VIDEO PLAYER & EXTERNAL SUPPORT
+- Smooth Playback: Built-in Media3 / ExoPlayer engine with extended codec and container support.
+- Multi-Track Audio & Subtitles: Switch audio and subtitle tracks on the fly and fine-tune subtitle delay synchronization.
+- Chapters & Speed Controls: Jump between video chapters, adjust playback speed from 0.25x to 2x, or press and hold for an instant 2x speed boost.
+- Watch History & Resume: Automatic playback progress tracking so you can pick up right where you left off.
+- External Player Support: Open any video directly in your favorite third-party player whenever you prefer.
+
+🎨 MATERIAL 3 DESIGN & PRIVACY
+- Material 3 Expressive: Modern, adaptive UI with Material You dynamic colors tailored to your wallpaper.
+- Offline-First & Ad-Free: No ads, no paywalls, no subscriptions, and no account required. Your media files stay 100% on your device.
 
 💙 SUPPORT INDEPENDENT DEVELOPMENT
-By purchasing Flux on Google Play, you directly support independent open-source software development and help cover maintenance costs. Enjoy an ad-free, subscription-free experience with seamless automatic updates. Thanks a lot 🙏.
+By purchasing Flux on Google Play, you directly support independent open-source software development and help cover maintenance costs. Enjoy an ad-free, subscription-free experience with seamless automatic updates. Thank you! 🙏
 
 ---
 

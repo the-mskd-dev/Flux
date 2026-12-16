@@ -97,9 +97,17 @@ class ObserveArtworkUseCaseTest : FunSpec({
 
     test("if type SHOW -> State.Content(FullShow) with filtered seasons") {
         runTest {
+            val emptySeason4 = Season(
+                id = 9999L,
+                artworkId = MediaMockups.showArtwork.id,
+                title = "Season 4",
+                description = "",
+                imagePath = null,
+                season = 4,
+            )
             artworkFlow.value = MediaMockups.showArtwork
-            seasonsFlow.value = MediaMockups.seasons
-            mediasFlow.value = MediaMockups.episodes
+            seasonsFlow.value = MediaMockups.narutoSeasons + emptySeason4
+            mediasFlow.value = MediaMockups.narutoEpisodes
             useCase.invoke(MediaMockups.showArtwork.id).test {
                 val content = awaitItem()
                     .shouldBeInstanceOf<State.Content<FullArtwork>>()
@@ -107,9 +115,8 @@ class ObserveArtworkUseCaseTest : FunSpec({
                 val fullShow = content.shouldBeInstanceOf<FullArtwork.FullShow>()
 
                 fullShow.artwork shouldBe MediaMockups.showArtwork
-                // episodes = [S1E1, S1E2, S2E33] -> saisons attendues = season1, season2 (season3 exclue)
-                fullShow.seasons shouldBe listOf(MediaMockups.season1, MediaMockups.season2)
-                fullShow.episodes shouldBe MediaMockups.episodes
+                fullShow.seasons shouldBe MediaMockups.narutoSeasons
+                fullShow.episodes shouldBe MediaMockups.narutoEpisodes
             }
         }
     }

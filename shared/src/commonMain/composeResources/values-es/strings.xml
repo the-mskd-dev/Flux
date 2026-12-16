@@ -35,15 +35,15 @@
     <string name="welcome_description">¡Di adiós a los administradores de archivos convencionales y disfruta de una experiencia de reproducción moderna y fluida para todas tus películas, series y animes!</string>
     <string-array name="welcome_features">
         <item>Obtiene automáticamente carátulas, sinopsis y detalles usando TMDB</item>
-        <item>Elige tu reproductor: puedes usar el reproductor integrado o tu reproductor externo favorito</item>
-        <item>Diseñado con Material 3 Expressive y Material You para un aspecto fluido y dinámico que se adapta a tu dispositivo</item>
+        <item>Puedes usar el reproductor integrado o tu reproductor externo favorito</item>
+        <item>Un aspecto expresivo, moderno y dinámico que se adapta a tu dispositivo</item>
     </string-array>
-    <string name="setup_sources_default_title">Por defecto</string>
-    <string name="setup_sources_default_desc">Las carpetas %1$s y %2$s se utilizan como fuentes de archivos predeterminadas. Puede agregar nuevas carpetas más tarde si lo desea.</string>
-    <string name="setup_sources_custom_title">Costumbre</string>
-    <string name="setup_sources_custom_desc">Elija sus carpetas de origen directamente</string>
-    <string name="setup_sources_title">Accede a tus vídeos</string>
-    <string name="setup_sources_desc">Para mostrar y reproducir tus vídeos, Flux necesita acceso a los archivos de tu dispositivo.\nNo te preocupes, no recopilamos ni compartimos ningún dato personal.</string>
+    <string-array name="welcome_features_titles">
+        <item>Metadatos enriquecidos vía TMDB</item>
+        <item>Elige tu reproductor</item>
+        <item>Material 3 Expressive</item>
+    </string-array>
+    <string name="setup_sources_privacy">No se recopilan ni comparten datos personales</string>
     <string name="empty_catalog">Tu biblioteca está vacía</string>
     <string name="empty_catalog_desc">Para empezar, asegúrate de que tus archivos de vídeo estén nombrados correctamente. Esto permite que la aplicación los organice automáticamente.</string>
     <string name="refresh">Actualizar</string>
@@ -145,7 +145,6 @@
     </plurals>
     <string name="read_more">Leer más</string>
     <string name="read_less">Leer menos</string>
-    <string name="large_episode_image">Imagen grande para episodios</string>
     <string name="items_per_row">Elementos por fila</string>
     <string name="items_per_row_desc">Número de elementos por fila (para inicio y búsqueda)</string>
     <string name="seasons_per_row">Temporadas por fila</string>
@@ -192,6 +191,9 @@
     <string name="pill">Píldora</string>
     <string name="bottom_bar">barra inferior</string>
     <string name="top_bar">barra superior</string>
+    <string name="reduce_animations">Reducir animaciones</string>
+    <string name="reduce_animations_desc">Desactiva los efectos de rebote</string>
+    <string name="reduce_animations_system_desc">Activado por los ajustes del sistema</string>
     <string name="continue_watching">Continuar viendo</string>
     <string name="show_details">Mostrar detalles</string>
 
@@ -230,8 +232,8 @@
 
     <string name="cast">Equipo</string>
     <string name="biography">Biografía</string>
-    <string name="born">Nacimiento: %1$s</string>
-    <string name="died">Fallecimiento: %1$s</string>
+    <string name="born">Nacido/a el %1$s</string>
+    <string name="died">Fallecido/a el %1$s</string>
     <string name="age">%1$d años</string>
     <string name="place_of_birth">Lugar de nacimiento: %1$s</string>
     <string name="known_for_department">Conocido/a por: %1$s</string>
@@ -285,4 +287,12 @@
     <string name="play_store_promo_support">Para quienes quieran apoyar el desarrollo de la aplicación, aquí tenéis el enlace a Play Store:</string>
     <string name="play_store_promo_outro">¡Disfrutad de Flux!</string>
     <string name="play_store_promo_title">Flux en Play Store</string>
+    <string name="subtitle_appearance">Apariencia de subtítulos</string>
+    <string name="subtitle_size">Tamaño</string>
+    <string name="subtitle_background_opacity">Opacidad del fondo</string>
+    <string name="subtitle_preview_sample">Así se verán los subtítulos</string>
+    <string name="subtitle_appearance_text_only_note">Estos ajustes solo se aplican a los subtítulos de texto. Los subtítulos integrados como imágenes conservan su apariencia original.</string>
+    <string name="unknown_info_title">Vídeos sin identificar</string>
+    <string name="unknown_info_desc">Estos vídeos no se pudieron asociar automáticamente a una película o serie. Toca aquí para obtener más información.</string>
+    <string name="selected">Seleccionado</string>
 </resources>

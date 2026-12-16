@@ -49,7 +49,6 @@ import com.mskd.flux.features.catalog.presentation.CatalogIntent
 import com.mskd.flux.features.catalog.presentation.CatalogMessageState
 import com.mskd.flux.features.catalog.presentation.CatalogState
 import com.mskd.flux.features.catalog.presentation.CatalogViewModel
-import com.mskd.flux.features.history.data.mapper.toHistoryEntry
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.mockups.DetailsMockup
 import com.mskd.flux.mockups.MediaMockups
@@ -71,6 +70,7 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.LocalBottomBarPadding
+import com.mskd.flux.ui.blur.ProgressiveBlur
 import com.mskd.flux.ui.blurBackground
 import com.mskd.flux.ui.blurForeground
 import com.mskd.flux.ui.components.LoadingScreen
@@ -316,7 +316,7 @@ fun CatalogContent(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
-                    .blurForeground(state = hazeState, progressive = true)
+                    .blurForeground(state = hazeState, progressive = ProgressiveBlur.TO_BOTTOM)
                     .padding(
                         top = paddingValues.calculateTopPadding(),
                         start = paddingValues.calculateStartPadding(layoutDirection),
@@ -356,9 +356,9 @@ fun CatalogScreen_Preview() {
         Surface {
             CatalogContent(
                 state = CatalogState.Content(
-                    artworks = MediaMockups.artworks.toImmutableList(),
+                    artworks = MediaMockups.identifiedArtworks.toImmutableList(),
                     genres = DetailsMockup.allGenres.toImmutableList(),
-                    history = MediaMockups.allMedias.map { it.toHistoryEntry() }.toImmutableList(),
+                    history = MediaMockups.historyEntries.toImmutableList(),
                     isRefreshing = false,
                     tokenIsMissing = false,
                     privateFolderEnabled = true,

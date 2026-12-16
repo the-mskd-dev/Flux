@@ -50,6 +50,7 @@ class TokenViewModelTest : FunSpec({
             val initialState = awaitItem()
 
             initialState.token shouldBe "token"
+            initialState.fromSetup shouldBe false
             initialState.showBackButton shouldBe true
             initialState.message shouldBe TokenMessage.None
             initialState.isLoading shouldBe false
@@ -103,7 +104,45 @@ class TokenViewModelTest : FunSpec({
         )
         vm.uiState.test {
             val initialState = awaitItem()
+            initialState.fromSetup shouldBe true
             initialState.showBackButton shouldBe false
+        }
+    }
+
+    test("initial state when fromSetup is true and canGoBack is true") {
+        val vm = TokenViewModel(
+            fromSetup = true,
+            canGoBack = true,
+            tokenDataStore = tokenDataStore,
+            saveTokenAndSyncUseCase = saveTokenAndSyncUseCase,
+            appInfo = appInfo
+        )
+        vm.uiState.test {
+            val initialState = awaitItem()
+            initialState.fromSetup shouldBe true
+            initialState.showBackButton shouldBe true
+        }
+    }
+
+    test("save token when fromSetup is true and canGoBack is true success") {
+        val vm = TokenViewModel(
+            fromSetup = true,
+            canGoBack = true,
+            tokenDataStore = tokenDataStore,
+            saveTokenAndSyncUseCase = saveTokenAndSyncUseCase,
+            appInfo = appInfo
+        )
+        vm.uiState.test {
+            awaitItem()
+            vm.handleIntent(TokenIntent.SetToken("new token"))
+
+            vm.event.test {
+                vm.handleIntent(TokenIntent.SaveToken)
+
+                awaitItem() shouldBe TokenEvent.NavigateToCatalogScreen
+            }
+
+            cancelAndConsumeRemainingEvents()
         }
     }
 

@@ -34,7 +34,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
         test("Movie below threshold becomes IS_WATCHING at position and enters History") {
             harness.seedMovie()
-            val position = MediaMockups.movie.duration.minToMs.times(0.5).toLong()
+            val position = MediaMockups.movie.duration.times(0.5).toLong()
 
             val result = harness.tracker.recordProgress(media = MediaMockups.movie, position = position)
 
@@ -49,8 +49,8 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
         test("Movie at threshold becomes WATCHED at zero and leaves History") {
             harness.seedMovie()
-            val midPosition = MediaMockups.movie.duration.minToMs.times(0.5).toLong()
-            val endPosition = MediaMockups.movie.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
+            val midPosition = MediaMockups.movie.duration.times(0.5).toLong()
+            val endPosition = MediaMockups.movie.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
             val watchingMovie = harness.tracker.recordProgress(media = MediaMockups.movie, position = midPosition)
 
             val result = harness.tracker.recordProgress(media = watchingMovie, position = endPosition)
@@ -63,7 +63,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
         test("non-last Episode below threshold becomes IS_WATCHING at position and enters History") {
             harness.seedShow()
-            val position = MediaMockups.episode1.duration.minToMs.times(0.5).toLong()
+            val position = MediaMockups.episode1.duration.times(0.5).toLong()
 
             val result = harness.tracker.recordProgress(media = MediaMockups.episode1, position = position)
 
@@ -78,7 +78,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
         test("non-last Episode at threshold becomes WATCHED at zero and advances History to Next Episode") {
             harness.seedShow()
-            val endPosition = MediaMockups.episode1.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
+            val endPosition = MediaMockups.episode1.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
 
             val result = harness.tracker.recordProgress(media = MediaMockups.episode1, position = endPosition)
 
@@ -94,7 +94,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
         test("last Episode below threshold becomes IS_WATCHING at position and enters History") {
             harness.seedShow()
             val lastEpisode = MediaMockups.episodes.lastEpisode
-            val position = lastEpisode.duration.minToMs.times(0.5).toLong()
+            val position = lastEpisode.duration.times(0.5).toLong()
 
             val result = harness.tracker.recordProgress(media = lastEpisode, position = position)
 
@@ -111,7 +111,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
             harness.seedShow()
             val lastEpisode = MediaMockups.episodes.lastEpisode
             val watchingLast = harness.tracker.recordProgress(media = lastEpisode, position = 100_000L)
-            val endPosition = lastEpisode.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
+            val endPosition = lastEpisode.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
 
             val result = harness.tracker.recordProgress(media = watchingLast, position = endPosition)
 
@@ -182,7 +182,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
             val belowThreshold = harness.tracker.recordProgress(media = MediaMockups.episode1, position = 5_000L)
             belowThreshold shouldBe MediaMockups.episode1.copy(status = Status.IS_WATCHING, currentTime = 5_000L)
 
-            val aboveThresholdPosition = MediaMockups.episode1.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
+            val aboveThresholdPosition = MediaMockups.episode1.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
             val atThreshold = harness.tracker.recordProgress(media = belowThreshold, position = aboveThresholdPosition)
             atThreshold shouldBe MediaMockups.episode1.copy(status = Status.WATCHED, currentTime = 0L)
             harness.historyEntries().single().mediaId shouldBe MediaMockups.episode2.mediaId
@@ -204,7 +204,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
         test("forceWatched below threshold without chapters marks WATCHED at zero") {
             harness.seedShow()
-            val midPosition = MediaMockups.episode1.duration.minToMs.times(0.5).toLong()
+            val midPosition = MediaMockups.episode1.duration.times(0.5).toLong()
 
             val result = harness.tracker.recordProgress(
                 media = MediaMockups.episode1,
@@ -249,7 +249,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
         test("finishing the last Episode of season 1 inserts the first Episode of season 2 into History") {
             harness.seedShow()
-            val endPosition = MediaMockups.episode2.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
+            val endPosition = MediaMockups.episode2.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
 
             harness.tracker.recordProgress(media = MediaMockups.episode2, position = endPosition)
 
@@ -271,7 +271,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
             harness.folders = listOf(UserFolder(path = safRoot, source = FileSource.SAF, isAvailable = false))
             harness.seedShow(episodes = listOf(MediaMockups.episode1, safEpisode2, MediaMockups.episode3))
 
-            val endPosition = MediaMockups.episode1.duration.minToMs.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
+            val endPosition = MediaMockups.episode1.duration.times(Constants.PLAYER.PROGRESS_THRESHOLD).toLong()
             harness.tracker.recordProgress(media = MediaMockups.episode1, position = endPosition)
 
             harness.historyEntries().single().mediaId shouldBe safEpisode2.mediaId
@@ -339,7 +339,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
                     path = "path/unknown_episode_S01E02.mkv",
                     source = FileSource.LOCAL,
                 ),
-                duration = 23,
+                duration = 23.minToMs,
             ).copy(id = -102L, season = 1, number = 2)
             harness.seedUnknown(episodes = listOf(unknown1, unknown2))
 
@@ -642,7 +642,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
                     path = "path/unknown_episode_S01E02.mkv",
                     source = FileSource.LOCAL,
                 ),
-                duration = 23,
+                duration = 23.minToMs,
             ).copy(id = -102L, season = 1, number = 2)
             harness.seedUnknown(episodes = listOf(unknown1, unknown2))
 
@@ -808,7 +808,7 @@ class ProgressTrackerBehaviourTest : FunSpec({
                     path = "path/unknown_episode_S01E02.mkv",
                     source = FileSource.LOCAL,
                 ),
-                duration = 23,
+                duration = 23.minToMs,
             ).copy(id = -102L, season = 1, number = 2, status = Status.WATCHED)
             harness.seedUnknown(episodes = listOf(unknown1, unknown2))
             harness.onSaveMedias = { error("saveMedias must not be called for Unknown Artwork") }
@@ -954,6 +954,28 @@ class ProgressTrackerBehaviourTest : FunSpec({
 
             harness.database.getEpisodes(MediaMockups.showArtwork.id).first { it.id == ep3.id } shouldBe ep3
             harness.historyEntries().shouldBeEmpty()
+        }
+
+        test("short sub-minute video stays IS_WATCHING at 50% and becomes WATCHED at 92%") {
+            val shortClip = MediaMockups.unknownEpisode.copy(duration = 40_000L)
+            harness.seedUnknown(episodes = listOf(shortClip))
+
+            val mid = harness.tracker.recordProgress(media = shortClip, position = 20_000L)
+            mid.status shouldBe Status.IS_WATCHING
+            mid.currentTime shouldBe 20_000L
+
+            val end = harness.tracker.recordProgress(media = mid, position = 36_800L)
+            end.status shouldBe Status.WATCHED
+            end.currentTime shouldBe 0L
+        }
+
+        test("media with zero duration stays IS_WATCHING instead of being marked WATCHED immediately") {
+            val zeroDurationClip = MediaMockups.unknownEpisode.copy(duration = 0L)
+            harness.seedUnknown(episodes = listOf(zeroDurationClip))
+
+            val updated = harness.tracker.recordProgress(media = zeroDurationClip, position = 5_000L)
+            updated.status shouldBe Status.IS_WATCHING
+            updated.currentTime shouldBe 5_000L
         }
 
     }

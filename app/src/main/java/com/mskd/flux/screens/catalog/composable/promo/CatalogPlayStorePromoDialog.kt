@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -19,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.catalog.presentation.CatalogIntent
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -49,13 +48,14 @@ fun CatalogPlayStorePromoDialog(
         isVisible = isVisible,
         onDismiss = { sendIntent(CatalogIntent.OnPlayStorePromoDismiss) },
         title = stringResource(Res.string.play_store_promo_title),
-        onDismissLabel = stringResource(Res.string.close),
+        cancel = ButtonEntry(
+            text = stringResource(Res.string.close),
+            action = { sendIntent(CatalogIntent.OnPlayStorePromoDismiss) }
+        ),
         content = {
 
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
             ) {
 

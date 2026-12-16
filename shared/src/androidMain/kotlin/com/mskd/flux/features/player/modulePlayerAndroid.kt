@@ -103,6 +103,7 @@ val modulePlayerAndroid = module {
             params = params.get(),
             observeArtworkUseCase = get(),
             settingsDataStore = get(),
+            subtitlesDataStore = get(),
             playerManager = get(),
             pipIsEnabledUseCase = get(),
             progressTracker = get(),

@@ -35,15 +35,15 @@
     <string name="welcome_description">Dites adieu aux gestionnaires de fichiers classiques et profitez d'une expérience de visionnage moderne et fluide pour tous vos films, séries et animes !</string>
     <string-array name="welcome_features">
         <item>Récupère automatiquement les affiches, résumés et détails grâce à TMDB</item>
-        <item>Choisissez votre lecteur : utilisez le lecteur intégré ou votre lecteur externe préféré</item>
-        <item>Conçu avec Material 3 Expressive et Material You pour un design fluide et dynamique qui s'adapte à votre appareil</item>
+        <item>Utilisez le lecteur intégré ou votre lecteur externe préféré</item>
+        <item>Un design expressif, moderne et dynamique qui s'adapte à votre appareil</item>
     </string-array>
-    <string name="setup_sources_default_title">Défaut</string>
-    <string name="setup_sources_default_desc">Les dossiers %1$s et %2$s sont utilisés comme sources de fichiers par défaut. Vous pouvez ajouter de nouveaux dossiers plus tard si vous le souhaitez.</string>
-    <string name="setup_sources_custom_title">Coutume</string>
-    <string name="setup_sources_custom_desc">Choisissez directement vos dossiers sources</string>
-    <string name="setup_sources_title">Choisissez vos sources</string>
-    <string name="setup_sources_desc">Pour afficher et lire vos vidéos, Flux a besoin d’accéder aux fichiers de votre appareil. Cependant, c'est à vous de décider de choisir vos sources afin que vous puissiez garder le contrôle de vos données.\nPar ailleurs, nous ne collectons ni ne partageons aucune donnée personnelle.</string>
+    <string-array name="welcome_features_titles">
+        <item>Métadonnées enrichies via TMDB</item>
+        <item>Choisissez votre lecteur</item>
+        <item>Material 3 Expressive</item>
+    </string-array>
+    <string name="setup_sources_privacy">Aucune donnée personnelle collectée ni partagée</string>
     <string name="empty_catalog">Votre librairie est vide</string>
     <string name="empty_catalog_desc">Pour commencer, assurez-vous que vos fichiers vidéo sont bien nommés. Cela permet à l’application de les organiser automatiquement.</string>
     <string name="refresh">Actualiser</string>
@@ -146,7 +146,6 @@
     </plurals>
     <string name="read_more">Lire plus</string>
     <string name="read_less">Lire moins</string>
-    <string name="large_episode_image">Grande image pour les épisodes</string>
     <string name="items_per_row">Items par ligne</string>
     <string name="items_per_row_desc">Nombre d'items par ligne (pour l'accueil et l'écran de recherche)</string>
     <string name="seasons_per_row">Saisons affichées par ligne</string>
@@ -193,6 +192,9 @@
     <string name="pill">Pilule</string>
     <string name="bottom_bar">Barre inférieure</string>
     <string name="top_bar">Barre supérieure</string>
+    <string name="reduce_animations">Réduire les animations</string>
+    <string name="reduce_animations_desc">Désactive les effets de rebond</string>
+    <string name="reduce_animations_system_desc">Activé par les paramètres système</string>
     <string name="continue_watching">Reprendre la lecture</string>
     <string name="show_details">Afficher les détails</string>
 
@@ -231,8 +233,8 @@
 
     <string name="cast">Équipe</string>
     <string name="biography">Biographie</string>
-    <string name="born">Naissance : %1$s</string>
-    <string name="died">Décès : %1$s</string>
+    <string name="born">Né(e) le %1$s</string>
+    <string name="died">Décès le %1$s</string>
     <string name="age">%1$d ans</string>
     <string name="place_of_birth">Lieu de naissance : %1$s</string>
     <string name="known_for_department">Connu(e) pour : %1$s</string>
@@ -257,6 +259,11 @@
     <string name="subtitle_delay">Décalage des sous-titres</string>
     <string name="subtitle_delay_decrease">Réduire le décalage des sous-titres</string>
     <string name="subtitle_delay_increase">Augmenter le décalage des sous-titres</string>
+    <string name="subtitle_appearance">Apparence des sous-titres</string>
+    <string name="subtitle_size">Taille</string>
+    <string name="subtitle_background_opacity">Opacité de l'arrière-plan</string>
+    <string name="subtitle_preview_sample">Voici à quoi ressembleront les sous-titres</string>
+    <string name="subtitle_appearance_text_only_note">Ces réglages s'appliquent uniquement aux sous-titres texte. Les sous-titres intégrés sous forme d'images conservent leur apparence d'origine.</string>
     <string name="media_info">Informations média</string>
     <string name="container">Conteneur</string>
     <string name="video_codec">Codec vidéo</string>
@@ -289,4 +296,7 @@
     <string name="play_store_promo_support">Pour celles et ceux qui veulent soutenir le développement de l'application, voici le lien vers le Play Store :</string>
     <string name="play_store_promo_outro">Profitez bien de Flux !</string>
     <string name="play_store_promo_title">Flux sur le Play Store</string>
+    <string name="unknown_info_title">Vidéos non identifiées</string>
+    <string name="unknown_info_desc">Ces vidéos n'ont pas pu être associées automatiquement à un film ou une série. Appuyez ici pour plus d'informations.</string>
+    <string name="selected">Sélectionné</string>
 </resources>

@@ -61,7 +61,7 @@ fun FluxNavigationBar_Basic_Preview() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceContainer),
+                .background(MaterialTheme.colorScheme.background),
             contentAlignment = Alignment.BottomCenter
         ) {
             FluxNavigationBarBasic(

@@ -63,13 +63,13 @@ fun LoadingScreen(
 
                 Text.Content.Body(
                     text = text?.resolve(),
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onBackground
                 )
 
                 if (progress != null && animatedProgress > 0f) {
                     Text.Content.Body(
                         text = "${(animatedProgress * 100).roundToInt()}%",
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 }
 

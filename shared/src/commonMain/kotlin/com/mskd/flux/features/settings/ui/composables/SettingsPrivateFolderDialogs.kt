@@ -16,6 +16,7 @@ import com.mskd.flux.features.settings.presentation.PrivateFolderPinDialog
 import com.mskd.flux.features.settings.presentation.SettingsIntent
 import com.mskd.flux.features.settings.presentation.SettingsUiState
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.modal.dialog.FluxDialog
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -24,6 +25,7 @@ import flux.shared.generated.resources.pin_create_title
 import flux.shared.generated.resources.pin_disable_subtitle
 import flux.shared.generated.resources.pin_disable_title
 import flux.shared.generated.resources.pin_error
+import flux.shared.generated.resources.validate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -72,10 +74,13 @@ fun SettingsPinDialog(
 
     FluxDialog(
         onDismiss = { sendIntent(SettingsIntent.HidePrivateFolderPinDialog) },
-        onValidate = {
-            keyboard?.hide()
-            sendIntent(SettingsIntent.SubmitPrivateFolderPin(pin = pin))
-        },
+        validate = ButtonEntry(
+            text = stringResource(Res.string.validate),
+            action = {
+                keyboard?.hide()
+                sendIntent(SettingsIntent.SubmitPrivateFolderPin(pin = pin))
+            }
+        ),
         title = title,
         content = {
 

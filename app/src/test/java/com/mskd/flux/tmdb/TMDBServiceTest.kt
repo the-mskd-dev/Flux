@@ -231,9 +231,9 @@ class TMDBServiceTest : FunSpec({
 
         val result = apiConfig.api.getMovieImages(372058L).getOrThrow()
 
-        result.backdrops.map { it.filePath } shouldBe listOf("/backdrop1.jpg", "/backdrop2.jpg")
-        result.posters.map { it.filePath } shouldBe listOf("/poster1.jpg")
-        result.backdrops.first().voteAverage shouldBe 5.3
+        result.backdrops.map { it.filePath } shouldBe listOf("/mMtUybQ6hL24FXo0F3Z4j2KG7kZ.jpg", "/8x9iKH8kWA0zdkgNdpAew7OstYe.jpg")
+        result.posters.map { it.filePath } shouldBe listOf("/vfJFJPepRKapMd5G2ro7klIRysq.jpg")
+        result.backdrops.first().voteAverage shouldBe 6.438
         result.posters.first().aspectRatio shouldBe 0.667
 
         // The server is shared by all tests: the request of this test is the last one recorded
@@ -259,13 +259,13 @@ class TMDBServiceTest : FunSpec({
             .setResponseCode(200)
         apiConfig.mockWebServer.enqueue(mockResponse)
 
-        val result = apiConfig.api.getShowImages(46260L).getOrThrow()
+        val result = apiConfig.api.getShowImages(31910L).getOrThrow()
 
-        result.backdrops.map { it.filePath } shouldBe listOf("/showBackdrop1.jpg")
-        result.posters.map { it.filePath } shouldBe listOf("/showPoster1.jpg", "/showPoster2.jpg")
+        result.backdrops.map { it.filePath } shouldBe listOf("/z0YhJvomqedHF85bplUJEotkN5l.jpg")
+        result.posters.map { it.filePath } shouldBe listOf("/kV27j3Nz4d5z8u6mN3EJw9RiLg2.jpg", "/71mASgFgSiPl9QUexVH8BubU0lD.jpg")
 
         val requests = generateSequence { apiConfig.mockWebServer.takeRequest(10, TimeUnit.MILLISECONDS) }.toList()
-        requests.last().path shouldBe "/tv/46260/images"
+        requests.last().path shouldBe "/tv/31910/images"
 
     }
 

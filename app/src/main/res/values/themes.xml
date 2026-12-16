@@ -5,4 +5,8 @@
         <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:windowNoTitle">true</item>
     </style>
+
+    <style name="Theme.Flux.Splash" parent="Theme.Flux">
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+    </style>
 </resources>

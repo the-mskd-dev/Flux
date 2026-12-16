@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.annotation.ExperimentalCoilApi
@@ -23,14 +22,16 @@ import org.jetbrains.compose.resources.painterResource
 @Preview(
     name = "1. Phone",
     group = "Devices",
-    device = Devices.PIXEL_9,
-    showBackground = true
+    device = "spec:width=411dp,height=923dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "2. Phone Landscape",
     group = "Devices",
-    device = "spec:parent=pixel_9,orientation=landscape",
-    showBackground = true
+    device = "spec:width=411dp,height=923dp,dpi=420,orientation=landscape",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "3. Foldable Closed",

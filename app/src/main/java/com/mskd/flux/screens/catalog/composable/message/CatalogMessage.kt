@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
@@ -93,7 +94,7 @@ fun CatalogMessage(
 
 }
 
-@FluxPreview
+@Preview
 @Composable
 fun CatalogMessage_Preview() {
     FluxThemePreview {

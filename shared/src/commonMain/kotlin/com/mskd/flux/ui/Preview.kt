@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.annotation.ExperimentalCoilApi
@@ -23,44 +22,51 @@ import org.jetbrains.compose.resources.painterResource
 @Preview(
     name = "1. Phone",
     group = "Devices",
-    device = Devices.PIXEL_9,
-    showBackground = true
+    device = "spec:width=411dp,height=923dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "2. Phone Landscape",
     group = "Devices",
-    device = "spec:parent=pixel_9,orientation=landscape",
-    showBackground = true
+    device = "spec:width=411dp,height=923dp,dpi=420,orientation=landscape",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "3. Foldable Closed",
     group = "Devices",
-    device = "spec:width=374dp,height=841dp,dpi=420",
-    showBackground = true
+    device = "spec:width=525dp,height=840dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
-    name = "4. Z Fold 8",
+    name = "4. Foldable 4:3",
     group = "Devices",
-    device = "spec:width=710dp,height=841dp,dpi=420",
-    showBackground = true
+    device = "spec:width=1120dp,height=840dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
-    name = "5. Z Fold 8 Ultra",
+    name = "5. Foldable 1:1",
     group = "Devices",
-    device = "spec:width=860dp,height=940dp,dpi=420",
-    showBackground = true
+    device = "spec:width=840dp,height=840dp,dpi=420",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "6. Tablet 7\"",
     group = "Devices",
-    device = "spec:width=600dp,height=960dp,dpi=240",
-    showBackground = true
+    device = "spec:width=600dp,height=1067dp,dpi=240",
+    showBackground = true,
+    showSystemUi = true
 )
 @Preview(
     name = "7. Tablet 10\"",
     group = "Devices",
-    device = Devices.PIXEL_TABLET,
-    showBackground = true
+    device = "spec:width=1280dp,height=720dp,dpi=320",
+    showBackground = true,
+    showSystemUi = true
 )
 annotation class FluxPreview
 

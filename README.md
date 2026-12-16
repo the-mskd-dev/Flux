@@ -57,9 +57,9 @@ Direct APK builds are also available on [GitHub Releases](https://github.com/the
 ## Screenshots
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Flux local media library catalog screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="Flux movie and TV show TMDB details screenshot">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Flux Material 3 offline video player screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="240" alt="Flux local media library catalog screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="240" alt="Flux movie and TV show TMDB details screenshot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" width="240" alt="Flux Material 3 offline video player screenshot">
 </p>
 
 ---

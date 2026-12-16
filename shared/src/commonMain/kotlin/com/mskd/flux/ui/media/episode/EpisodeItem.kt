@@ -91,9 +91,9 @@ fun EpisodeItem(
             isBlurred = isBlurred
         )
 
-    }
+        dropDownMenu?.invoke(showMenu) { showMenu = false }
 
-    dropDownMenu?.invoke(showMenu) { showMenu = false }
+    }
 
 }
 /**

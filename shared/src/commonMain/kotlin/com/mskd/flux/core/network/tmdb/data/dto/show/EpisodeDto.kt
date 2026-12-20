@@ -40,7 +40,9 @@ data class EpisodeDto(
     val voteAverage: Float,
     @SerialName("vote_count")
     val voteCount: Int,
+    // TMDB sends null for a placeholder episode not aired yet; without a default, one such
+    // episode fails the decoding of its whole season
     @SerialName("air_date")
-    val releaseDateString: String,
+    val releaseDateString: String = "",
     val crew: List<CrewDto>
 )

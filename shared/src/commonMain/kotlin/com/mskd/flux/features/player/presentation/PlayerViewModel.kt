@@ -70,6 +70,7 @@ class PlayerViewModel<out T>(
     private val sessionId: String = Uuid.random().toString()
 
     private var seekResetJob: Job? = null
+    private var chaptersJob: Job? = null
 
     private var wasPlayingBeforeBackground = false
 
@@ -282,8 +283,12 @@ class PlayerViewModel<out T>(
     }
 
     private suspend fun playMedia(media: Media) {
+        chaptersJob?.cancel()
+        chapters.value = emptyList()
+        chaptersJob = viewModelScope.launch {
+            chapters.value = getChaptersUseCase(media = media)
+        }
         val externalSubtitles = getSubtitlesUseCase(file = media.file)
-        chapters.value = getChaptersUseCase(media = media)
         // Every Media starts at 1x, and never inside a leftover boost
         speedBeforeBoost = null
         _overlays.update { it.copy(isBoosting = false) }
@@ -465,6 +470,8 @@ class PlayerViewModel<out T>(
     private suspend fun moveToNextEpisode(nextEpisode: Episode, forceWatched: Boolean) {
 
         saveTime(forceWatched = forceWatched)
+        chaptersJob?.cancel()
+        chapters.value = emptyList()
         _overlays.update { it.copy(chapterButton = null) }
         mediaId.value = nextEpisode.mediaId
 

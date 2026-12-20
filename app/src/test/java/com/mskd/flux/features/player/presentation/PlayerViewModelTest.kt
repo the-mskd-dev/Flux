@@ -44,6 +44,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -1490,6 +1491,103 @@ class PlayerViewModelTest : FunSpec({
             viewModel.handleIntent(PlayerIntent.ResetSubtitleStyle)
 
             coVerify(timeout = 1000) { subtitlesDataStore.reset() }
+        }
+
+    }
+
+    context("async chapter loading") {
+
+        test("playMedia starts immediately while chapter probing is suspended, then populates chapters") {
+            val chapterDeferred = CompletableDeferred<List<VideoChapter>>()
+            coEvery { getChaptersUseCase(media = MediaMockups.episode1) } coAnswers { chapterDeferred.await() }
+            updateVm(mediaId = MediaMockups.episode1.mediaId)
+
+            val loadedChapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 90_000L, type = VideoChapterType.OPENING, title = "OP"),
+                VideoChapter(index = 1, start = 90_000L, end = 1_200_000L, type = VideoChapterType.CHAPTER, title = "Part A"),
+            )
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                item.content.chapters shouldBe emptyList()
+                coVerify(timeout = 1000) {
+                    playerManager.playMedia(
+                        media = MediaMockups.episode1,
+                        externalSubtitles = emptyList(),
+                    )
+                }
+
+                chapterDeferred.complete(loadedChapters)
+
+                var updated = awaitItem()
+                while (updated !is State.Content || updated.content.chapters != loadedChapters) {
+                    updated = awaitItem()
+                }
+                updated.content.chapters shouldBe loadedChapters
+
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("switching to Next Episode cancels in-flight chapter probe and prevents overwriting") {
+            val ep1Deferred = CompletableDeferred<List<VideoChapter>>()
+            val ep2Chapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 60_000L, type = VideoChapterType.OPENING, title = "OP2"),
+            )
+            coEvery { getChaptersUseCase(media = MediaMockups.episode1) } coAnswers { ep1Deferred.await() }
+            coEvery { getChaptersUseCase(media = MediaMockups.episode2) } returns ep2Chapters
+            updateVm(mediaId = MediaMockups.episode1.mediaId)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+
+                var ep2Session = awaitItem()
+                while (ep2Session !is State.Content || ep2Session.content.media.mediaId != MediaMockups.episode2.mediaId || ep2Session.content.chapters != ep2Chapters) {
+                    ep2Session = awaitItem()
+                }
+
+                // Late completion of episode 1's probe must not overwrite episode 2's chapters
+                val staleChapters = listOf(
+                    VideoChapter(index = 0, start = 0L, end = 10_000L, type = VideoChapterType.CHAPTER, title = "Stale"),
+                )
+                ep1Deferred.complete(staleChapters)
+
+                ep2Session.content.chapters shouldBe ep2Chapters
+                expectNoEvents()
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("switching from an episode with chapters to Next Episode clears stale chapters while probing") {
+            val ep1Chapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 90_000L, type = VideoChapterType.OPENING, title = "OP1"),
+            )
+            val ep2Deferred = CompletableDeferred<List<VideoChapter>>()
+            coEvery { getChaptersUseCase(media = MediaMockups.episode1) } returns ep1Chapters
+            coEvery { getChaptersUseCase(media = MediaMockups.episode2) } coAnswers { ep2Deferred.await() }
+            updateVm(mediaId = MediaMockups.episode1.mediaId)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content || item.content.chapters != ep1Chapters) {
+                    item = awaitItem()
+                }
+
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+
+                var ep2Session = awaitItem()
+                while (ep2Session !is State.Content || ep2Session.content.media.mediaId != MediaMockups.episode2.mediaId) {
+                    ep2Session = awaitItem()
+                }
+                ep2Session.content.chapters shouldBe emptyList()
+
+                cancelAndConsumeRemainingEvents()
+            }
         }
 
     }

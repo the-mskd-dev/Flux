@@ -44,7 +44,6 @@ import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.external_subtitle
 import flux.shared.generated.resources.season_and_episode
 import flux.shared.generated.resources.track
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -65,23 +64,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class AndroidPlayerManager(
     private val context: Context,
     private val saveTrackLanguageUseCase: SaveTrackLanguageUseCase,
-    private val decoderManagerHolder: DecoderManagerHolder
 ) : Player.Listener, PlayerManager<Player> {
 
     private companion object {
         const val TAG = "AndroidPlayerManager"
-
-        /** Video SOFTWARE, then audio FFMPEG, then video FFMPEG (the failing track is unknown client side). */
-        const val MAX_DECODER_RECOVERY_ATTEMPTS = 3
-
-        val DECODER_ERROR_CODES = setOf(
-            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
-            PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
-            PlaybackException.ERROR_CODE_DECODING_FAILED,
-            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
-            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
-            PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED,
-        )
     }
 
     //region State
@@ -102,7 +88,7 @@ class AndroidPlayerManager(
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
 
-    private var lastSeekPrecision = SeekPrecision.EXACT
+    private var lastSeekPrecision = SeekPrecision.FAST
 
     private var currentMediaId: Long = -1L
     private var currentSessionId: String? = null
@@ -113,8 +99,6 @@ class AndroidPlayerManager(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var progressJob: Job? = null
-
-    private var decoderRecoveryAttempts = 0
 
     //endregion
 
@@ -144,7 +128,7 @@ class AndroidPlayerManager(
                 }
 
                 controller.addListener(this@AndroidPlayerManager)
-                lastSeekPrecision = SeekPrecision.EXACT
+                lastSeekPrecision = SeekPrecision.FAST
                 _state.value = PlayerManager.State.Ready(player = controller)
             } catch (e: Exception) {
                 Trace.error(tag = TAG, message = "Failed to connect", throwable = e)
@@ -159,8 +143,6 @@ class AndroidPlayerManager(
         if (currentSessionId != sessionId) return
 
         stopProgressMonitoring()
-        resetDecoderRecovery()
-        resetDecoderModes()
 
         val currentState = _state.value
         if (currentState is PlayerManager.State.Ready) {
@@ -267,10 +249,6 @@ class AndroidPlayerManager(
             // Cues belong to the previous Media: none may show before the new file emits its own
             _subtitles.value = emptyList()
 
-            // Fresh start for every media: hardware decoder first, recovery ladder disarmed
-            resetDecoderRecovery()
-            resetDecoderModes()
-
             currentMediaId = media.mediaId
             // Tracks and Media info belong to the previous Media until the new Tracks arrive
             _state.update { state ->
@@ -281,6 +259,7 @@ class AndroidPlayerManager(
                     mediaInfo = null,
                 ) ?: state
             }
+            (player as? MediaController)?.let { applySeekPrecision(it, SeekPrecision.FAST) }
             player.setMediaItem(mediaItem, media.currentTime)
 
             // Apply saved track languages before preparing so the
@@ -306,7 +285,8 @@ class AndroidPlayerManager(
         val currentTracks = player.currentTracks
         var selectedTrack: PlayerTrack? = null
 
-        player.trackSelectionParameters = player.trackSelectionParameters
+        val currentParameters = player.trackSelectionParameters
+        val newParameters = currentParameters
             .buildUpon()
             .apply {
                 selectedTrack = when (track.type) {
@@ -315,6 +295,9 @@ class AndroidPlayerManager(
                 }
             }
             .build()
+        if (newParameters != currentParameters) {
+            player.trackSelectionParameters = newParameters
+        }
 
         selectedTrack?.let { t ->
             _state.update { state ->
@@ -393,10 +376,6 @@ class AndroidPlayerManager(
     }
 
     override fun onPlayerError(error: PlaybackException) {
-        // Transparent runtime decoder recovery: switch to FFmpeg and retry
-        // silently instead of surfacing the error right away.
-        if (tryRecoverFromDecoderError(error)) return
-
         super.onPlayerError(error)
         _state.update {
             PlayerManager.State.Error(
@@ -409,71 +388,6 @@ class AndroidPlayerManager(
     //endregion
 
     //region Private Methods
-
-    /**
-     * Automatic and transparent recovery from runtime decoder failures.
-     *
-     * Media3 does not retry with another renderer after a runtime decoder error:
-     * nextlib requires selecting a fallback mode and calling [Player.prepare].
-     * The failing track type is unknown client side, so the ladder tries FFmpeg
-     * for video first, then for audio ([MAX_DECODER_RECOVERY_ATTEMPTS] attempts).
-     *
-     * @return true when playback was retried, false to surface the error as usual.
-     */
-    private fun tryRecoverFromDecoderError(error: PlaybackException): Boolean {
-        if (error.errorCode !in DECODER_ERROR_CODES) return false
-        if (decoderRecoveryAttempts >= MAX_DECODER_RECOVERY_ATTEMPTS) return false
-
-        val player = readyState?.player ?: return false
-        // The manager belongs to the running PlayerService: without it there is no decoder
-        // to switch, so the error is surfaced as usual.
-        val decoderManager = decoderManagerHolder.decoderManager ?: return false
-
-        return try {
-            val step = when (decoderRecoveryAttempts) {
-                0 -> {
-                    decoderManager.selectVideoDecoder(DecoderMode.SOFTWARE)
-                    "video SOFTWARE"
-                }
-                1 -> {
-                    decoderManager.selectAudioDecoder(DecoderMode.FFMPEG)
-                    "audio FFMPEG"
-                }
-                else -> {
-                    decoderManager.selectVideoDecoder(DecoderMode.FFMPEG)
-                    "video FFMPEG"
-                }
-            }
-            decoderRecoveryAttempts++
-
-            // Retry in place: same media item, same position, playWhenReady kept.
-            val position = player.currentPosition
-            player.prepare()
-            player.seekTo(position)
-
-            Trace.info(TAG, "Decoder error ${error.errorCodeName}: recovered with $step at $position ms")
-            true
-        } catch (e: Exception) {
-            Trace.error(TAG, "Decoder recovery failed", e)
-            false
-        }
-    }
-
-    private fun resetDecoderRecovery() {
-        decoderRecoveryAttempts = 0
-    }
-
-    /** Each new media starts from AUTO so the hardware decoder is tried first. */
-    private fun resetDecoderModes() {
-        // Null when no PlayerService is alive: a fresh manager starts on AUTO anyway.
-        val decoderManager = decoderManagerHolder.decoderManager ?: return
-        try {
-            decoderManager.selectVideoDecoder(DecoderMode.AUTO)
-            decoderManager.selectAudioDecoder(DecoderMode.AUTO)
-        } catch (e: Exception) {
-            Trace.error(TAG, "Failed to reset decoder modes", e)
-        }
-    }
 
     private fun createSubtitlesFrom(
         externalSubtitles: List<ExternalSubtitle>,

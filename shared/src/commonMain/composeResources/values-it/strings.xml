@@ -296,4 +296,9 @@
     <string name="unknown_info_title">Video non associati</string>
     <string name="unknown_info_desc">Non è stato possibile associare automaticamente questi video a un film o una serie TV. Tocca qui per maggiori informazioni.</string>
     <string name="selected">Selezionato</string>
+    <string name="auto_play_next_episode">Riproduzione automatica episodio successivo</string>
+    <string name="auto_play_next_episode_desc">Riproduce automaticamente il prossimo episodio al termine di quello corrente</string>
+    <string name="auto_play_countdown">Conto alla rovescia</string>
+    <string name="auto_play_countdown_none">Nessuno</string>
+    <string name="next_episode_countdown">Prossimo episodio (%1$dsec)</string>
 </resources>

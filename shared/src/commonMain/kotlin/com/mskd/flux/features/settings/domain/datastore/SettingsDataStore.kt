@@ -33,6 +33,10 @@ interface SettingsDataStore {
 
     suspend fun setBlurSpoilers(enabled: Boolean)
 
+    suspend fun setAutoPlayNextEpisode(enabled: Boolean)
+
+    suspend fun setAutoPlayCountdown(seconds: Int)
+
 
     data class State(
         val playerRewindValue: Int = 10,
@@ -46,6 +50,8 @@ interface SettingsDataStore {
         val dataLanguage: Language? = null,
         val systemFoldersEnabled: Boolean = true,
         val blurSpoilers: Boolean = false,
+        val autoPlayNextEpisode: Boolean = true,
+        val autoPlayCountdown: Int = 10,
     )
 
 }

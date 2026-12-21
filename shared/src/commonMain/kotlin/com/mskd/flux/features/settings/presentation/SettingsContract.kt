@@ -12,6 +12,8 @@ data class SettingsUiState(
     val useExternalPlayer: Boolean = false,
     val pipIsEnabled: Boolean = true,
     val blurSpoilers: Boolean = false,
+    val autoPlayNextEpisode: Boolean = true,
+    val autoPlayCountdown: Int = 10,
     val optionsDialog: FluxOptionsDialogState<*, SettingsIntent>? = null,
     val settingsDialog: SettingsDialog? = null,
     val fullSyncInProgress: Boolean = false,
@@ -46,6 +48,7 @@ sealed interface SettingsIntent {
     data object ShowLanguageDialog: SettingsIntent
     data object ShowRewindDialog: SettingsIntent
     data object ShowForwardDialog: SettingsIntent
+    data object ShowAutoPlayCountdownDialog: SettingsIntent
     data class ShowSettingsDialog(val dialog: SettingsDialog?): SettingsIntent
 
     // Private folder
@@ -60,6 +63,7 @@ sealed interface SettingsIntent {
 
     data class SetRewindValue(val value: Int): SettingsIntent
     data class SetForwardValue(val value: Int): SettingsIntent
+    data class SetAutoPlayCountdown(val seconds: Int): SettingsIntent
 
     // Others
     data object ProceedFullSync: SettingsIntent
@@ -67,6 +71,7 @@ sealed interface SettingsIntent {
     data class OnExternalPlayerCheck(val checked: Boolean): SettingsIntent
     data class OnEnablePipCheck(val checked: Boolean): SettingsIntent
     data class OnBlurSpoilersCheck(val checked: Boolean): SettingsIntent
+    data class OnAutoPlayNextEpisodeCheck(val checked: Boolean): SettingsIntent
     data class OpenUrl(val url: String): SettingsIntent
     data object SendEmail: SettingsIntent
 }

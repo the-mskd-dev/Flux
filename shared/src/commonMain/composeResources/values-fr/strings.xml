@@ -299,4 +299,9 @@
     <string name="unknown_info_title">Vidéos non identifiées</string>
     <string name="unknown_info_desc">Ces vidéos n'ont pas pu être associées automatiquement à un film ou une série. Appuyez ici pour plus d'informations.</string>
     <string name="selected">Sélectionné</string>
+    <string name="auto_play_next_episode">Lecture automatique de l'épisode suivant</string>
+    <string name="auto_play_next_episode_desc">Lance automatiquement l'épisode suivant à la fin de l'épisode en cours</string>
+    <string name="auto_play_countdown">Compte à rebours</string>
+    <string name="auto_play_countdown_none">Aucun</string>
+    <string name="next_episode_countdown">Épisode suivant (%1$dsec)</string>
 </resources>

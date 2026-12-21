@@ -19,6 +19,9 @@ import com.mskd.flux.system.EmailLauncher
 import com.mskd.flux.system.Permission
 import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.system.UrlLauncher
+import com.mskd.flux.ui.text.TextProvider
+import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.auto_play_countdown_none
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -135,6 +138,8 @@ class SettingsViewModelTest : FunSpec({
                 initialState.fullSyncInProgress shouldBe false
                 initialState.privateFolderEnabled shouldBe false
                 initialState.privateFolderIncludeNsfw shouldBe true
+                initialState.autoPlayNextEpisode shouldBe true
+                initialState.autoPlayCountdown shouldBe 10
             }
         }
 
@@ -316,6 +321,21 @@ class SettingsViewModelTest : FunSpec({
                 dialogState.shouldBeInstanceOf<FluxOptionsDialogState<Int, SettingsIntent>>()
             }
 
+        }
+
+        test("ShowAutoPlayCountdownDialog should show options 0, 5, 10, 15") {
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.handleIntent(SettingsIntent.ShowAutoPlayCountdownDialog)
+
+                val dialogState = awaitItem().optionsDialog
+                dialogState shouldNotBe null
+                val typed = dialogState.shouldBeInstanceOf<FluxOptionsDialogState<Int, SettingsIntent>>()
+                typed.options.map { it.value } shouldBe listOf(0, 5, 10, 15)
+                typed.options.first().label shouldBe TextProvider.Resource(Res.string.auto_play_countdown_none)
+                typed.applyValue(5) shouldBe SettingsIntent.SetAutoPlayCountdown(5)
+            }
         }
 
         test("ShowLanguageDialog should show a FluxOptionsDialogState<Locale?, SettingsIntent>") {
@@ -553,6 +573,39 @@ class SettingsViewModelTest : FunSpec({
 
             }
 
+        }
+
+        test("OnAutoPlayNextEpisodeCheck should update datastore and uiState") {
+            viewModel.uiState.test {
+                awaitItem().autoPlayNextEpisode shouldBe true
+
+                viewModel.handleIntent(SettingsIntent.OnAutoPlayNextEpisodeCheck(false))
+                dataStoreFlow.value = dataStoreFlow.value.copy(autoPlayNextEpisode = false)
+
+                val state = awaitItem()
+                coVerify { settingsDataStore.setAutoPlayNextEpisode(false) }
+                state.autoPlayNextEpisode shouldBe false
+
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("SetAutoPlayCountdown should update datastore and dismiss dialog") {
+            viewModel.uiState.test {
+                awaitItem()
+                viewModel.handleIntent(SettingsIntent.ShowAutoPlayCountdownDialog)
+                awaitItem().optionsDialog shouldNotBe null
+
+                viewModel.handleIntent(SettingsIntent.SetAutoPlayCountdown(5))
+                dataStoreFlow.value = dataStoreFlow.value.copy(autoPlayCountdown = 5)
+
+                val state = expectMostRecentItem()
+                coVerify { settingsDataStore.setAutoPlayCountdown(5) }
+                state.autoPlayCountdown shouldBe 5
+                state.optionsDialog shouldBe null
+
+                cancelAndConsumeRemainingEvents()
+            }
         }
 
     }

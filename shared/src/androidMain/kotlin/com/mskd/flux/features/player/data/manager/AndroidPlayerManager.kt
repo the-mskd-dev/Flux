@@ -253,6 +253,7 @@ class AndroidPlayerManager(
             // Tracks and Media info belong to the previous Media until the new Tracks arrive
             _state.update { state ->
                 (state as? PlayerManager.State.Ready)?.copy(
+                    isEnded = false,
                     tracks = emptyList(),
                     selectedAudio = null,
                     selectedSubtitles = null,
@@ -339,16 +340,18 @@ class AndroidPlayerManager(
             Player.EVENT_PLAYBACK_STATE_CHANGED,
             Player.EVENT_IS_PLAYING_CHANGED
         )
+        val playbackStateChanged = events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)
         val duration = if (
-            events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)
+            playbackStateChanged
             && player.playbackState == Player.STATE_READY
         ) player.duration.coerceAtLeast(0L) else null
 
-        if (playingChanged || duration != null) {
+        if (playingChanged || playbackStateChanged || duration != null) {
             _state.update { state ->
                 val ready = state as? PlayerManager.State.Ready ?: return@update state
                 ready.copy(
                     isPlaying = if (playingChanged) player.playWhenReady else ready.isPlaying,
+                    isEnded = if (playbackStateChanged) player.playbackState == Player.STATE_ENDED else ready.isEnded,
                     duration = duration ?: ready.duration
                 )
             }

@@ -243,4 +243,38 @@ class SettingsDataStoreImplTest : FunSpec({
 
     }
 
+    test("autoPlayNextEpisode defaults to true and autoPlayCountdown defaults to 10") {
+        settingsDataStore.flow.test {
+            val initial = awaitItem()
+            initial.autoPlayNextEpisode shouldBe true
+            initial.autoPlayCountdown shouldBe 10
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("setAutoPlayNextEpisode should update value in flow") {
+        settingsDataStore.flow.test {
+            awaitItem()
+
+            settingsDataStore.setAutoPlayNextEpisode(false)
+
+            awaitItem().autoPlayNextEpisode shouldBe false
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("setAutoPlayCountdown should update value in flow") {
+        settingsDataStore.flow.test {
+            awaitItem()
+
+            settingsDataStore.setAutoPlayCountdown(5)
+            awaitItem().autoPlayCountdown shouldBe 5
+
+            settingsDataStore.setAutoPlayCountdown(0)
+            awaitItem().autoPlayCountdown shouldBe 0
+
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
 })

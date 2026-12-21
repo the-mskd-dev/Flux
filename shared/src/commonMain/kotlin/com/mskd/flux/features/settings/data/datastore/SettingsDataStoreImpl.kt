@@ -30,6 +30,8 @@ class SettingsDataStoreImpl(val settingsDataStore: DataStore<Preferences>) : Set
         val DATA_LANGUAGE = stringPreferencesKey("data_language")
         val SYSTEM_FOLDERS_ENABLED = booleanPreferencesKey("system_folders_enabled")
         val BLUR_SPOILERS = booleanPreferencesKey("blur_spoilers")
+        val AUTO_PLAY_NEXT_EPISODE = booleanPreferencesKey("auto_play_next_episode")
+        val AUTO_PLAY_COUNTDOWN = intPreferencesKey("auto_play_countdown")
     }
 
     override val flow: Flow<SettingsDataStore.State> = settingsDataStore.data
@@ -47,6 +49,8 @@ class SettingsDataStoreImpl(val settingsDataStore: DataStore<Preferences>) : Set
             val dataLanguage = preferences[Keys.DATA_LANGUAGE]?.let { Language.fromCode(it) }
             val systemFoldersEnabled = preferences[Keys.SYSTEM_FOLDERS_ENABLED] ?: true
             val blurSpoilers = preferences[Keys.BLUR_SPOILERS] ?: false
+            val autoPlayNextEpisode = preferences[Keys.AUTO_PLAY_NEXT_EPISODE] ?: true
+            val autoPlayCountdown = preferences[Keys.AUTO_PLAY_COUNTDOWN] ?: 10
 
             SettingsDataStore.State(
                 playerRewindValue = playerRewindValue,
@@ -60,6 +64,8 @@ class SettingsDataStoreImpl(val settingsDataStore: DataStore<Preferences>) : Set
                 dataLanguage = dataLanguage,
                 systemFoldersEnabled = systemFoldersEnabled,
                 blurSpoilers = blurSpoilers,
+                autoPlayNextEpisode = autoPlayNextEpisode,
+                autoPlayCountdown = autoPlayCountdown,
             )
         }
 
@@ -98,6 +104,18 @@ class SettingsDataStoreImpl(val settingsDataStore: DataStore<Preferences>) : Set
     override suspend fun setBlurSpoilers(enabled: Boolean) {
         settingsDataStore.edit { preferences ->
             preferences[Keys.BLUR_SPOILERS] = enabled
+        }
+    }
+
+    override suspend fun setAutoPlayNextEpisode(enabled: Boolean) {
+        settingsDataStore.edit { preferences ->
+            preferences[Keys.AUTO_PLAY_NEXT_EPISODE] = enabled
+        }
+    }
+
+    override suspend fun setAutoPlayCountdown(seconds: Int) {
+        settingsDataStore.edit { preferences ->
+            preferences[Keys.AUTO_PLAY_COUNTDOWN] = seconds
         }
     }
 

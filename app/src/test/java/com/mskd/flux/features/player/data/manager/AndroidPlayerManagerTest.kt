@@ -873,4 +873,68 @@ class AndroidPlayerManagerTest : FunSpec({
             name = error.errorCodeName,
         )
     }
+
+    fun playbackStateChangedEvents(): Player.Events = mockk(relaxed = true) {
+        every { contains(Player.EVENT_PLAYBACK_STATE_CHANGED) } returns true
+        every { containsAny(*anyIntVararg()) } returns true
+    }
+
+    test("onEvents sets isEnded to true when playback state changes to STATE_ENDED") {
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_ENDED
+        }
+        setReady(player)
+
+        manager.onEvents(player, playbackStateChangedEvents())
+
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe true
+    }
+
+    test("onEvents sets isEnded to false when playback state changes to STATE_READY") {
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_ENDED
+        }
+        setReady(player)
+
+        val events = playbackStateChangedEvents()
+        manager.onEvents(player, events)
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe true
+
+        every { player.playbackState } returns Player.STATE_READY
+        manager.onEvents(player, events)
+
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe false
+    }
+
+    test("playMedia with a new Media resets isEnded to false") {
+        stubAndroidUriAndResources()
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_ENDED
+            every { trackSelectionParameters } returns TrackSelectionParameters.DEFAULT
+        }
+        setReady(player)
+        manager.onEvents(player, playbackStateChangedEvents())
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe true
+
+        val movie = Movie(
+            artworkId = 1L,
+            title = "Test Movie",
+            releaseDateString = "2025-01-01",
+            description = "",
+            voteAverage = 8f,
+            voteCount = 10,
+            duration = 120.minToMs,
+            currentTime = 0L,
+            file = UserFile(
+                name = "Movie.mkv",
+                path = "content://com.android.externalstorage.documents/tree/primary/document/202",
+                source = FileSource.SAF,
+            ),
+            isAvailable = true,
+        )
+
+        manager.playMedia(movie)
+
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe false
+    }
 })

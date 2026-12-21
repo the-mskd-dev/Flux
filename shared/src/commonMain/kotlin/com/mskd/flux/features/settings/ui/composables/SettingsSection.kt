@@ -24,6 +24,10 @@ import flux.shared.generated.resources.about_desc
 import flux.shared.generated.resources.app_version
 import flux.shared.generated.resources.auto_keyboard
 import flux.shared.generated.resources.auto_keyboard_desc
+import flux.shared.generated.resources.auto_play_countdown
+import flux.shared.generated.resources.auto_play_countdown_none
+import flux.shared.generated.resources.auto_play_next_episode
+import flux.shared.generated.resources.auto_play_next_episode_desc
 import flux.shared.generated.resources.blur_spoilers
 import flux.shared.generated.resources.blur_spoilers_desc
 import flux.shared.generated.resources.button_forward
@@ -53,11 +57,13 @@ import flux.shared.generated.resources.ic_playstore
 import flux.shared.generated.resources.ic_social_media
 import flux.shared.generated.resources.ic_sources
 import flux.shared.generated.resources.ic_sync
+import flux.shared.generated.resources.ic_time
 import flux.shared.generated.resources.ic_version
 import flux.shared.generated.resources.ic_visibility
 import flux.shared.generated.resources.information_language
 import flux.shared.generated.resources.make_a_donation
 import flux.shared.generated.resources.picture_in_picture
+import flux.shared.generated.resources.skip_next
 import flux.shared.generated.resources.play_store
 import flux.shared.generated.resources.play_store_desc
 import flux.shared.generated.resources.private_folder
@@ -197,6 +203,32 @@ fun SettingsPlayerSection(
             iconBackgroundColor = bgColor,
             onCheckedChange = { sendIntent(SettingsIntent.OnEnablePipCheck(it)) }
         )
+
+        SettingsSwitch(
+            text = stringResource(Res.string.auto_play_next_episode),
+            subText = stringResource(Res.string.auto_play_next_episode_desc),
+            checked = state.autoPlayNextEpisode,
+            painter = painterResource(Res.drawable.skip_next),
+            iconColor = iconColor,
+            iconBackgroundColor = bgColor,
+            onCheckedChange = { sendIntent(SettingsIntent.OnAutoPlayNextEpisodeCheck(it)) }
+        )
+
+        if (state.autoPlayNextEpisode) {
+            val countdownText = if (state.autoPlayCountdown == 0) {
+                stringResource(Res.string.auto_play_countdown_none)
+            } else {
+                "${state.autoPlayCountdown}sec"
+            }
+            SettingsItem(
+                text = stringResource(Res.string.auto_play_countdown),
+                subText = countdownText,
+                painter = painterResource(Res.drawable.ic_time),
+                iconColor = iconColor,
+                iconBackgroundColor = bgColor,
+                onClick = { sendIntent(SettingsIntent.ShowAutoPlayCountdownDialog) }
+            )
+        }
 
     }
 

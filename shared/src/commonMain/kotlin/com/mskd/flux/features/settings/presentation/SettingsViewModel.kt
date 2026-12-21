@@ -23,6 +23,8 @@ import com.mskd.flux.system.UrlLauncher
 import com.mskd.flux.system.languageDisplayName
 import com.mskd.flux.ui.text.TextProvider
 import flux.shared.generated.resources.Res
+import flux.shared.generated.resources.auto_play_countdown
+import flux.shared.generated.resources.auto_play_countdown_none
 import flux.shared.generated.resources.button_forward
 import flux.shared.generated.resources.button_rewind
 import flux.shared.generated.resources.information_language
@@ -96,6 +98,8 @@ class SettingsViewModel(
             useExternalPlayer = base.settings.externalPlayer,
             pipIsEnabled = base.settings.pipIsEnabled,
             blurSpoilers = base.settings.blurSpoilers,
+            autoPlayNextEpisode = base.settings.autoPlayNextEpisode,
+            autoPlayCountdown = base.settings.autoPlayCountdown,
             autoKeyboard = base.settings.autoKeyboard,
             optionsDialog = base.optionsDialog,
             settingsDialog = base.settingsDialog,
@@ -150,12 +154,14 @@ class SettingsViewModel(
             SettingsIntent.ShowLanguageDialog -> showLanguageDialog()
             SettingsIntent.ShowRewindDialog -> showRewindDialog()
             SettingsIntent.ShowForwardDialog -> showForwardDialog()
+            SettingsIntent.ShowAutoPlayCountdownDialog -> showAutoPlayCountdownDialog()
             is SettingsIntent.ShowSettingsDialog -> showSettingsDialog(dialog = intent.dialog)
 
             // Setters
             is SettingsIntent.SetLanguageValue -> setLanguageValue(intent.value)
             is SettingsIntent.SetRewindValue -> setRewindValue(intent.value)
             is SettingsIntent.SetForwardValue -> setForwardValue(intent.value)
+            is SettingsIntent.SetAutoPlayCountdown -> setAutoPlayCountdown(intent.seconds)
 
             // Others
             SettingsIntent.ProceedFullSync -> proceedFullSync()
@@ -163,6 +169,7 @@ class SettingsViewModel(
             is SettingsIntent.OnExternalPlayerCheck -> onExternalPlayerCheck(value = intent.checked)
             is SettingsIntent.OnEnablePipCheck -> onEnablePipCheck(value = intent.checked)
             is SettingsIntent.OnBlurSpoilersCheck -> settingsDataStore.setBlurSpoilers(intent.checked)
+            is SettingsIntent.OnAutoPlayNextEpisodeCheck -> settingsDataStore.setAutoPlayNextEpisode(intent.checked)
             is SettingsIntent.OpenUrl -> urlLauncher.open(url = intent.url)
             SettingsIntent.SendEmail -> emailLauncher.sendEmail()
 
@@ -254,6 +261,28 @@ class SettingsViewModel(
 
     private suspend fun setForwardValue(value: Int) {
         settingsDataStore.setPlayerForwardValue(value)
+        hideDialog()
+    }
+
+    private fun showAutoPlayCountdownDialog() {
+        val currentValue = uiState.value.autoPlayCountdown
+        val dialogState = FluxOptionsDialogState(
+            titleResId = Res.string.auto_play_countdown,
+            currentValue = currentValue,
+            options = listOf(
+                FluxOptionsDialogItem(value = 0, label = TextProvider.Resource(Res.string.auto_play_countdown_none)),
+                FluxOptionsDialogItem(value = 5, label = TextProvider.Static("5sec")),
+                FluxOptionsDialogItem(value = 10, label = TextProvider.Static("10sec")),
+                FluxOptionsDialogItem(value = 15, label = TextProvider.Static("15sec")),
+            ),
+            applyValue = { seconds -> SettingsIntent.SetAutoPlayCountdown(seconds) }
+        )
+
+        _optionsDialogState.update { dialogState }
+    }
+
+    private suspend fun setAutoPlayCountdown(seconds: Int) {
+        settingsDataStore.setAutoPlayCountdown(seconds)
         hideDialog()
     }
 

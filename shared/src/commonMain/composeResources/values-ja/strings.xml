@@ -294,4 +294,9 @@
     <string name="unknown_info_title">一致しない動画</string>
     <string name="unknown_info_desc">これらの動画は映画やドラマ・アニメに自動で紐付けることができませんでした。詳細を確認するにはここをタップしてください。</string>
     <string name="selected">選択中</string>
+    <string name="auto_play_next_episode">次のエピソードを自動再生</string>
+    <string name="auto_play_next_episode_desc">現在のエピソードが終了すると次のエピソードを自動的に再生します</string>
+    <string name="auto_play_countdown">自動再生カウントダウン</string>
+    <string name="auto_play_countdown_none">なし</string>
+    <string name="next_episode_countdown">次のエピソード (%1$d秒)</string>
 </resources>

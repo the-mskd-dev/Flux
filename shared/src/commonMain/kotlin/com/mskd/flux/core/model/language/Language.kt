@@ -11,7 +11,8 @@ enum class Language(val code: String, val region: String) {
     PORTUGUESE("pt", "PT"),
     DUTCH("nl", "NM"),
     ARABIC("ar", "SA"),
-    CHINESE("zh", "CN")
+    CHINESE("zh", "CN"),
+    TURKISH("tr", "TR")
     ;
 
     override fun toString(): String = "$code-$region"
@@ -29,6 +30,7 @@ enum class Language(val code: String, val region: String) {
             "nl" -> DUTCH
             "ar" -> ARABIC
             "zh" -> CHINESE
+            "tr" -> TURKISH
             else -> ENGLISH
         }
 

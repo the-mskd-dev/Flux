@@ -9,10 +9,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationEvent
 import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationIntent
 import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationUiState
+import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationViewModel
 import com.mskd.flux.features.playerCustomization.ui.composables.PlayerCustomizationAutoPlaySection
 import com.mskd.flux.features.playerCustomization.ui.composables.PlayerCustomizationBehaviorSection
 import com.mskd.flux.features.playerCustomization.ui.composables.PlayerCustomizationControlsSection
@@ -20,10 +25,43 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.components.FluxScaffold
+import com.mskd.flux.ui.modal.dialog.FluxOptionsDialog
 import com.mskd.flux.ui.scaffoldPadding
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.player
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun PlayerCustomizationScreen(
+    onBack: () -> Unit,
+    viewModel: PlayerCustomizationViewModel = koinViewModel()
+) {
+
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.event.collect { event ->
+            when (event) {
+                PlayerCustomizationEvent.BackToPreviousScreen -> onBack()
+            }
+        }
+    }
+
+    PlayerCustomizationContent(
+        state = state,
+        sendIntent = viewModel::handleIntent
+    )
+
+    state.optionsDialog?.let { dialog ->
+        FluxOptionsDialog(
+            state = dialog,
+            onValidate = { viewModel.handleIntent(it) },
+            onDismiss = { viewModel.handleIntent(PlayerCustomizationIntent.HideDialog) }
+        )
+    }
+
+}
 
 @Composable
 fun PlayerCustomizationContent(

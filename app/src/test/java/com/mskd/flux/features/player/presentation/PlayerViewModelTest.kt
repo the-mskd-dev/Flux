@@ -17,6 +17,7 @@ import com.mskd.flux.features.artwork.fake.FakeObserveArtworkUseCase
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.usecase.GetSubtitlesUseCase
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
@@ -33,7 +34,6 @@ import com.mskd.flux.features.player.domain.usecase.GetChaptersUseCase
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
 import com.mskd.flux.features.player.fake.PlayerTestCases
 import com.mskd.flux.features.progress.domain.ProgressTracker
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.utils.Constants
@@ -60,7 +60,7 @@ class PlayerViewModelTest : FunSpec({
 
     lateinit var viewModel: PlayerViewModel<Player>
     lateinit var observeArtworkUseCase: ObserveArtworkUseCase
-    lateinit var settingsDataStore: SettingsDataStore
+    lateinit var playerDataStore: PlayerDataStore
     lateinit var subtitlesDataStore: SubtitlesDataStore
     lateinit var progressTracker: ProgressTracker
     lateinit var playerManager: PlayerManager<Player>
@@ -87,7 +87,7 @@ class PlayerViewModelTest : FunSpec({
         viewModel = PlayerViewModel(
             params = playerParams,
             observeArtworkUseCase = observeArtworkUseCase,
-            settingsDataStore = settingsDataStore,
+            playerDataStore = playerDataStore,
             subtitlesDataStore = subtitlesDataStore,
             playerManager = playerManager,
             pipIsEnabledUseCase = pipIsEnabledUseCase,
@@ -109,8 +109,8 @@ class PlayerViewModelTest : FunSpec({
 
     beforeTest {
 
-        settingsDataStore = mockk(relaxed = true) {
-            every { flow } returns MutableStateFlow(SettingsDataStore.State())
+        playerDataStore = mockk(relaxed = true) {
+            every { flow } returns MutableStateFlow(PlayerDataStore.State())
         }
 
         subtitlesDataStore = mockk(relaxed = true) {
@@ -1075,11 +1075,11 @@ class PlayerViewModelTest : FunSpec({
     }
 
     test("select track exception safety") {
-        settingsDataStore = mockk(relaxed = true) {
-            every { flow } returns MutableStateFlow(SettingsDataStore.State())
+        playerDataStore = mockk(relaxed = true) {
+            every { flow } returns MutableStateFlow(PlayerDataStore.State())
             coEvery { setAudioLanguage(any()) } throws RuntimeException("Mock database write failure")
         }
-        saveTrackLanguageUseCase = SaveTrackLanguageUseCase(settings = settingsDataStore)
+        saveTrackLanguageUseCase = SaveTrackLanguageUseCase(playerDataStore = playerDataStore)
         updateVm()
 
         viewModel.session.test {
@@ -1631,14 +1631,14 @@ class PlayerViewModelTest : FunSpec({
             autoPlayEnabled: Boolean = true,
             countdownSeconds: Int = 5,
             chapters: List<VideoChapter> = emptyList(),
-        ): Triple<MutableStateFlow<PlayerManager.State<Player>>, MutableStateFlow<Long>, MutableStateFlow<SettingsDataStore.State>> {
-            val settingsFlow = MutableStateFlow(
-                SettingsDataStore.State(
+        ): Triple<MutableStateFlow<PlayerManager.State<Player>>, MutableStateFlow<Long>, MutableStateFlow<PlayerDataStore.State>> {
+            val playerPrefsFlow = MutableStateFlow(
+                PlayerDataStore.State(
                     autoPlayNextEpisode = autoPlayEnabled,
                     autoPlayCountdown = countdownSeconds,
                 )
             )
-            every { settingsDataStore.flow } returns settingsFlow
+            every { playerDataStore.flow } returns playerPrefsFlow
             coEvery { getChaptersUseCase(any()) } returns chapters
 
             val playerStateFlow = MutableStateFlow<PlayerManager.State<Player>>(
@@ -1656,7 +1656,7 @@ class PlayerViewModelTest : FunSpec({
                 every { progress } returns progressFlow
             }
             updateVm(mediaId = mediaId)
-            return Triple(playerStateFlow, progressFlow, settingsFlow)
+            return Triple(playerStateFlow, progressFlow, playerPrefsFlow)
         }
 
         test("countdown starts on last 15s, ticks in real seconds independent of speed, and advances at 0") {

@@ -11,6 +11,7 @@ import com.mskd.flux.core.model.player.PlayerTrack.Type
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
 import com.mskd.flux.features.files.domain.usecase.GetSubtitlesUseCase
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
@@ -23,7 +24,6 @@ import com.mskd.flux.features.player.domain.model.currentAt
 import com.mskd.flux.features.player.domain.usecase.GetChaptersUseCase
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
 import com.mskd.flux.features.progress.domain.ProgressTracker
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.ui.text.TextProvider
 import com.mskd.flux.utils.Constants
 import kotlinx.coroutines.Job
@@ -54,7 +54,7 @@ import kotlin.uuid.Uuid
 
 class PlayerViewModel<out T>(
     params: PlayerParams,
-    private val settingsDataStore: SettingsDataStore,
+    private val playerDataStore: PlayerDataStore,
     private val subtitlesDataStore: SubtitlesDataStore,
     private val playerManager: PlayerManager<T>,
     private val observeArtworkUseCase: ObserveArtworkUseCase,
@@ -88,7 +88,7 @@ class PlayerViewModel<out T>(
 
     private data class AutoPlayConfig(val enabled: Boolean = true, val countdownSeconds: Int = 10)
 
-    private val autoPlaySettings: StateFlow<AutoPlayConfig> = settingsDataStore.flow
+    private val autoPlaySettings: StateFlow<AutoPlayConfig> = playerDataStore.flow
         .map { AutoPlayConfig(enabled = it.autoPlayNextEpisode, countdownSeconds = it.autoPlayCountdown) }
         .distinctUntilChanged()
         .stateIn(
@@ -153,11 +153,11 @@ class PlayerViewModel<out T>(
 
     val session: StateFlow<State<PlayerSession<T>>> = combine(
         mediaState,
-        settingsDataStore.flow,
+        playerDataStore.flow,
         playerManager.flow,
         chapters,
         subtitlesDataStore.flow,
-    ) { mediaState, settings, playerState, chapters, subtitleStyle ->
+    ) { mediaState, playerPrefs, playerState, chapters, subtitleStyle ->
 
         when {
             mediaState is State.Error -> State.Error()
@@ -170,8 +170,8 @@ class PlayerViewModel<out T>(
                 PlayerSession(
                     media = mediaState.content,
                     player = playerState.player,
-                    playerRewind = settings.playerRewindValue,
-                    playerForward = settings.playerForwardValue,
+                    playerRewind = playerPrefs.rewindValue,
+                    playerForward = playerPrefs.forwardValue,
                     duration = playerState.duration,
                     tracks = listOf(PlayerTrack.NO_SUBTITLES) + playerState.tracks,
                     selectedAudio = playerState.selectedAudio,

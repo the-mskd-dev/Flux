@@ -20,6 +20,10 @@ val moduleDatastoreAndroid = module {
         get<Context>().playbackDataStore
     }
 
+    single<DataStore<Preferences>>(Qualifiers.PLAYER_DATASTORE) {
+        get<Context>().playerDataStore
+    }
+
     single<DataStore<Preferences>>(Qualifiers.PRIVATE_FOLDER_DATASTORE) {
         get<Context>().privateFolderDatastore
     }

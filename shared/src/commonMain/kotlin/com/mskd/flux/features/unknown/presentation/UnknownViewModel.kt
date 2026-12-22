@@ -11,9 +11,9 @@ import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtwo
 import com.mskd.flux.features.catalog.domain.coordinator.CatalogSyncCoordinator
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.playback.PlaybackLaunch
 import com.mskd.flux.features.player.domain.playback.PlaybackOutcome
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
 import com.mskd.flux.system.FilesLauncher
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 class UnknownViewModel(
     private val filesLauncher: FilesLauncher,
     observeArtworkUseCase: ObserveArtworkUseCase,
-    settingsDataStore: SettingsDataStore,
+    playerDataStore: PlayerDataStore,
     tokenDataStore: TokenDataStore,
     catalogSyncCoordinator: CatalogSyncCoordinator,
     private val playbackLaunch: PlaybackLaunch,
@@ -56,11 +56,11 @@ class UnknownViewModel(
 
     val uiState: StateFlow<UnknownUiState> = combine(
         observeArtworkUseCase(artworkId = Artwork.UNKNOWN_ID),
-        settingsDataStore.flow,
+        playerDataStore.flow,
         _searchQuery,
         identificationAvailability,
         _dialog,
-    ) { artworkContent, settings, searchQuery, identification, dialog ->
+    ) { artworkContent, player, searchQuery, identification, dialog ->
 
         val fullShow = (artworkContent as? State.Content)?.content as? FullArtwork.FullShow
         UnknownUiState(
@@ -69,7 +69,7 @@ class UnknownViewModel(
             medias = fullShow?.episodes?.sortedWith(
                 compareBy<Episode> { it.title }.thenBy { it.season }.thenBy { it.number }
             ) ?: emptyList(),
-            useExternalPlayer = settings.externalPlayer,
+            useExternalPlayer = player.externalPlayer,
             identification = identification,
             dialog = dialog,
         )

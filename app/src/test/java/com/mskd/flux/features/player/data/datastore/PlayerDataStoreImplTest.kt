@@ -1,0 +1,92 @@
+package com.mskd.flux.features.player.data.datastore
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.IOException
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import app.cash.turbine.test
+import com.mskd.flux.core.datastore.InMemoryPreferencesDataStore
+import com.mskd.flux.core.model.language.Language
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+
+class PlayerDataStoreImplTest : FunSpec({
+
+    lateinit var preferencesDataStore: InMemoryPreferencesDataStore
+    lateinit var playerDataStore: PlayerDataStore
+
+    beforeTest {
+        preferencesDataStore = InMemoryPreferencesDataStore()
+        playerDataStore = PlayerDataStoreImpl(
+            playerDataStore = preferencesDataStore,
+        )
+    }
+
+    test("initial state matches default PlayerDataStore.State") {
+        playerDataStore.flow.test {
+            awaitItem() shouldBe PlayerDataStore.State()
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("setters update flow state") {
+        playerDataStore.flow.test {
+            awaitItem() shouldBe PlayerDataStore.State()
+
+            playerDataStore.setRewindValue(30)
+            awaitItem().rewindValue shouldBe 30
+
+            playerDataStore.setForwardValue(45)
+            awaitItem().forwardValue shouldBe 45
+
+            playerDataStore.setSubtitlesLanguage(Language.FRENCH.code)
+            awaitItem().subtitlesLanguage shouldBe Language.FRENCH.code
+
+            playerDataStore.setSubtitlesEnabled(false)
+            awaitItem().subtitlesEnabled shouldBe false
+
+            playerDataStore.setAudioLanguage(Language.ENGLISH.code)
+            awaitItem().audioLanguage shouldBe Language.ENGLISH.code
+
+            playerDataStore.setExternalPlayer(true)
+            awaitItem().externalPlayer shouldBe true
+
+            playerDataStore.setEnablePip(false)
+            awaitItem().pipIsEnabled shouldBe false
+
+            playerDataStore.setAutoPlayNextEpisode(false)
+            awaitItem().autoPlayNextEpisode shouldBe false
+
+            playerDataStore.setAutoPlayCountdown(5)
+            awaitItem().autoPlayCountdown shouldBe 5
+
+            playerDataStore.setWaveProgress(false)
+            awaitItem().waveProgress shouldBe false
+
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("externalPlayerIsEnabled reflects persisted value") {
+        playerDataStore.externalPlayerIsEnabled() shouldBe false
+
+        playerDataStore.setExternalPlayer(true)
+        playerDataStore.externalPlayerIsEnabled() shouldBe true
+    }
+
+    test("IOException while reading emits default PlayerDataStore.State") {
+        val failingDataStore = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow { throw IOException("disk read failure") }
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+                emptyPreferences()
+        }
+        val store = PlayerDataStoreImpl(playerDataStore = failingDataStore)
+
+        store.flow.first() shouldBe PlayerDataStore.State()
+    }
+
+})

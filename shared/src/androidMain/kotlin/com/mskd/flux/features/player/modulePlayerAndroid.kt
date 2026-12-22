@@ -94,7 +94,7 @@ val modulePlayerAndroid = module {
         PlayerViewModel<Player>(
             params = params.get(),
             observeArtworkUseCase = get(),
-            settingsDataStore = get(),
+            playerDataStore = get(),
             subtitlesDataStore = get(),
             playerManager = get(),
             pipIsEnabledUseCase = get(),
@@ -108,7 +108,7 @@ val modulePlayerAndroid = module {
     single<PipIsEnabledUseCase> {
         AndroidPipIsEnabledUseCase(
             context = androidContext(),
-            settingsDataStore = get()
+            playerDataStore = get()
         )
     }
 

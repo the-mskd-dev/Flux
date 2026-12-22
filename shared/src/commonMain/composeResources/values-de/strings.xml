@@ -128,6 +128,8 @@
     <string name="no_summary">Keine Zusammenfassung verfügbar</string>
     <string name="customization">Anpassung</string>
     <string name="customization_desc">Anpassung der Benutzeroberfläche</string>
+    <string name="player">Player</string>
+    <string name="player_customization_desc">Anpassung des Players</string>
     <string name="accent_color">Akzentfarbe</string>
     <string name="color_red">Rot</string>
     <string name="color_blue">Blau</string>

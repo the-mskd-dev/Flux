@@ -128,6 +128,8 @@
     <string name="no_summary">Nessuna trama disponibile</string>
     <string name="customization">Personalizzazione</string>
     <string name="customization_desc">Personalizzazione dell'interfaccia</string>
+    <string name="player">Lettore</string>
+    <string name="player_customization_desc">Personalizzazione del lettore</string>
     <string name="accent_color">Colore d'accento</string>
     <string name="color_red">Rosso</string>
     <string name="color_blue">Blu</string>

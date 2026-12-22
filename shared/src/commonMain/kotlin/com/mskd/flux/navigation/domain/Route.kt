@@ -66,6 +66,9 @@ sealed class Route : NavKey {
     data object Customization: Route()
 
     @Serializable
+    data object PlayerCustomization: Route()
+
+    @Serializable
     data class Sources(val fromSetup: Boolean = false): Route()
 
     @Serializable
@@ -95,6 +98,7 @@ val routesSerializersModule = SerializersModule {
         subclass(Route.Player::class)
         subclass(Route.Settings::class)
         subclass(Route.Customization::class)
+        subclass(Route.PlayerCustomization::class)
         subclass(Route.HowTo::class)
         subclass(Route.About::class)
         subclass(Route.Token::class)

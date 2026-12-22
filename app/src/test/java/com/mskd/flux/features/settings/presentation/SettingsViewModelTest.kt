@@ -16,19 +16,12 @@ import com.mskd.flux.features.privateFolder.domain.usecase.setIncludeNsfw.SetInc
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.settings.domain.model.SettingsDialog
 import com.mskd.flux.system.EmailLauncher
-import com.mskd.flux.system.Permission
-import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.system.UrlLauncher
-import com.mskd.flux.ui.text.TextProvider
-import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.auto_play_countdown_none
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import io.kotest.property.Arb
 import io.kotest.property.Exhaustive
-import io.kotest.property.arbitrary.int
 import io.kotest.property.checkAll
 import io.kotest.property.exhaustive.boolean
 import io.mockk.coEvery
@@ -54,7 +47,6 @@ class SettingsViewModelTest : FunSpec({
     lateinit var setIncludeNsfwUseCase: SetIncludeNsfwUseCase
     lateinit var emailLauncher: EmailLauncher
     lateinit var urlLauncher: UrlLauncher
-    lateinit var permissionsManager: PermissionsManager
 
     val dataStoreFlow = MutableStateFlow(SettingsDataStore.State())
     val privateFolderFlow = MutableStateFlow(PrivateFolderDataStore.State())
@@ -84,7 +76,6 @@ class SettingsViewModelTest : FunSpec({
 
         emailLauncher = mockk(relaxed = true)
         urlLauncher = mockk(relaxed = true)
-        permissionsManager = mockk(relaxed = true)
 
         viewModel = SettingsViewModel(
             appInfo = appInfo,
@@ -96,7 +87,6 @@ class SettingsViewModelTest : FunSpec({
             setIncludeNsfwUseCase = setIncludeNsfwUseCase,
             emailLauncher = emailLauncher,
             urlLauncher = urlLauncher,
-            permissionsManager = permissionsManager
         )
 
     }
@@ -119,7 +109,6 @@ class SettingsViewModelTest : FunSpec({
                 setIncludeNsfwUseCase = setIncludeNsfwUseCase,
                 emailLauncher = emailLauncher,
                 urlLauncher = urlLauncher,
-                permissionsManager = permissionsManager
             )
             playStoreViewModel.uiState.test {
                 awaitItem().showPlayStore shouldBe false
@@ -131,15 +120,11 @@ class SettingsViewModelTest : FunSpec({
         test("should return default values") {
             viewModel.uiState.test {
                 val initialState = awaitItem()
-                initialState.rewindValue shouldBe 10
-                initialState.forwardValue shouldBe 10
                 initialState.optionsDialog shouldBe null
                 initialState.settingsDialog shouldBe null
                 initialState.fullSyncInProgress shouldBe false
                 initialState.privateFolderEnabled shouldBe false
                 initialState.privateFolderIncludeNsfw shouldBe true
-                initialState.autoPlayNextEpisode shouldBe true
-                initialState.autoPlayCountdown shouldBe 10
             }
         }
 
@@ -147,29 +132,17 @@ class SettingsViewModelTest : FunSpec({
 
             checkAll(
                 iterations = 30,
-                Arb.int(),
-                Arb.int(),
-                Exhaustive.boolean(),
-                Exhaustive.boolean(),
                 Exhaustive.boolean(),
                 Exhaustive.boolean(),
                 Exhaustive.boolean(),
             ) {
-                rewindValue,
-                forwardValue,
                 privateFolderEnabled,
                 privateFolderIncludeNsfw,
-                pipIsEnabled,
-                autoKeyboard,
-                externalPlayer ->
+                autoKeyboard ->
 
                 // Given
                 dataStoreFlow.value = dataStoreFlow.value.copy(
-                    playerRewindValue = rewindValue,
-                    playerForwardValue = forwardValue,
-                    pipIsEnabled = pipIsEnabled,
                     autoKeyboard = autoKeyboard,
-                    externalPlayer = externalPlayer
                 )
                 privateFolderFlow.value = privateFolderFlow.value.copy(
                     enabled = privateFolderEnabled,
@@ -182,13 +155,9 @@ class SettingsViewModelTest : FunSpec({
                     val initialState = awaitItem()
 
                     // Then
-                    initialState.rewindValue shouldBe rewindValue
-                    initialState.forwardValue shouldBe forwardValue
                     initialState.privateFolderEnabled shouldBe privateFolderEnabled
                     initialState.privateFolderIncludeNsfw shouldBe privateFolderIncludeNsfw
-                    initialState.pipIsEnabled shouldBe pipIsEnabled
                     initialState.autoKeyboard shouldBe autoKeyboard
-                    initialState.useExternalPlayer shouldBe externalPlayer
                 }
             }
         }
@@ -229,6 +198,13 @@ class SettingsViewModelTest : FunSpec({
             viewModel.event.test {
                 viewModel.handleIntent(SettingsIntent.OnCustomizationClick)
                 awaitItem() shouldBe SettingsEvent.NavigateToCustomizationScreen
+            }
+        }
+
+        test("OnPlayerCustomizationClick should emits NavigateToPlayerCustomizationScreen") {
+            viewModel.event.test {
+                viewModel.handleIntent(SettingsIntent.OnPlayerCustomizationClick)
+                awaitItem() shouldBe SettingsEvent.NavigateToPlayerCustomizationScreen
             }
         }
 
@@ -289,68 +265,19 @@ class SettingsViewModelTest : FunSpec({
 
     context("Dialog") {
 
-        test("ShowRewindDialog should show a FluxOptionsDialogState<Int, SettingsIntent>") {
+        test("ShowLanguageDialog should show a FluxOptionsDialogState<String?, SettingsIntent>") {
 
             // Given
             viewModel.uiState.test {
                 awaitItem()
 
                 // When
-                viewModel.handleIntent(SettingsIntent.ShowRewindDialog)
+                viewModel.handleIntent(SettingsIntent.ShowLanguageDialog)
 
                 // Then
                 val dialogState = awaitItem().optionsDialog
                 dialogState shouldNotBe null
-                dialogState.shouldBeInstanceOf<FluxOptionsDialogState<Int, SettingsIntent>>()
-            }
-
-        }
-
-        test("ShowForwardDialog should show a FluxOptionsDialogState<Int, SettingsIntent>") {
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(SettingsIntent.ShowForwardDialog)
-
-                // Then
-                val dialogState = awaitItem().optionsDialog
-                dialogState shouldNotBe null
-                dialogState.shouldBeInstanceOf<FluxOptionsDialogState<Int, SettingsIntent>>()
-            }
-
-        }
-
-        test("ShowAutoPlayCountdownDialog should show options 0, 5, 10, 15") {
-            viewModel.uiState.test {
-                awaitItem()
-
-                viewModel.handleIntent(SettingsIntent.ShowAutoPlayCountdownDialog)
-
-                val dialogState = awaitItem().optionsDialog
-                dialogState shouldNotBe null
-                val typed = dialogState.shouldBeInstanceOf<FluxOptionsDialogState<Int, SettingsIntent>>()
-                typed.options.map { it.value } shouldBe listOf(0, 5, 10, 15)
-                typed.options.first().label shouldBe TextProvider.Resource(Res.string.auto_play_countdown_none)
-                typed.applyValue(5) shouldBe SettingsIntent.SetAutoPlayCountdown(5)
-            }
-        }
-
-        test("ShowLanguageDialog should show a FluxOptionsDialogState<Locale?, SettingsIntent>") {
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(SettingsIntent.ShowForwardDialog)
-
-                // Then
-                val dialogState = awaitItem().optionsDialog
-                dialogState shouldNotBe null
-                dialogState.shouldBeInstanceOf<FluxOptionsDialogState<Int, SettingsIntent>>()
+                dialogState.shouldBeInstanceOf<FluxOptionsDialogState<String?, SettingsIntent>>()
             }
 
         }
@@ -359,7 +286,7 @@ class SettingsViewModelTest : FunSpec({
 
             // Given
             viewModel.uiState.test {
-                viewModel.handleIntent(SettingsIntent.ShowRewindDialog)
+                viewModel.handleIntent(SettingsIntent.ShowLanguageDialog)
                 awaitItem()
 
                 // When
@@ -376,50 +303,6 @@ class SettingsViewModelTest : FunSpec({
     }
 
     context("Setters") {
-
-        test("SetRewindValue should set value in datastore and then close dialog") {
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(SettingsIntent.SetRewindValue(20))
-                dataStoreFlow.value = dataStoreFlow.value.copy(playerRewindValue = 20)
-
-                // Then
-                val state = awaitItem()
-                coVerify { settingsDataStore.setPlayerRewindValue(20) }
-                state.rewindValue shouldBe 20
-                state.optionsDialog shouldBe null
-
-                cancelAndConsumeRemainingEvents()
-
-            }
-
-        }
-
-        test("SetForwardValue should set value in datastore and then close dialog") {
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(SettingsIntent.SetForwardValue(20))
-                dataStoreFlow.value = dataStoreFlow.value.copy(playerForwardValue = 20)
-
-                // Then
-                val state = awaitItem()
-                coVerify { settingsDataStore.setPlayerForwardValue(20) }
-                state.forwardValue shouldBe 20
-                state.optionsDialog shouldBe null
-
-                cancelAndConsumeRemainingEvents()
-
-            }
-
-        }
 
         test("SetLanguageValue should save language in datastore, request a Language change Sync, and close dialog") {
 
@@ -503,106 +386,6 @@ class SettingsViewModelTest : FunSpec({
                 val state = awaitItem()
                 coVerify { settingsDataStore.setBlurSpoilers(true) }
                 state.blurSpoilers shouldBe true
-
-                cancelAndConsumeRemainingEvents()
-            }
-        }
-
-        test("OnExternalPlayerCheck should set value in datastore and then close dialog") {
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(true))
-                dataStoreFlow.value = dataStoreFlow.value.copy(externalPlayer = true)
-
-                // Then
-                val state = awaitItem()
-                coVerify { settingsDataStore.setExternalPlayer(true) }
-                state.useExternalPlayer shouldBe true
-
-                cancelAndConsumeRemainingEvents()
-
-            }
-        }
-
-        test("OnExternalPlayerCheck(true) should set externalPlayer to true and request NOTIFICATIONS permission") {
-
-            // When
-            viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(true))
-
-            // Then
-            coVerifyOrder {
-                settingsDataStore.setExternalPlayer(true)
-                permissionsManager.request(Permission.NOTIFICATIONS)
-            }
-
-        }
-
-        test("OnExternalPlayerCheck(false) should set externalPlayer to false and not request permission") {
-
-            // When
-            viewModel.handleIntent(SettingsIntent.OnExternalPlayerCheck(false))
-
-            // Then
-            coVerify(exactly = 1) { settingsDataStore.setExternalPlayer(false) }
-            coVerify(exactly = 0) { permissionsManager.request(any()) }
-
-        }
-
-        test("OnEnablePipCheck should set value in datastore") {
-
-            checkAll(
-                Exhaustive.boolean()
-            ) { check ->
-
-                // Given
-                viewModel.uiState.test {
-                    awaitItem()
-
-                    // When
-                    viewModel.handleIntent(SettingsIntent.OnEnablePipCheck(check))
-
-                    // Then
-                    coVerify { settingsDataStore.setEnablePip(check) }
-                    cancelAndConsumeRemainingEvents()
-
-                }
-
-            }
-
-        }
-
-        test("OnAutoPlayNextEpisodeCheck should update datastore and uiState") {
-            viewModel.uiState.test {
-                awaitItem().autoPlayNextEpisode shouldBe true
-
-                viewModel.handleIntent(SettingsIntent.OnAutoPlayNextEpisodeCheck(false))
-                dataStoreFlow.value = dataStoreFlow.value.copy(autoPlayNextEpisode = false)
-
-                val state = awaitItem()
-                coVerify { settingsDataStore.setAutoPlayNextEpisode(false) }
-                state.autoPlayNextEpisode shouldBe false
-
-                cancelAndConsumeRemainingEvents()
-            }
-        }
-
-        test("SetAutoPlayCountdown should update datastore and dismiss dialog") {
-            viewModel.uiState.test {
-                awaitItem()
-                viewModel.handleIntent(SettingsIntent.ShowAutoPlayCountdownDialog)
-                awaitItem().optionsDialog shouldNotBe null
-
-                viewModel.handleIntent(SettingsIntent.SetAutoPlayCountdown(5))
-                dataStoreFlow.value = dataStoreFlow.value.copy(autoPlayCountdown = 5)
-
-                val state = expectMostRecentItem()
-                coVerify { settingsDataStore.setAutoPlayCountdown(5) }
-                state.autoPlayCountdown shouldBe 5
-                state.optionsDialog shouldBe null
 
                 cancelAndConsumeRemainingEvents()
             }

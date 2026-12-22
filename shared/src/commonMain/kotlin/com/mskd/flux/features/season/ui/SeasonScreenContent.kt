@@ -1,6 +1,5 @@
 package com.mskd.flux.features.season.ui
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -8,21 +7,14 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
+import com.mskd.flux.features.artwork.ui.artworkKeyShortcuts
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
@@ -59,97 +51,79 @@ fun SeasonScreenContent(
 ) {
 
     var showMenu by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .focusRequester(focusRequester)
-            .focusable()
-            .onPreviewKeyEvent { keyEvent ->
-                if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                if (showMenu || content.dialog != null) return@onPreviewKeyEvent false
-
-                when (keyEvent.key) {
-                    Key.DirectionLeft -> {
-                        sendIntent(SeasonIntent.SelectPreviousEpisode)
-                        true
-                    }
-
-                    Key.DirectionRight -> {
-                        sendIntent(SeasonIntent.SelectNextEpisode)
-                        true
-                    }
-
-                    else -> false
-                }
-            }
+            .artworkKeyShortcuts(
+                isBlocked = showMenu || content.dialog != null,
+                canPlay = content.selectedEpisode.isAvailable,
+                onPlay = { sendIntent(SeasonIntent.PlayMedia(media = content.selectedEpisode)) },
+                onPreviousEpisode = { sendIntent(SeasonIntent.SelectPreviousEpisode) },
+                onNextEpisode = { sendIntent(SeasonIntent.SelectNextEpisode) },
+            )
     ) {
         ArtworkScaffold(
-        fullArtwork = content.fullShow,
-        selectedMedia = content.selectedEpisode,
-        pageType = ArtworkPageType.SEASON,
-        onBack = { sendIntent(SeasonIntent.OnBackTap) },
-        hideSpoil = content.isArtworkImageBlurred,
-        topBarActions = {
-            ScaffoldButton(
-                onClick = { showMenu = true },
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = "menu button"
-            )
+            fullArtwork = content.fullShow,
+            selectedMedia = content.selectedEpisode,
+            pageType = ArtworkPageType.SEASON,
+            onBack = { sendIntent(SeasonIntent.OnBackTap) },
+            hideSpoil = content.isArtworkImageBlurred,
+            topBarActions = {
+                ScaffoldButton(
+                    onClick = { showMenu = true },
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "menu button"
+                )
 
-            SeasonDropDownMenu(
-                isVisible = showMenu,
-                onDismissRequest = { showMenu = false },
-                sendIntent = sendIntent
-            )
-        },
-        buttons = {
-            ArtworkButtons(
-                media = content.selectedEpisode,
-                onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
-                onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
-            )
+                SeasonDropDownMenu(
+                    isVisible = showMenu,
+                    onDismissRequest = { showMenu = false },
+                    sendIntent = sendIntent
+                )
+            },
+            buttons = {
+                ArtworkButtons(
+                    media = content.selectedEpisode,
+                    onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
+                    onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
+                )
+            }
+        ) { startPadding, endPadding ->
+
+            item {
+
+                val episode = content.selectedEpisode
+
+                OverviewItem(
+                    title = episode.title,
+                    description = episode.description,
+                    fixedCollapsedHeight = true,
+                    contentKey = episode.id,
+                    topDetails = { EpisodesDetails(episode = episode) },
+                    subtitle = { MediaDetails(media = episode) },
+                    isSpoiler = content.isOverviewSpoiler,
+                    isBlurred = content.isOverviewBlurred,
+                    isTitleSpoiler = true,
+                    onToggleSpoiler = { sendIntent(SeasonIntent.ToggleOverviewSpoiler) },
+                )
+
+            }
+
+            item {
+
+                EpisodesList(
+                    episodes = content.episodes,
+                    selectedMediaId = content.selectedEpisode.mediaId,
+                    blurredEpisodeIds = content.blurredEpisodeIds,
+                    actions = seasonEpisodeActions(sendIntent),
+                    startPadding = startPadding,
+                    endPadding = endPadding,
+                )
+
+            }
+
         }
-    ) { startPadding, endPadding ->
-
-        item {
-
-            val episode = content.selectedEpisode
-
-            OverviewItem(
-                title = episode.title,
-                description = episode.description,
-                fixedCollapsedHeight = true,
-                contentKey = episode.id,
-                topDetails = { EpisodesDetails(episode = episode) },
-                subtitle = { MediaDetails(media = episode) },
-                isSpoiler = content.isOverviewSpoiler,
-                isBlurred = content.isOverviewBlurred,
-                isTitleSpoiler = true,
-                onToggleSpoiler = { sendIntent(SeasonIntent.ToggleOverviewSpoiler) },
-            )
-
-        }
-
-        item {
-
-            EpisodesList(
-                episodes = content.episodes,
-                selectedMediaId = content.selectedEpisode.mediaId,
-                blurredEpisodeIds = content.blurredEpisodeIds,
-                actions = seasonEpisodeActions(sendIntent),
-                startPadding = startPadding,
-                endPadding = endPadding,
-            )
-
-        }
-
-    }
     }
 
     FluxDialog(

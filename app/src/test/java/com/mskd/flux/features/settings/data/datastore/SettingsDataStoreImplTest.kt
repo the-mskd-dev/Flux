@@ -40,141 +40,26 @@ class SettingsDataStoreImplTest : FunSpec({
     }
 
     test("initial state should match default values") {
-
-        // Given
-        val expectedSate = SettingsDataStore.State()
+        val expectedState = SettingsDataStore.State()
         settingsDataStore.flow.test {
-
-            // When
             val initialState = awaitItem()
-
-            // Then
-            initialState shouldBe expectedSate
+            initialState shouldBe expectedState
             cancelAndConsumeRemainingEvents()
         }
-    }
-
-    test("setPlayerRewindValue should update value in flow") {
-
-        // Given
-        val newValue = 20
-        settingsDataStore.flow.test {
-            awaitItem()
-
-            // When
-            settingsDataStore.setPlayerRewindValue(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.playerRewindValue shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
-    test("setPlayerForwardValue should update value in flow") {
-
-        // Given
-        val newValue = 20
-        settingsDataStore.flow.test {
-            awaitItem()
-
-            // When
-            settingsDataStore.setPlayerForwardValue(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.playerForwardValue shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
-    test("setSubtitlesLanguage should update value in flow") {
-
-        // Given
-        val newValue = Language.JAPANESE.code
-        settingsDataStore.flow.test {
-            awaitItem()
-
-            // When
-            settingsDataStore.setSubtitlesLanguage(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.subtitlesLanguage shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
-    test("subtitlesEnabled is true by default and setSubtitlesEnabled updates flow") {
-
-        settingsDataStore.flow.test {
-            awaitItem().subtitlesEnabled shouldBe true
-
-            settingsDataStore.setSubtitlesEnabled(false)
-
-            awaitItem().subtitlesEnabled shouldBe false
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
-    test("setAudioLanguage should update value in flow") {
-
-        // Given
-        val newValue = Language.JAPANESE.code
-        settingsDataStore.flow.test {
-            awaitItem()
-
-            // When
-            settingsDataStore.setAudioLanguage(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.audioLanguage shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
-    test("setExternalPlayer should update value in flow") {
-
-        // Given
-        val newValue = !SettingsDataStore.State().externalPlayer
-        settingsDataStore.flow.test {
-            awaitItem()
-
-            // When
-            settingsDataStore.setExternalPlayer(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.externalPlayer shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-
     }
 
     test("setAutoKeyboard should update value in flow") {
-
-        // Given
         val newValue = !SettingsDataStore.State().autoKeyboard
         settingsDataStore.flow.test {
             awaitItem()
 
-            // When
             settingsDataStore.setAutoKeyboard(newValue)
 
-            // Then
             val updated = awaitItem()
             updated.autoKeyboard shouldBe newValue
 
             cancelAndConsumeRemainingEvents()
         }
-
     }
 
     test("blurSpoilers is disabled by default") {
@@ -185,7 +70,6 @@ class SettingsDataStoreImplTest : FunSpec({
     }
 
     test("setBlurSpoilers should update value in flow") {
-
         settingsDataStore.flow.test {
             awaitItem()
 
@@ -195,52 +79,34 @@ class SettingsDataStoreImplTest : FunSpec({
 
             cancelAndConsumeRemainingEvents()
         }
-
     }
 
     test("setDataLanguage should update value in flow") {
-
-        // Given
         val newValue = Language.KOREAN
         settingsDataStore.flow.test {
             awaitItem()
 
-            // When 1 : set a non-null value
             settingsDataStore.setDataLanguage(newValue)
+            awaitItem().dataLanguage shouldBe newValue
 
-            // Then 1 : test the new value
-            val nonNullState = awaitItem()
-            nonNullState.dataLanguage shouldBe newValue
-
-            // When 2 : set a null value
             settingsDataStore.setDataLanguage(null)
-
-            // Then 2 : test the null value
-            val nullState = awaitItem()
-            nullState.dataLanguage shouldBe null
+            awaitItem().dataLanguage shouldBe null
 
             cancelAndConsumeRemainingEvents()
         }
-
     }
 
     test("setSystemFolders should update value in flow") {
-
-        // Given
         val newValue = !SettingsDataStore.State().systemFoldersEnabled
         settingsDataStore.flow.test {
             awaitItem()
 
-            // When
             settingsDataStore.setSystemFolders(newValue)
 
-            // Then
-            val updated = awaitItem()
-            updated.systemFoldersEnabled shouldBe newValue
+            awaitItem().systemFoldersEnabled shouldBe newValue
 
             cancelAndConsumeRemainingEvents()
         }
-
     }
 
 })

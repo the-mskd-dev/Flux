@@ -128,6 +128,8 @@
     <string name="no_summary">Sinopsis no disponible</string>
     <string name="customization">Personalización</string>
     <string name="customization_desc">Personalización de la interfaz</string>
+    <string name="player">Reproductor</string>
+    <string name="player_customization_desc">Personalización del reproductor</string>
     <string name="accent_color">Color de acento</string>
     <string name="color_red">Rojo</string>
     <string name="color_blue">Azul</string>
@@ -295,4 +297,9 @@
     <string name="unknown_info_title">Vídeos sin identificar</string>
     <string name="unknown_info_desc">Estos vídeos no se pudieron asociar automáticamente a una película o serie. Toca aquí para obtener más información.</string>
     <string name="selected">Seleccionado</string>
+    <string name="auto_play_next_episode">Reproducir siguiente episodio automáticamente</string>
+    <string name="auto_play_next_episode_desc">Reproduce automáticamente el siguiente episodio al terminar el actual</string>
+    <string name="auto_play_countdown">Cuenta regresiva</string>
+    <string name="auto_play_countdown_none">Ninguna</string>
+    <string name="next_episode_countdown">Siguiente episodio (%1$dsec)</string>
 </resources>

@@ -22,7 +22,6 @@ import flux.shared.generated.resources.reduce_animations
 import flux.shared.generated.resources.reduce_animations_desc
 import flux.shared.generated.resources.reduce_animations_system_desc
 import flux.shared.generated.resources.seasons_per_row
-import flux.shared.generated.resources.wave_progress
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -109,24 +108,6 @@ fun CustomizationArtworkSection(
             text = stringResource(Res.string.old_blurred_header),
             checked = state.oldBlurredHeader,
             onCheckedChange = { sendIntent(CustomizationIntent.OnOldBlurredHeaderCheck(it)) },
-        )
-
-    }
-
-}
-
-@Composable
-fun CustomizationPlayerSection(
-    state: CustomizationUiState,
-    sendIntent: (CustomizationIntent) -> Unit
-) {
-
-    SettingsSection { _, _ ->
-
-        SettingsSwitch(
-            text = stringResource(Res.string.wave_progress),
-            checked = state.waveProgress,
-            onCheckedChange = { sendIntent(CustomizationIntent.OnWaveProgressCheck(it)) },
         )
 
     }

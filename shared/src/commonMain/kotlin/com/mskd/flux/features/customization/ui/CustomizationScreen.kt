@@ -22,7 +22,6 @@ import com.mskd.flux.features.customization.presentation.CustomizationViewModel
 import com.mskd.flux.features.customization.ui.composables.CornersDialog
 import com.mskd.flux.features.customization.ui.composables.CustomizationArtworkSection
 import com.mskd.flux.features.customization.ui.composables.CustomizationGlobalSection
-import com.mskd.flux.features.customization.ui.composables.CustomizationPlayerSection
 import com.mskd.flux.features.customization.ui.composables.CustomizationThemeSection
 import com.mskd.flux.features.customization.ui.composables.ItemsPerRowDialog
 import com.mskd.flux.ui.Design
@@ -129,11 +128,6 @@ fun CustomizationContent(
             )
 
             CustomizationArtworkSection(
-                state = state,
-                sendIntent = sendIntent
-            )
-
-            CustomizationPlayerSection(
                 state = state,
                 sendIntent = sendIntent
             )

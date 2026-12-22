@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
+import com.mskd.flux.features.player.data.datastore.PlayerDataStoreMigration
 
 val Context.catalogDataStore by preferencesDataStore(
     name = "CatalogDataStore",
@@ -24,6 +25,21 @@ val Context.playbackDataStore by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler(
         produceNewData = { emptyPreferences() }
     )
+)
+
+val Context.playerDataStore by preferencesDataStore(
+    name = "PlayerDataStore",
+    corruptionHandler = ReplaceFileCorruptionHandler(
+        produceNewData = { emptyPreferences() }
+    ),
+    produceMigrations = { context ->
+        listOf(
+            PlayerDataStoreMigration(
+                settingsDataStore = context.settingsDatastore,
+                customizationDataStore = context.customizationDatastore,
+            )
+        )
+    }
 )
 
 val Context.privateFolderDatastore by preferencesDataStore(

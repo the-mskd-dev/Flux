@@ -1,11 +1,11 @@
 package com.mskd.flux.features.player.domain.usecase
 
 import com.mskd.flux.core.model.player.PlayerTrack
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import kotlinx.coroutines.flow.first
 
 class SaveTrackLanguageUseCase(
-    private val settings: SettingsDataStore
+    private val playerDataStore: PlayerDataStore
 ) {
 
     private companion object {
@@ -15,7 +15,7 @@ class SaveTrackLanguageUseCase(
     suspend operator fun invoke(track: PlayerTrack) {
 
         if (track == PlayerTrack.NO_SUBTITLES) {
-            settings.setSubtitlesEnabled(false) // Keep the saved language
+            playerDataStore.setSubtitlesEnabled(false) // Keep the saved language
             return
         }
 
@@ -23,18 +23,18 @@ class SaveTrackLanguageUseCase(
 
         when (track.type) {
             PlayerTrack.Type.SUBTITLES -> {
-                settings.setSubtitlesEnabled(true)
-                settings.setSubtitlesLanguage(language)
+                playerDataStore.setSubtitlesEnabled(true)
+                playerDataStore.setSubtitlesLanguage(language)
             }
-            PlayerTrack.Type.AUDIO -> settings.setAudioLanguage(language)
+            PlayerTrack.Type.AUDIO -> playerDataStore.setAudioLanguage(language)
         }
 
     }
 
-    suspend fun getSubtitlesLanguage(): String = settings.flow.first().subtitlesLanguage
+    suspend fun getSubtitlesLanguage(): String = playerDataStore.flow.first().subtitlesLanguage
 
-    suspend fun subtitlesEnabled(): Boolean = settings.flow.first().subtitlesEnabled
+    suspend fun subtitlesEnabled(): Boolean = playerDataStore.flow.first().subtitlesEnabled
 
-    suspend fun getAudioLanguage(): String = settings.flow.first().audioLanguage
+    suspend fun getAudioLanguage(): String = playerDataStore.flow.first().audioLanguage
 
 }

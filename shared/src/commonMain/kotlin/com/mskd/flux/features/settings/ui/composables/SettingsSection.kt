@@ -26,15 +26,10 @@ import flux.shared.generated.resources.auto_keyboard
 import flux.shared.generated.resources.auto_keyboard_desc
 import flux.shared.generated.resources.blur_spoilers
 import flux.shared.generated.resources.blur_spoilers_desc
-import flux.shared.generated.resources.button_forward
-import flux.shared.generated.resources.button_rewind
 import flux.shared.generated.resources.contact_me
 import flux.shared.generated.resources.contact_me_desc
 import flux.shared.generated.resources.customization
 import flux.shared.generated.resources.customization_desc
-import flux.shared.generated.resources.external_player
-import flux.shared.generated.resources.fast_forward
-import flux.shared.generated.resources.fast_rewind
 import flux.shared.generated.resources.how_to_name_files
 import flux.shared.generated.resources.ic_18_up_rating
 import flux.shared.generated.resources.ic_api
@@ -47,7 +42,6 @@ import flux.shared.generated.resources.ic_language
 import flux.shared.generated.resources.ic_lock
 import flux.shared.generated.resources.ic_mail
 import flux.shared.generated.resources.ic_money
-import flux.shared.generated.resources.ic_pip
 import flux.shared.generated.resources.ic_player
 import flux.shared.generated.resources.ic_playstore
 import flux.shared.generated.resources.ic_social_media
@@ -57,9 +51,10 @@ import flux.shared.generated.resources.ic_version
 import flux.shared.generated.resources.ic_visibility
 import flux.shared.generated.resources.information_language
 import flux.shared.generated.resources.make_a_donation
-import flux.shared.generated.resources.picture_in_picture
 import flux.shared.generated.resources.play_store
 import flux.shared.generated.resources.play_store_desc
+import flux.shared.generated.resources.player
+import flux.shared.generated.resources.player_customization_desc
 import flux.shared.generated.resources.private_folder
 import flux.shared.generated.resources.private_folder_desc
 import flux.shared.generated.resources.private_folder_include_nsfw
@@ -74,7 +69,6 @@ import flux.shared.generated.resources.sync_library
 import flux.shared.generated.resources.sync_library_desc
 import flux.shared.generated.resources.system
 import flux.shared.generated.resources.tmdb_api_token
-import flux.shared.generated.resources.watch_on_external_player
 import flux.shared.generated.resources.x
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -116,6 +110,15 @@ fun SettingsCustomizationSection(
             onClick = { sendIntent(SettingsIntent.OnCustomizationClick) }
         )
 
+        SettingsItem(
+            text = stringResource(Res.string.player),
+            subText = stringResource(Res.string.player_customization_desc),
+            painter = painterResource(Res.drawable.ic_player),
+            iconColor = iconColor,
+            iconBackgroundColor = bgColor,
+            onClick = { sendIntent(SettingsIntent.OnPlayerCustomizationClick) }
+        )
+
         SettingsSwitch(
             text = stringResource(Res.string.auto_keyboard),
             subText = stringResource(Res.string.auto_keyboard_desc),
@@ -144,58 +147,6 @@ fun SettingsCustomizationSection(
             iconColor = iconColor,
             iconBackgroundColor = bgColor,
             onClick = { sendIntent(SettingsIntent.ShowLanguageDialog) }
-        )
-
-    }
-
-}
-
-@Composable
-fun SettingsPlayerSection(
-    state: SettingsUiState,
-    sendIntent: (SettingsIntent) -> Unit
-) {
-
-    SettingsSection(
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
-        iconBackgroundColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = .3f)
-    ) { iconColor, bgColor ->
-
-        SettingsItem(
-            text = stringResource(Res.string.button_rewind),
-            subText = "${state.rewindValue}sec",
-            painter = painterResource(Res.drawable.fast_rewind),
-            iconColor = iconColor,
-            iconBackgroundColor = bgColor,
-            onClick = { sendIntent(SettingsIntent.ShowRewindDialog) }
-        )
-
-        SettingsItem(
-            text = stringResource(Res.string.button_forward),
-            subText = "${state.forwardValue}sec",
-            painter = painterResource(Res.drawable.fast_forward),
-            iconColor = iconColor,
-            iconBackgroundColor = bgColor,
-            onClick = { sendIntent(SettingsIntent.ShowForwardDialog) }
-        )
-
-        SettingsSwitch(
-            text = stringResource(Res.string.external_player),
-            subText = stringResource(Res.string.watch_on_external_player),
-            checked = state.useExternalPlayer,
-            painter = painterResource(Res.drawable.ic_player),
-            iconColor = iconColor,
-            iconBackgroundColor = bgColor,
-            onCheckedChange = { sendIntent(SettingsIntent.OnExternalPlayerCheck(it)) }
-        )
-
-        SettingsSwitch(
-            text = stringResource(Res.string.picture_in_picture),
-            checked = state.pipIsEnabled,
-            painter = painterResource(Res.drawable.ic_pip),
-            iconColor = iconColor,
-            iconBackgroundColor = bgColor,
-            onCheckedChange = { sendIntent(SettingsIntent.OnEnablePipCheck(it)) }
         )
 
     }

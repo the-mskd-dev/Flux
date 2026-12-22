@@ -12,7 +12,6 @@ interface CustomizationDataStore {
 
     suspend fun setColor(color: Int?)
 
-    suspend fun setWaveProgress(waveProgress: Boolean)
     suspend fun setOldBlurredHeader(blurred: Boolean)
 
     suspend fun setItemsPerRow(count: Int)
@@ -24,7 +23,6 @@ interface CustomizationDataStore {
     data class State(
         val uiTheme: UiCommon.THEME = UiCommon.THEME.SYSTEM,
         val color: Int? = null,
-        val waveProgress: Boolean = true,
         val oldBlurredHeader: Boolean = false,
         val itemsPerRow: Int = 3,
         val itemsCorners: Int = 24,

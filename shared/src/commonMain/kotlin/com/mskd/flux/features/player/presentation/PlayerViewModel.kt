@@ -11,6 +11,7 @@ import com.mskd.flux.core.model.player.PlayerTrack.Type
 import com.mskd.flux.features.artwork.domain.usecase.observeArtwork.ObserveArtworkUseCase
 import com.mskd.flux.features.files.domain.usecase.GetSubtitlesUseCase
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
@@ -23,7 +24,6 @@ import com.mskd.flux.features.player.domain.model.currentAt
 import com.mskd.flux.features.player.domain.usecase.GetChaptersUseCase
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
 import com.mskd.flux.features.progress.domain.ProgressTracker
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.ui.text.TextProvider
 import com.mskd.flux.utils.Constants
 import kotlinx.coroutines.Job
@@ -54,7 +54,7 @@ import kotlin.uuid.Uuid
 
 class PlayerViewModel<out T>(
     params: PlayerParams,
-    private val settingsDataStore: SettingsDataStore,
+    private val playerDataStore: PlayerDataStore,
     private val subtitlesDataStore: SubtitlesDataStore,
     private val playerManager: PlayerManager<T>,
     private val observeArtworkUseCase: ObserveArtworkUseCase,
@@ -71,6 +71,7 @@ class PlayerViewModel<out T>(
 
     private var seekResetJob: Job? = null
     private var chaptersJob: Job? = null
+    private var countdownJob: Job? = null
 
     private var wasPlayingBeforeBackground = false
 
@@ -80,6 +81,21 @@ class PlayerViewModel<out T>(
     private val currentSession get() = (session.value as? State.Content<PlayerSession<T>>)?.content
 
     private var nextEpisodeCache: Pair<Long, Episode?>? = null
+    private var canceledForMediaId: Long? = null
+    private var activeNextEpisode: Episode? = null
+    private var countdownRemainingSeconds: Int? = null
+    private var countdownTotalSeconds: Int = 0
+
+    private data class AutoPlayConfig(val enabled: Boolean = true, val countdownSeconds: Int = 10)
+
+    private val autoPlaySettings: StateFlow<AutoPlayConfig> = playerDataStore.flow
+        .map { AutoPlayConfig(enabled = it.autoPlayNextEpisode, countdownSeconds = it.autoPlayCountdown) }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = AutoPlayConfig(),
+        )
 
     //endregion
 
@@ -137,11 +153,11 @@ class PlayerViewModel<out T>(
 
     val session: StateFlow<State<PlayerSession<T>>> = combine(
         mediaState,
-        settingsDataStore.flow,
+        playerDataStore.flow,
         playerManager.flow,
         chapters,
         subtitlesDataStore.flow,
-    ) { mediaState, settings, playerState, chapters, subtitleStyle ->
+    ) { mediaState, playerPrefs, playerState, chapters, subtitleStyle ->
 
         when {
             mediaState is State.Error -> State.Error()
@@ -154,8 +170,8 @@ class PlayerViewModel<out T>(
                 PlayerSession(
                     media = mediaState.content,
                     player = playerState.player,
-                    playerRewind = settings.playerRewindValue,
-                    playerForward = settings.playerForwardValue,
+                    playerRewind = playerPrefs.rewindValue,
+                    playerForward = playerPrefs.forwardValue,
                     duration = playerState.duration,
                     tracks = listOf(PlayerTrack.NO_SUBTITLES) + playerState.tracks,
                     selectedAudio = playerState.selectedAudio,
@@ -225,6 +241,31 @@ class PlayerViewModel<out T>(
                     processIntent(intent)
                 }
             }
+
+            // Keep active Next Episode countdown in sync with settings, play/pause, Settings sheet, and PiP
+            launch {
+                combine(
+                    autoPlaySettings,
+                    isPlaying,
+                    _interface.map { it.isInPip to it.settingsSheet }.distinctUntilChanged(),
+                ) { _, _, _ -> }
+                    .collect {
+                        if (activeNextEpisode != null) {
+                            syncCountdownOverlay()
+                        }
+                    }
+            }
+
+            // Auto-play at STATE_ENDED when playing and not canceled
+            launch {
+                playerManager.flow
+                    .filterIsInstance<PlayerManager.State.Ready<T>>()
+                    .map { it.isEnded && it.isPlaying }
+                    .distinctUntilChanged()
+                    .collect { endedWhilePlaying ->
+                        if (endedWhilePlaying) onPlaybackEnded()
+                    }
+            }
         }
 
     }
@@ -268,6 +309,7 @@ class PlayerViewModel<out T>(
             is PlayerIntent.SetPlaybackSpeed -> playerManager.setPlaybackSpeed(speed = intent.speed)
             is PlayerIntent.OnVolumeChange -> onVolumeChange(delta = intent.delta)
             is PlayerIntent.OnChapterButtonTap -> onChapterButtonTap(button = intent.button)
+            PlayerIntent.CancelNextEpisodeCountdown -> cancelNextEpisodeCountdown()
             PlayerIntent.StartBoostSpeed -> startBoostSpeed()
             PlayerIntent.EndBoostSpeed -> endBoostSpeed()
             is PlayerIntent.ChangeSubtitleDelay -> changeSubtitleDelay(deltaMs = intent.deltaMs)
@@ -283,6 +325,10 @@ class PlayerViewModel<out T>(
     }
 
     private suspend fun playMedia(media: Media) {
+        if (canceledForMediaId != null && canceledForMediaId != media.mediaId) {
+            canceledForMediaId = null
+        }
+        resetCountdown()
         chaptersJob?.cancel()
         chapters.value = emptyList()
         chaptersJob = viewModelScope.launch {
@@ -386,7 +432,10 @@ class PlayerViewModel<out T>(
 
         val chapterButton = when {
             // If it's intro or opening
-            currentChapter?.type == VideoChapterType.OPENING -> ChapterButton.Skip(chapter = currentChapter)
+            currentChapter?.type == VideoChapterType.OPENING -> {
+                resetCountdown()
+                ChapterButton.Skip(chapter = currentChapter)
+            }
 
             // If it's ending, and there's a next chapter
             currentChapter?.type == VideoChapterType.ENDING -> {
@@ -395,6 +444,7 @@ class PlayerViewModel<out T>(
 
                 // If there's a chapter after
                 if (currentChapter.index != lastChapterIndex) {
+                    resetCountdown()
                     ChapterButton.Skip(chapter = currentChapter)
                 } else {
                     nextEpisodeButton()
@@ -402,10 +452,13 @@ class PlayerViewModel<out T>(
 
             }
 
-            // If the media is ended
-            progress >= duration.minus(15.seconds.inWholeMilliseconds) -> nextEpisodeButton()
+            // Near the end of a known-duration media
+            duration > 0L && progress >= duration.minus(15.seconds.inWholeMilliseconds) -> nextEpisodeButton()
 
-            else -> null
+            else -> {
+                resetCountdown()
+                null
+            }
         }
 
         // One update, so that observers see the Chapter and the button change together
@@ -413,14 +466,135 @@ class PlayerViewModel<out T>(
 
     }
 
-    /** The button to the Next Episode, or the one already showing when there is none. */
+    /** The button to the Next Episode, or null when there is none or the user canceled it for this Episode. */
     private suspend fun nextEpisodeButton(): ChapterButton? {
 
         val media = currentSession?.media ?: return _overlays.value.chapterButton
-        val nextEpisode = nextEpisodeOf(media) ?: return _overlays.value.chapterButton
+        if (canceledForMediaId == media.mediaId) {
+            resetCountdown()
+            return null
+        }
+        val nextEpisode = nextEpisodeOf(media) ?: run {
+            resetCountdown()
+            return null
+        }
 
-        return ChapterButton.NextEpisode(nextEpisode = nextEpisode)
+        activeNextEpisode = nextEpisode
+        return ChapterButton.NextEpisode(
+            nextEpisode = nextEpisode,
+            countdown = buildCountdownState(),
+        )
 
+    }
+
+    private fun isCountdownPaused(): Boolean =
+        !isPlaying.value || _interface.value.settingsSheet != null
+
+    private fun cancelCountdownJob() {
+        countdownJob?.cancel()
+        countdownJob = null
+    }
+
+    private fun buildCountdownState(): NextEpisodeCountdown? {
+        if (activeNextEpisode == null) {
+            cancelCountdownJob()
+            return null
+        }
+
+        val config = autoPlaySettings.value
+        if (!config.enabled || config.countdownSeconds <= 0) {
+            cancelCountdownJob()
+            countdownRemainingSeconds = null
+            countdownTotalSeconds = 0
+            return null
+        }
+
+        if (_interface.value.isInPip) {
+            cancelCountdownJob()
+            return null
+        }
+
+        if (countdownRemainingSeconds == null || countdownTotalSeconds != config.countdownSeconds) {
+            countdownTotalSeconds = config.countdownSeconds
+            countdownRemainingSeconds = config.countdownSeconds
+        }
+
+        val paused = isCountdownPaused()
+        if (paused) {
+            cancelCountdownJob()
+        } else if (countdownJob?.isActive != true) {
+            startCountdownJob()
+        }
+
+        val remaining = countdownRemainingSeconds ?: return null
+        return NextEpisodeCountdown(
+            remainingSeconds = remaining,
+            totalSeconds = countdownTotalSeconds,
+            isPaused = paused,
+        )
+    }
+
+    private fun startCountdownJob() {
+        cancelCountdownJob()
+        countdownJob = viewModelScope.launch {
+            while (true) {
+                delay(1.seconds)
+                val nextRemaining = (countdownRemainingSeconds ?: break) - 1
+                if (nextRemaining <= 0) {
+                    val target = activeNextEpisode ?: break
+                    countdownJob = null
+                    moveToNextEpisode(nextEpisode = target, forceWatched = true)
+                    break
+                }
+                countdownRemainingSeconds = nextRemaining
+                val target = activeNextEpisode ?: break
+                publishCountdownOverlay(
+                    target = target,
+                    countdown = NextEpisodeCountdown(
+                        remainingSeconds = nextRemaining,
+                        totalSeconds = countdownTotalSeconds,
+                        isPaused = isCountdownPaused(),
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun publishCountdownOverlay(target: Episode, countdown: NextEpisodeCountdown?) {
+        _overlays.update {
+            it.copy(
+                chapterButton = ChapterButton.NextEpisode(
+                    nextEpisode = target,
+                    countdown = countdown,
+                )
+            )
+        }
+    }
+
+    private fun syncCountdownOverlay() {
+        val target = activeNextEpisode ?: return
+        publishCountdownOverlay(target = target, countdown = buildCountdownState())
+    }
+
+    private fun resetCountdown() {
+        cancelCountdownJob()
+        activeNextEpisode = null
+        countdownRemainingSeconds = null
+        countdownTotalSeconds = 0
+    }
+
+    private fun cancelNextEpisodeCountdown() {
+        canceledForMediaId = currentSession?.media?.mediaId ?: mediaId.value
+        resetCountdown()
+        _overlays.update { it.copy(chapterButton = null) }
+    }
+
+    private suspend fun onPlaybackEnded() {
+        if (!autoPlaySettings.value.enabled) return
+        val media = currentSession?.media ?: return
+        if (canceledForMediaId == media.mediaId) return
+        val nextEpisode = nextEpisodeOf(media) ?: return
+        moveToNextEpisode(nextEpisode = nextEpisode, forceWatched = true)
     }
 
     // Next episode lookup, cached for the current media (null result included)
@@ -469,6 +643,8 @@ class PlayerViewModel<out T>(
     /** Saves the current Media, then switches to [nextEpisode]. */
     private suspend fun moveToNextEpisode(nextEpisode: Episode, forceWatched: Boolean) {
 
+        resetCountdown()
+        canceledForMediaId = null
         saveTime(forceWatched = forceWatched)
         chaptersJob?.cancel()
         chapters.value = emptyList()

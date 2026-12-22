@@ -74,9 +74,19 @@ sealed class SettingsSheet {
     data object MediaInfo : SettingsSheet()
 }
 
+@Immutable
+data class NextEpisodeCountdown(
+    val remainingSeconds: Int,
+    val totalSeconds: Int,
+    val isPaused: Boolean = false,
+)
+
 sealed interface ChapterButton {
     data class Skip(val chapter: VideoChapter) : ChapterButton
-    data class NextEpisode(val nextEpisode: Episode) : ChapterButton
+    data class NextEpisode(
+        val nextEpisode: Episode,
+        val countdown: NextEpisodeCountdown? = null,
+    ) : ChapterButton
 }
 
 sealed class PlayerIntent {
@@ -101,6 +111,7 @@ sealed class PlayerIntent {
     data object ResetSubtitleStyle : PlayerIntent()
 
     data class OnChapterButtonTap(val button: ChapterButton?) : PlayerIntent()
+    data object CancelNextEpisodeCountdown : PlayerIntent()
     data class OnVolumeChange(val delta: Float) : PlayerIntent()
     data object GoToBackground : PlayerIntent()
     data object GoToForeground : PlayerIntent()

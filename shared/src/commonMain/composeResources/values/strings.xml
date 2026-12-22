@@ -145,6 +145,8 @@
     <string name="no_summary">No summary available</string>
     <string name="customization">Customization</string>
     <string name="customization_desc">Interface customization</string>
+    <string name="player">Player</string>
+    <string name="player_customization_desc">Player customization</string>
     <string name="accent_color">Accent color</string>
     <string name="color_red">Red</string>
     <string name="color_blue">Blue</string>
@@ -317,4 +319,9 @@
     <string name="unknown_info_title">Unmatched videos</string>
     <string name="unknown_info_desc">These videos could not be automatically matched to a movie or TV show. Tap here for more information.</string>
     <string name="selected">Selected</string>
+    <string name="auto_play_next_episode">Auto-play next episode</string>
+    <string name="auto_play_next_episode_desc">Automatically play the next episode when the current one ends</string>
+    <string name="auto_play_countdown">Auto-play countdown</string>
+    <string name="auto_play_countdown_none">None</string>
+    <string name="next_episode_countdown">Next episode (%1$dsec)</string>
 </resources>

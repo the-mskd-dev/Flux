@@ -19,20 +19,8 @@ enum class Language(val code: String, val region: String) {
 
     companion object {
 
-        fun fromCode(code: String) : Language = when(code) {
-            "fr" -> FRENCH
-            "ko" -> KOREAN
-            "ja" -> JAPANESE
-            "de" -> GERMAN
-            "it" -> ITALIAN
-            "es" -> SPANISH
-            "pt" -> PORTUGUESE
-            "nl" -> DUTCH
-            "ar" -> ARABIC
-            "zh" -> CHINESE
-            "tr" -> TURKISH
-            else -> ENGLISH
-        }
+        fun fromCode(code: String): Language =
+            entries.firstOrNull { it.code == code } ?: ENGLISH
 
     }
 

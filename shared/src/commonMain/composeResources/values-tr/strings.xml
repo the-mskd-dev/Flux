@@ -33,7 +33,7 @@
     <string name="welcome">Flux’a hoş geldiniz</string>
     <string name="welcome_description">Sıradan dosya yöneticilerine veda edin ve tüm filmleriniz, dizileriniz ve animeleriniz için modern, kesintisiz bir izleme deneyiminin tadını çıkarın!</string>
     <string-array name="welcome_features">
-        <item>TMDB kullanılarak kapak resimlerini, özetleri ve ayrıntıları otomatik olarak alınır</item>
+        <item>TMDB kullanılarak kapak resimleri, özetler ve ayrıntılar otomatik olarak alınır</item>
         <item>Yerleşik oynatıcıyı ya da en sevdiğiniz harici oynatıcıyı kullanabilirsiniz</item>
         <item>Cihazınıza uyum sağlayan, etkileyici, modern ve dinamik bir görünüm</item>
     </string-array>
@@ -42,12 +42,6 @@
         <item>Oynatıcınızı seçin</item>
         <item>Etkileyici Materyal 3</item>
     </string-array>
-    <string name="setup_sources_default_title">Varsayılan</string>
-    <string name="setup_sources_default_desc">%1$s ve %2$s klasörleri varsayılan dosya kaynakları olarak kullanılıyor. İsterseniz daha sonra yeni klasörler ekleyebilirsiniz.</string>
-    <string name="setup_sources_custom_title">Özel</string>
-    <string name="setup_sources_custom_desc">Kaynak klasörlerinizi doğrudan seçin</string>
-    <string name="setup_sources_title">Videolarınıza erişin</string>
-    <string name="setup_sources_desc">Videolarınızı görüntülemek ve oynatmak için Flux’un cihazınızdaki dosyalara erişmesi gerekir. Ancak, kaynakları siz seçtiğiniz için verileriniz üzerinde kontrol sahibi olmaya devam edersiniz. \nAyrıca, hiçbir kişisel veri toplamıyoruz veya paylaşmıyoruz.</string>
     <string name="empty_catalog">Kütüphaneniz boş</string>
     <string name="empty_catalog_desc">Başlamadan önce video dosyalarınızın doğru şekilde adlandırıldığından emin olun. Bu sayede uygulama, dosyaları otomatik olarak düzenleyebilir.</string>
     <string name="refresh">Yenile</string>
@@ -124,6 +118,8 @@
     <string name="no_summary">Özet mevcut değil</string>
     <string name="customization">Özelleştirme</string>
     <string name="customization_desc">Arayüz özelleştirme</string>
+    <string name="player">Oynatıcı</string>
+    <string name="player_customization_desc">Oynatıcı özelleştirme</string>
     <string name="accent_color">Vurgu rengi</string>
     <string name="color_red">Kırmızı</string>
     <string name="color_blue">Mavi</string>
@@ -142,7 +138,6 @@
     </plurals>
     <string name="read_more">Daha fazla</string>
     <string name="read_less">Daha az</string>
-    <string name="large_episode_image">Bölümler için büyük resim</string>
     <string name="items_per_row">Satır başına öğe</string>
     <string name="items_per_row_desc">Satır başına öğe sayısı (ana sayfa ve arama için)</string>
     <string name="seasons_per_row">Satır başına sezon</string>
@@ -192,10 +187,10 @@
     <string name="continue_watching">İzlemeye devam et</string>
     <string name="show_details">Ayrıntıları göster</string>
     <string name="private_folder">Özel klasör</string>
-    <string name="private_folder_desc">Medya görsellerini bir PIN kodu ile koruyun</string>
-    <string name="private_folder_include_nsfw">NSFW görselleri dahil et</string>
-    <string name="private_folder_include_nsfw_desc">NSFW görselleri özel klasöre otomatik olarak ekle</string>
-    <string name="private_folder_empty">Özel klasörünüz boş.\nKatalogdaki bir görsele uzun basarak onu ekleyebilirsiniz</string>
+    <string name="private_folder_desc">İçerikleri bir PIN kodu ile koruyun</string>
+    <string name="private_folder_include_nsfw">NSFW içerikleri dahil et</string>
+    <string name="private_folder_include_nsfw_desc">NSFW içerikleri özel klasöre otomatik olarak ekle</string>
+    <string name="private_folder_empty">Özel klasörünüz boş.\nKatalogdaki bir içeriğe uzun basarak onu ekleyebilirsiniz</string>
     <string name="add_to_private_folder">Özel klasöre ekle</string>
     <string name="removed_from_private_folder">Özel klasörden kaldırıldı</string>
     <string name="remove_from_private_folder">Özel klasörden kaldır</string>
@@ -204,7 +199,7 @@
     <string name="pin_create_title">PIN kodu oluştur</string>
     <string name="pin_create_subtitle">Özel klasörünüzü korumak için 4 haneli bir şifre seçin</string>
     <string name="pin_disable_title">Özel klasörü devre dışı bırak</string>
-    <string name="pin_disable_subtitle">Özel klasörü devre dışı brakmak için PIN kodunuzu girin</string>
+    <string name="pin_disable_subtitle">Özel klasörü devre dışı bırakmak için PIN kodunuzu girin</string>
     <string name="pin_change_title">PIN kodunu değiştir</string>
     <string name="pin_change_desc">Mevcut PIN kodunuzu değiştirin</string>
     <string name="pin_change_old">Mevcut kod</string>
@@ -273,7 +268,7 @@
     <string name="identification_current">Mevcut</string>
     <string name="identification_no_result">Sonuç yok</string>
     <string name="identification_search_failed">TMDB’de arama yapılamadı</string>
-    <string name="identification_failed">Bu görselin verileri alınamadı. Lütfen tekrar deneyin.</string>
+    <string name="identification_failed">Bu içeriğin verileri alınamadı. Lütfen tekrar deneyin.</string>
     <string name="play_store">Play Store</string>
     <string name="play_store_desc">Geliştirmeye destek olun</string>
     <string name="play_store_promo_thanks_intro">Herkese merhaba! Flux’un artık Play Store’da mevcut olduğunu duyurmaktan büyük heyecan duyuyorum!</string>
@@ -297,4 +292,9 @@
     <string name="reduce_animations_desc">Sıçrama efektlerini kapat</string>
     <string name="reduce_animations_system_desc">Sistem ayarları tarafından etkinleştirildi</string>
     <string name="setup_sources_privacy">Hiçbir kişisel veri toplanmaz veya paylaşılmaz</string>
+    <string name="auto_play_next_episode">Sonraki bölümü otomatik oynat</string>
+    <string name="auto_play_next_episode_desc">Mevcut bölüm bittiğinde sonraki bölümü otomatik olarak oynat</string>
+    <string name="auto_play_countdown">Otomatik oynatma geri sayımı</string>
+    <string name="auto_play_countdown_none">Yok</string>
+    <string name="next_episode_countdown">Sonraki bölüm (%1$dsn)</string>
 </resources>

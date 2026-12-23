@@ -6,6 +6,7 @@ import com.mskd.flux.utils.Constants
 import kotlinx.datetime.LocalDate
 
 fun String.parseTMDBDate() : LocalDate? {
+    if (isBlank()) return null
 
     return try {
         LocalDate.parse(this)

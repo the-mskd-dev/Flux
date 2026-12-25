@@ -27,7 +27,7 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
 ### Specialist agents & delivery
 
-- Role blueprints live in `.agents/agents/` (`scoper`, `kmp-architect`, `compose-designer`, `reviewer`, `cleaner`, `doc-writer`), mirrored in `.claude/agents/`.
+- Role blueprints live in `.agents/agents/` (`scoper`, `kmp-architect`, `compose-designer`, `reviewer`, `cleaner`, `doc-writer`, `git-writer`), mirrored in `.claude/agents/`.
 - For classic spec delivery or `/swarm` role/model-tier guidance, use `.agents/skills/spec-delivery/SKILL.md`.
 - `/swarm` keeps its native dynamic parallel workflow and treats `.agents/agents/*.md` as optional role blueprints referenced in worker briefs.
 

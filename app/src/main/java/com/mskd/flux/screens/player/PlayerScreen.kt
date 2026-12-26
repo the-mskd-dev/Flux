@@ -1,10 +1,9 @@
 package com.mskd.flux.screens.player
 
-import android.content.res.Configuration
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,8 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,7 +36,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -53,6 +49,7 @@ import androidx.media3.ui.compose.ContentFrame
 import com.mskd.flux.core.model.core.State
 import com.mskd.flux.core.model.enums.Side
 import com.mskd.flux.features.player.domain.model.PlayerParams
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.presentation.AmbientOverlay
 import com.mskd.flux.features.player.presentation.PlayerIntent
@@ -61,10 +58,11 @@ import com.mskd.flux.features.player.presentation.PlayerOverlays
 import com.mskd.flux.features.player.presentation.PlayerSession
 import com.mskd.flux.features.player.presentation.PlayerViewModel
 import com.mskd.flux.features.player.presentation.WindowStateHolder
+import com.mskd.flux.features.player.presentation.calculatePlayerScale
 import com.mskd.flux.features.player.presentation.displayAspectRatio
-import com.mskd.flux.features.player.presentation.rememberPlayerScaleEffects
 import com.mskd.flux.features.player.presentation.rememberWindowStateHolder
-import com.mskd.flux.features.player.ui.PlayerSubtitles
+import com.mskd.flux.features.player.ui.PlayerBitmapSubtitles
+import com.mskd.flux.features.player.ui.PlayerTextSubtitles
 import com.mskd.flux.screens.player.composables.PlayerSideEffects
 import com.mskd.flux.screens.player.composables.collectSelectedAsState
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerAmbientOverlay
@@ -195,8 +193,7 @@ fun PlayerContent(
 ) {
 
     val infoWindow = LocalWindowInfo.current
-    val configuration = LocalConfiguration.current
-    val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+    val isInPip by interfaceState.collectSelectedAsState { it.isInPip }
 
     var currentVideoSize by remember { mutableStateOf(session.player.videoSize) }
 
@@ -214,31 +211,40 @@ fun PlayerContent(
         onDispose { session.player.removeListener(listener) }
     }
 
-    val scaleState = rememberPlayerScaleEffects(
-        videoSize = currentVideoSize,
-        containerSize = infoWindow.containerSize,
-        isPortrait = isPortrait
-    )
+    val effectiveFormat = if (isInPip) ScreenFormat.FIT else session.screenFormat
+    val targetScale = remember(currentVideoSize, infoWindow.containerSize, effectiveFormat, isInPip) {
+        calculatePlayerScale(
+            videoSize = currentVideoSize,
+            containerSize = infoWindow.containerSize,
+            screenFormat = effectiveFormat,
+            isInPip = isInPip,
+        )
+    }
+    val animatedScaleX = remember { Animatable(targetScale.scaleX) }
+    val animatedScaleY = remember { Animatable(targetScale.scaleY) }
+    var lastScreenFormat by remember { mutableStateOf(session.screenFormat) }
+    var lastWasInPip by remember { mutableStateOf(isInPip) }
 
-    val animatedScale = animateFloatAsState(
-        targetValue = scaleState.targetScale,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "Player full screen animation"
-    )
+    LaunchedEffect(targetScale, session.screenFormat, isInPip) {
+        val formatChangedByUser = session.screenFormat != lastScreenFormat && !isInPip && !lastWasInPip
+        lastScreenFormat = session.screenFormat
+        lastWasInPip = isInPip
 
-    val stateTransform = rememberTransformableState { _, zoomChange, _, _ ->
-        when {
-            zoomChange < 1f -> scaleState.toggleFill(false)
-            zoomChange > 1f -> scaleState.toggleFill(true)
+        if (formatChangedByUser) {
+            val spec = spring<Float>(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+            launch { animatedScaleX.animateTo(targetScale.scaleX, spec) }
+            launch { animatedScaleY.animateTo(targetScale.scaleY, spec) }
+        } else {
+            animatedScaleX.snapTo(targetScale.scaleX)
+            animatedScaleY.snapTo(targetScale.scaleY)
         }
     }
 
     val currentSendIntent by rememberUpdatedState(sendIntent)
     val currentWindowStateHolder by rememberUpdatedState(windowStateHolder)
-    val isInPip by interfaceState.collectSelectedAsState { it.isInPip }
     val seekOverlay by overlays.collectSelectedAsState { it.seekOverlay }
     val isBoosting by overlays.collectSelectedAsState { it.isBoosting }
 
@@ -263,13 +269,6 @@ fun PlayerContent(
 
     val currentShowAmbient by rememberUpdatedState(showAmbient)
 
-    // A pinch zoom that starts during a boost ends it
-    LaunchedEffect(stateTransform) {
-        snapshotFlow { stateTransform.isTransformInProgress }.collect {
-            if (it) currentSendIntent(PlayerIntent.EndBoostSpeed)
-        }
-    }
-
     LaunchedEffect(volume) {
         volume.collect { showAmbient(AmbientOverlay.Type.VOLUME, it) }
     }
@@ -280,7 +279,6 @@ fun PlayerContent(
             .focusable()
             .fillMaxSize()
             .background(Color.Black)
-            .transformable(state = stateTransform)
             .onKeyEvent { keyEvent ->
 
                 if (keyEvent.type != KeyEventType.KeyDown) return@onKeyEvent false
@@ -323,8 +321,7 @@ fun PlayerContent(
                         }
                     },
                     onLongPress = {
-                        // Not on top of a pinch zoom
-                        if (!stateTransform.isTransformInProgress) currentSendIntent(PlayerIntent.StartBoostSpeed)
+                        currentSendIntent(PlayerIntent.StartBoostSpeed)
                     },
                     onTap = { offset ->
                         val edgeMargin = 32.dp.toPx()
@@ -388,28 +385,37 @@ fun PlayerContent(
                     )
                 }
             },
-        constraintSet = playerConstraintSet(videoSize = currentVideoSize)
+        constraintSet = playerConstraintSet(
+            videoSize = currentVideoSize,
+            textSubtitlesFillParent = effectiveFormat != ScreenFormat.FIT,
+        )
     ) {
 
         ContentFrame(
             modifier = Modifier
                 .layoutId("player")
                 .graphicsLayer {
-                    val scale = animatedScale.value
-                    scaleX = scale
-                    scaleY = scale
+                    scaleX = animatedScaleX.value
+                    scaleY = animatedScaleY.value
                 },
             player = session.player
         )
 
         if (!isInPip) {
 
-            // Bitmap cues zoom with the picture, text cues stay readable inside the screen
-            PlayerSubtitles(
-                modifier = Modifier.layoutId("subtitles"),
+            // Bitmap cues follow the video's (scaleX, scaleY) around the fitted box so authored signs stay aligned
+            PlayerBitmapSubtitles(
+                modifier = Modifier.layoutId("bitmapSubtitles"),
+                cues = subtitles,
+                scaleX = { animatedScaleX.value },
+                scaleY = { animatedScaleY.value },
+            )
+
+            // Text cues stay unscaled inside the visible video area (fitted box in Fit, full screen in Crop/Stretch)
+            PlayerTextSubtitles(
+                modifier = Modifier.layoutId("textSubtitles"),
                 cues = subtitles,
                 subtitleStyle = session.subtitleStyle,
-                bitmapScale = { animatedScale.value }
             )
 
             PlayerInterface(
@@ -453,15 +459,19 @@ fun PlayerContent(
 
 @OptIn(UnstableApi::class)
 @Composable
-fun playerConstraintSet(videoSize: VideoSize) = remember( videoSize) {
+fun playerConstraintSet(
+    videoSize: VideoSize,
+    textSubtitlesFillParent: Boolean,
+) = remember(videoSize, textSubtitlesFillParent) {
     ConstraintSet {
 
         // Same ratio ContentFrame fits the picture to (non-square pixels included), so the box is the picture
         val playerRatio = videoSize.displayAspectRatio?.let { "$it:1" } ?: "16:9"
 
-        val (player, subtitles, playerInterface, leftSeekOverlay, rightSeekOverlay, ambientOverlay, boostPill) = createRefsFor(
+        val (player, bitmapSubtitles, textSubtitles, playerInterface, leftSeekOverlay, rightSeekOverlay, ambientOverlay, boostPill) = createRefsFor(
             "player",
-            "subtitles",
+            "bitmapSubtitles",
+            "textSubtitles",
             "playerInterface",
             "leftSeekOverlay",
             "rightSeekOverlay",
@@ -481,12 +491,23 @@ fun playerConstraintSet(videoSize: VideoSize) = remember( videoSize) {
             height = Dimension.ratio(playerRatio)
         }
 
-        // Same box as the player (the fitted picture): cues are fractions of the video frame
-        constrain(subtitles) {
+        // Same box as the player (the fitted picture): bitmap cues scale with the video frame
+        constrain(bitmapSubtitles) {
             top.linkTo(player.top)
             start.linkTo(player.start)
             end.linkTo(player.end)
             bottom.linkTo(player.bottom)
+            width = Dimension.fillToConstraints
+            height = Dimension.fillToConstraints
+        }
+
+        // Visible video bounds: fitted box in Fit mode, full viewport in Crop and Stretch modes
+        constrain(textSubtitles) {
+            val textTarget = if (textSubtitlesFillParent) parent else player
+            top.linkTo(textTarget.top)
+            start.linkTo(textTarget.start)
+            end.linkTo(textTarget.end)
+            bottom.linkTo(textTarget.bottom)
             width = Dimension.fillToConstraints
             height = Dimension.fillToConstraints
         }

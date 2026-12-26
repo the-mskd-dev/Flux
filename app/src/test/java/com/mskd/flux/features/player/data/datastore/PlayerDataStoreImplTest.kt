@@ -8,6 +8,7 @@ import app.cash.turbine.test
 import com.mskd.flux.core.datastore.InMemoryPreferencesDataStore
 import com.mskd.flux.core.model.language.Language
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.Flow
@@ -67,6 +68,12 @@ class PlayerDataStoreImplTest : FunSpec({
             playerDataStore.setWaveProgress(false)
             awaitItem().waveProgress shouldBe false
 
+            playerDataStore.setScreenFormat(ScreenFormat.CROP)
+            awaitItem().screenFormat shouldBe ScreenFormat.CROP
+
+            playerDataStore.setScreenFormat(ScreenFormat.STRETCH)
+            awaitItem().screenFormat shouldBe ScreenFormat.STRETCH
+
             cancelAndConsumeRemainingEvents()
         }
     }
@@ -87,6 +94,16 @@ class PlayerDataStoreImplTest : FunSpec({
         val store = PlayerDataStoreImpl(playerDataStore = failingDataStore)
 
         store.flow.first() shouldBe PlayerDataStore.State()
+    }
+
+    test("unknown stored screen_format falls back to FIT") {
+        preferencesDataStore.updateData { prefs ->
+            prefs.toMutablePreferences().apply {
+                this[PlayerDataStoreImpl.Keys.SCREEN_FORMAT] = "INVALID_FORMAT"
+            }
+        }
+
+        playerDataStore.flow.first().screenFormat shouldBe ScreenFormat.FIT
     }
 
 })

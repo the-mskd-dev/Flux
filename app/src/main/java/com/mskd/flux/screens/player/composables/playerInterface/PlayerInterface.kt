@@ -130,6 +130,12 @@ fun PlayerInterface(
                 sendIntent = sendIntent
             )
 
+            PlayerScreenFormatButton(
+                modifier = Modifier.layoutId("screenFormat"),
+                enabled = isActive,
+                sendIntent = sendIntent
+            )
+
             // Never set scaleX/scaleY to 0f: a singular matrix caches Float.NaN in Compose's
             // GraphicsLayerOwnerLayer.inverseMatrixCache, which is not cleared on returning to 1f (identity),
             // breaking hit-testing on first appearance. Clip to an empty outline at alpha 0f instead.
@@ -201,11 +207,12 @@ fun PlayerInterface(
 
 val PlayerInterfaceConstraintSet = ConstraintSet {
 
-    val (topBar, controlButtons, seekBar, settings, nextEpisode) = createRefsFor(
+    val (topBar, controlButtons, seekBar, settings, screenFormat, nextEpisode) = createRefsFor(
         "topBar",
         "controlButtons",
         "seekBar",
         "settings",
+        "screenFormat",
         "nextEpisode"
     )
 
@@ -226,6 +233,11 @@ val PlayerInterfaceConstraintSet = ConstraintSet {
     constrain(settings) {
         top.linkTo(topBar.top)
         bottom.linkTo(topBar.bottom)
+        end.linkTo(parent.end)
+    }
+
+    constrain(screenFormat) {
+        top.linkTo(settings.bottom, Design.Space.small)
         end.linkTo(parent.end)
     }
 

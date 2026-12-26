@@ -59,14 +59,15 @@ private data class SubtitleLayers(
 )
 
 /**
- * Subtitles over the video frame: the caller sizes this box to the fitted (unzoomed) picture rectangle.
+ * Subtitles over the video frame: the caller sizes this box to the fitted (unscaled) picture rectangle.
  *
  * Renders three layers: rasterized bitmap cues at authored normalized bounds, explicitly positioned
  * text cues at authored coordinates, and a centred bottom column stacking all unpositioned plain
  * and inline-styled text cues so simultaneous lines never overlap.
  *
- * Only the bitmap layer follows [bitmapScale], the zoom applied around the centre of the picture,
- * so authored signs stay locked to it; text stays unzoomed so it is never cropped off-screen.
+ * Only the bitmap layer follows [bitmapScaleX] and [bitmapScaleY] around the centre of the
+ * picture, so authored signs stay locked to it in both Crop and Stretch modes; text stays unscaled
+ * so it is never distorted or cropped off-screen.
  */
 @Composable
 fun PlayerSubtitles(
@@ -74,10 +75,64 @@ fun PlayerSubtitles(
     modifier: Modifier = Modifier,
     subtitleStyle: SubtitleStyle = SubtitleStyle(),
     minBaseFontSizeDp: Float = SubtitleStyle.DEFAULT_MIN_BASE_FONT_SIZE_DP,
-    bitmapScale: () -> Float = { 1f },
+    bitmapScaleX: () -> Float = { 1f },
+    bitmapScaleY: () -> Float = { 1f },
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        PlayerBitmapSubtitles(
+            cues = cues,
+            scaleX = bitmapScaleX,
+            scaleY = bitmapScaleY,
+        )
+
+        PlayerTextSubtitles(
+            cues = cues,
+            subtitleStyle = subtitleStyle,
+            minBaseFontSizeDp = minBaseFontSizeDp,
+        )
+    }
+}
+
+/**
+ * Rasterized bitmap subtitle layer scaled by [scaleX] and [scaleY] around the centre of the box.
+ */
+@Composable
+fun PlayerBitmapSubtitles(
+    cues: () -> List<SubtitleCue>,
+    modifier: Modifier = Modifier,
+    scaleX: () -> Float = { 1f },
+    scaleY: () -> Float = { 1f },
 ) {
     val current = cues()
-    val layers = remember(current) { current.partitionIntoLayers() }
+    val bitmaps = remember(current) { current.filter { it.bitmap?.hasValidDimensions == true } }
+
+    if (bitmaps.isNotEmpty()) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                // Read in the layer block: a format animation redraws without recomposing
+                .graphicsLayer {
+                    this.scaleX = scaleX()
+                    this.scaleY = scaleY()
+                }
+        ) {
+            bitmaps.forEach { BitmapCue(cue = it) }
+        }
+    }
+}
+
+/**
+ * Unscaled text subtitle layer (positioned and bottom-stacked cues) fitted to its container bounds.
+ */
+@Composable
+fun PlayerTextSubtitles(
+    cues: () -> List<SubtitleCue>,
+    modifier: Modifier = Modifier,
+    subtitleStyle: SubtitleStyle = SubtitleStyle(),
+    minBaseFontSizeDp: Float = SubtitleStyle.DEFAULT_MIN_BASE_FONT_SIZE_DP,
+) {
+    val current = cues()
+    val layers = remember(current) { current.partitionTextLayers() }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val fontSizeDp = SubtitleStyle.resolveFontSizeDp(
@@ -87,21 +142,6 @@ fun PlayerSubtitles(
         )
         val fontSize = with(LocalDensity.current) { fontSizeDp.dp.toSp() }
         val edgePadding = (maxHeight * 0.06f).coerceIn(Design.Space.small, Design.Space.large)
-
-        if (layers.bitmaps.isNotEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    // Read in the layer block: a zoom animation redraws without recomposing
-                    .graphicsLayer {
-                        val scale = bitmapScale()
-                        scaleX = scale
-                        scaleY = scale
-                    }
-            ) {
-                layers.bitmaps.forEach { BitmapCue(cue = it) }
-            }
-        }
 
         if (layers.positionedText.isNotEmpty()) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -141,14 +181,13 @@ fun PlayerSubtitles(
     }
 }
 
-private fun List<SubtitleCue>.partitionIntoLayers(): SubtitleLayers {
-    val bitmaps = mutableListOf<SubtitleCue>()
+private fun List<SubtitleCue>.partitionTextLayers(): SubtitleLayers {
     val positionedText = mutableListOf<SubtitleCue>()
     val bottomText = mutableListOf<SubtitleCue>()
 
     for (cue in this) {
         when {
-            cue.bitmap != null -> if (cue.bitmap.hasValidDimensions) bitmaps += cue
+            cue.bitmap != null -> Unit
             cue.text.isNullOrBlank() -> Unit
             cue.isPositioned -> positionedText += cue
             else -> bottomText += cue
@@ -156,7 +195,7 @@ private fun List<SubtitleCue>.partitionIntoLayers(): SubtitleLayers {
     }
 
     return SubtitleLayers(
-        bitmaps = bitmaps,
+        bitmaps = emptyList(),
         positionedText = positionedText,
         bottomText = bottomText,
     )

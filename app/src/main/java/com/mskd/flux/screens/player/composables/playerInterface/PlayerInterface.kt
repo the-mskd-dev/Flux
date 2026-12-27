@@ -124,14 +124,14 @@ fun PlayerInterface(
                 onBackTap = { sendIntent(PlayerIntent.OnBackTap) }
             )
 
-            PlayerSettingsButton(
-                modifier = Modifier.layoutId("settings"),
+            PlayerScreenFormatButton(
+                modifier = Modifier.layoutId("screenFormat"),
                 enabled = isActive,
                 sendIntent = sendIntent
             )
 
-            PlayerScreenFormatButton(
-                modifier = Modifier.layoutId("screenFormat"),
+            PlayerSettingsButton(
+                modifier = Modifier.layoutId("settings"),
                 enabled = isActive,
                 sendIntent = sendIntent
             )
@@ -219,7 +219,7 @@ val PlayerInterfaceConstraintSet = ConstraintSet {
     constrain(topBar) {
         top.linkTo(parent.top, Design.Space.medium)
         start.linkTo(parent.start)
-        end.linkTo(settings.start, Design.Space.medium)
+        end.linkTo(screenFormat.start, Design.Space.medium)
         width = Dimension.fillToConstraints
     }
 
@@ -237,8 +237,9 @@ val PlayerInterfaceConstraintSet = ConstraintSet {
     }
 
     constrain(screenFormat) {
-        top.linkTo(settings.bottom, Design.Space.small)
-        end.linkTo(parent.end)
+        top.linkTo(topBar.top)
+        bottom.linkTo(topBar.bottom)
+        end.linkTo(settings.start, Design.Space.small)
     }
 
     constrain(seekBar) {

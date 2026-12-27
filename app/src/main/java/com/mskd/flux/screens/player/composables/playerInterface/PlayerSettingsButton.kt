@@ -27,7 +27,7 @@ fun PlayerSettingsButton(
     SmallButton(
         modifier = modifier
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.End))
-            .padding(horizontal = Design.Space.medium),
+            .padding(end = Design.Space.medium),
         onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings)) },
         enabled = enabled,
         imageVector = Icons.Default.Settings,

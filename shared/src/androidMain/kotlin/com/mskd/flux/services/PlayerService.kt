@@ -1,8 +1,16 @@
 package com.mskd.flux.services
 
+import android.app.ForegroundServiceStartNotAllowedException
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.os.bundleOf
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -14,6 +22,7 @@ import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -35,11 +44,11 @@ import com.mskd.flux.report.Trace
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode
 import io.github.anilbeesetti.nextlib.media3ext.renderer.subtitleDelayMilliseconds
-import org.koin.android.scope.AndroidScopeComponent
 import org.koin.core.scope.Scope
 import org.koin.mp.KoinPlatformTools
 
-class PlayerService : MediaSessionService(), AndroidScopeComponent {
+@OptIn(UnstableApi::class)
+class PlayerService : MediaSessionService() {
 
     companion object {
         private const val TAG = "PlayerService"
@@ -47,6 +56,8 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
         private const val EXTRA_FAST = "fast"
         private const val ACTION_SET_SUBTITLE_DELAY = "com.mskd.flux.SET_SUBTITLE_DELAY"
         private const val EXTRA_DELAY_MS = "delayMs"
+        private const val FOREGROUND_SERVICE_TIMEOUT_MS = 30_000L
+        private const val SHUTDOWN_GUARD_NOTIFICATION_ID = 20939
 
         private val DECODER_ERROR_CODES = setOf(
             PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
@@ -64,22 +75,32 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
             SessionCommand(ACTION_SET_SUBTITLE_DELAY, bundleOf(EXTRA_DELAY_MS to delayMs))
     }
 
-    override val scope: Scope by lazy {
-        KoinPlatformTools.defaultContext().get().createScope(
-            scopeId = this.toString(),
-            qualifier = QualifiersAndroid.PLAYER_SERVICE_SCOPE
-        )
-    }
+    private class ActiveSession(
+        val scope: Scope,
+        val player: Player,
+        val decoderManager: DecoderManager,
+        val recoveryCoordinator: PlaybackRecoveryCoordinator,
+        val mediaSession: MediaSession,
+    )
 
-    val player: Player by scope.inject()
-
-    private val decoderManager: DecoderManager by lazy { scope.get() }
-    private val recoveryCoordinator: PlaybackRecoveryCoordinator by lazy { scope.get() }
-
-    private var mediaSession: MediaSession? = null
+    private var activeSession: ActiveSession? = null
+    private var sessionGeneration = 0
+    private var hasHandledStartCommand = false
     private var isInternalSourceReload = false
 
-    @OptIn(UnstableApi::class)
+    private val serviceListener = object : Listener {
+        override fun onForegroundServiceStartNotAllowedException() {
+            Trace.error(TAG, "Foreground service start not allowed by system")
+            if (PlayerServicePolicy.shouldStopOnForegroundStartNotAllowed(
+                    isPlaybackOngoing = isPlaybackOngoing,
+                    hasInternalAppController = hasInternalAppController(),
+                )
+            ) {
+                stopAndReleaseSession()
+            }
+        }
+    }
+
     private val recoveryListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) return
@@ -87,32 +108,39 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
                 isInternalSourceReload = false
                 return
             }
-            recoveryCoordinator.onMediaChanged()
+            val session = activeSession ?: return
+            session.recoveryCoordinator.onMediaChanged()
             try {
-                decoderManager.selectVideoDecoder(DecoderMode.SYSTEM)
-                decoderManager.selectAudioDecoder(DecoderMode.SYSTEM)
+                session.decoderManager.selectVideoDecoder(DecoderMode.SYSTEM)
+                session.decoderManager.selectAudioDecoder(DecoderMode.SYSTEM)
             } catch (e: Exception) {
                 Trace.error(TAG, "Failed to reset decoder modes on Media transition", e)
             }
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            val exoPlayer = player as? ExoPlayer ?: return
+            val session = activeSession ?: return
+            val exoPlayer = session.player as? ExoPlayer ?: return
             val currentItem = exoPlayer.currentMediaItem ?: return
             val kind = classifyFailure(exoPlayer = exoPlayer, currentItem = currentItem, error = error)
-            val action = recoveryCoordinator.onFailure(
+            val action = session.recoveryCoordinator.onFailure(
                 kind = kind,
                 positionMs = exoPlayer.currentPosition,
                 capabilities = currentItem.playbackSourceCapabilities(this@PlayerService),
             ) ?: return
 
-            applyRecoveryAction(exoPlayer = exoPlayer, currentItem = currentItem, action = action, error = error)
+            applyRecoveryAction(
+                session = session,
+                exoPlayer = exoPlayer,
+                currentItem = currentItem,
+                action = action,
+                error = error,
+            )
         }
     }
 
     private val mediaSessionCallback = object : MediaSession.Callback {
 
-        @OptIn(UnstableApi::class)
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo
@@ -137,7 +165,6 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
                 .build()
         }
 
-        @OptIn(UnstableApi::class)
         override fun onCustomCommand(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -158,45 +185,200 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
             }
             return super.onCustomCommand(session, controller, customCommand, args)
         }
+
+        override fun onDisconnected(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ) {
+            val disconnectedIsInternal = session.isInternalAppController(controller)
+            val remainingInternal = session.connectedControllers.count {
+                it != controller && session.isInternalAppController(it)
+            }
+            if (PlayerServicePolicy.shouldStopAfterDisconnect(
+                    disconnectedIsInternalApp = disconnectedIsInternal,
+                    remainingInternalAppControllers = remainingInternal,
+                )
+            ) {
+                stopAndReleaseSession()
+            }
+        }
     }
 
-    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
+        setForegroundServiceTimeoutMs(FOREGROUND_SERVICE_TIMEOUT_MS)
+        setListener(serviceListener)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val isFirstStartWithoutSession = !hasHandledStartCommand && activeSession == null
+        val result = super.onStartCommand(intent, flags, startId)
+        hasHandledStartCommand = true
+
+        val decision = PlayerServicePolicy.decideStartCommandGuard(
+            isNullIntent = intent == null,
+            action = intent?.action,
+            hasMedia3SelfIntentUid = intent?.hasExtra(PlayerServicePolicy.EXTRA_MEDIA3_SELF_INTENT_UID) == true,
+            isFirstStartWithoutSession = isFirstStartWithoutSession,
+            isPlaybackOngoing = isPlaybackOngoing,
+            hasActiveMedia = hasActiveMedia(),
+            hasInternalAppController = hasInternalAppController(),
+        )
+
+        return when (decision) {
+            StartCommandGuardDecision.NONE -> result
+            StartCommandGuardDecision.SATISFY_FGS_AND_KEEP_BOUND -> {
+                satisfyForegroundContract()
+                result
+            }
+            StartCommandGuardDecision.SATISFY_FGS_AND_STOP -> {
+                try {
+                    satisfyForegroundContract()
+                } finally {
+                    stopAndReleaseSession()
+                }
+                START_NOT_STICKY
+            }
+        }
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
+        val controllerTypeHint =
+            controllerInfo.connectionHints.getString(CONNECTION_HINT_KEY_CONTROLLER_INFO_TYPE)
+
+        return when (
+            PlayerServicePolicy.decideSessionAccess(
+                controllerPackageName = controllerInfo.packageName,
+                ownPackageName = packageName,
+                controllerTypeHint = controllerTypeHint,
+                hasActiveMedia = hasActiveMedia(),
+            )
+        ) {
+            SessionAccessDecision.CREATE_OR_RETURN -> getOrCreateSession().mediaSession
+            SessionAccessDecision.RETURN_EXISTING_ONLY -> activeSession?.mediaSession
+            SessionAccessDecision.REJECT -> null
+        }
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        stopAndReleaseSession()
+    }
+
+    override fun onDestroy() {
+        releaseActiveSession()
+        super.onDestroy()
+    }
+
+    private fun getOrCreateSession(): ActiveSession {
+        activeSession?.let { return it }
+
+        val scope = KoinPlatformTools.defaultContext().get().createScope(
+            scopeId = "${this}@${++sessionGeneration}",
+            qualifier = QualifiersAndroid.PLAYER_SERVICE_SCOPE,
+        )
+        val player: Player = scope.get()
+        val decoderManager: DecoderManager = scope.get()
+        val recoveryCoordinator: PlaybackRecoveryCoordinator = scope.get()
 
         // Attach before MediaSession so synchronous recovery retries clear the error
         // before MediaSession propagates an unrecovered error to MediaController.
         player.addListener(recoveryListener)
 
         val intent = packageManager.getLaunchIntentForPackage(packageName)
-        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val pendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
-        mediaSession = MediaSession.Builder(this, player)
+        val mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(pendingIntent)
             .setCallback(mediaSessionCallback)
             .build()
 
+        return ActiveSession(
+            scope = scope,
+            player = player,
+            decoderManager = decoderManager,
+            recoveryCoordinator = recoveryCoordinator,
+            mediaSession = mediaSession,
+        ).also { activeSession = it }
     }
 
-    override fun onGetSession(p0: MediaSession.ControllerInfo): MediaSession? {
-        return mediaSession
+    private fun hasActiveMedia(): Boolean =
+        activeSession?.player?.currentTimeline?.isEmpty == false
+
+    private fun MediaSession.isInternalAppController(controller: MediaSession.ControllerInfo): Boolean =
+        controller.packageName == packageName && !isMediaNotificationController(controller)
+
+    private fun hasInternalAppController(): Boolean {
+        val session = activeSession?.mediaSession ?: return false
+        return session.connectedControllers.any { session.isInternalAppController(it) }
     }
 
-    @OptIn(UnstableApi::class)
-    override fun onDestroy() {
-        player.removeListener(recoveryListener)
-        mediaSession?.run {
-            // nextlib requires detaching the manager before releasing its player.
-            detachDecoderManager()
-            player.release()
-            release()
-            mediaSession = null
+    private fun satisfyForegroundContract() {
+        try {
+            val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            val channelId = DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
+            if (notificationManager.getNotificationChannel(channelId) == null) {
+                notificationManager.createNotificationChannel(
+                    NotificationChannel(
+                        channelId,
+                        applicationInfo.loadLabel(packageManager),
+                        NotificationManager.IMPORTANCE_LOW,
+                    )
+                )
+            }
+
+            val notification = NotificationCompat.Builder(this, channelId)
+                .apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+                    }
+                }
+                .setOnlyAlertOnce(true)
+                .setSmallIcon(androidx.media3.session.R.drawable.media3_notification_small_icon)
+                .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+                .setOngoing(false)
+                .build()
+
+            ServiceCompat.startForeground(
+                this,
+                SHUTDOWN_GUARD_NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+            )
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        } catch (e: IllegalStateException) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+                Trace.error(TAG, "Foreground service start not allowed during guard", e)
+            } else {
+                throw e
+            }
         }
-        scope.close()
-        super.onDestroy()
     }
 
-    @OptIn(UnstableApi::class)
+    private fun stopAndReleaseSession() {
+        pauseAllPlayersAndStopSelf()
+        releaseActiveSession()
+    }
+
+    private fun releaseActiveSession() {
+        val current = activeSession ?: return
+        activeSession = null
+        current.player.removeListener(recoveryListener)
+        if (isSessionAdded(current.mediaSession)) {
+            removeSession(current.mediaSession)
+        }
+        // nextlib requires detaching the manager before releasing its player.
+        detachDecoderManager(current.decoderManager)
+        current.player.release()
+        current.mediaSession.release()
+        current.scope.close()
+    }
+
     private fun classifyFailure(
         exoPlayer: ExoPlayer,
         currentItem: MediaItem,
@@ -231,8 +413,8 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
         return PlaybackFailureKind.OTHER
     }
 
-    @OptIn(UnstableApi::class)
     private fun applyRecoveryAction(
+        session: ActiveSession,
         exoPlayer: ExoPlayer,
         currentItem: MediaItem,
         action: RecoveryAction,
@@ -245,7 +427,7 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
             when (action) {
                 is RecoveryAction.RetryVideo -> {
                     val targetDecoder = if (action.mode == VideoPlaybackMode.SW) DecoderMode.FFMPEG else DecoderMode.SYSTEM
-                    decoderManager.selectVideoDecoder(targetDecoder)
+                    session.decoderManager.selectVideoDecoder(targetDecoder)
 
                     val needsFfmpegReader = action.reader == ExtractionReader.FFMPEG
                     if (currentItem.usesFfmpegExtraction() != needsFfmpegReader) {
@@ -264,7 +446,7 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
 
                 is RecoveryAction.RetryAudio -> {
                     val targetDecoder = if (action.mode == AudioPlaybackMode.SW) DecoderMode.FFMPEG else DecoderMode.SYSTEM
-                    decoderManager.selectAudioDecoder(targetDecoder)
+                    session.decoderManager.selectAudioDecoder(targetDecoder)
                     exoPlayer.seekTo(resumePosition)
                     exoPlayer.playWhenReady = shouldPlay
                     exoPlayer.prepare()
@@ -279,9 +461,9 @@ class PlayerService : MediaSessionService(), AndroidScopeComponent {
         }
     }
 
-    private fun detachDecoderManager() {
+    private fun detachDecoderManager(decoderManager: DecoderManager) {
         try {
-            scope.getOrNull<DecoderManager>()?.detach()
+            decoderManager.detach()
         } catch (e: Exception) {
             Trace.error(TAG, "Failed to detach DecoderManager", e)
         }

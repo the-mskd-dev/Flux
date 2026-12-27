@@ -112,6 +112,9 @@ class AndroidPlayerManager(
             return
         }
 
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controllerFuture = null
+
         _state.value = PlayerManager.State.Connecting
 
         val sessionToken = SessionToken(context, ComponentName(context, PlayerService::class.java))
@@ -380,6 +383,7 @@ class AndroidPlayerManager(
 
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)
+        stopProgressMonitoring()
         _state.update {
             PlayerManager.State.Error(
                 code = error.errorCode,

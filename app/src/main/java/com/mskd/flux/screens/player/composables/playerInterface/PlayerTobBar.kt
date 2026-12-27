@@ -40,7 +40,7 @@ fun PlayerTopBar(
 
     Row(
         modifier = modifier
-            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.Start))
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .fillMaxWidth()
             .padding(horizontal = Design.Space.medium),
         horizontalArrangement = Arrangement.spacedBy(Design.Space.small),

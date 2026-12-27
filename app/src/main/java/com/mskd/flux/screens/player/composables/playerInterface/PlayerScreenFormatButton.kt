@@ -1,12 +1,5 @@
 package com.mskd.flux.screens.player.composables.playerInterface
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.mskd.flux.features.player.presentation.PlayerIntent
@@ -17,14 +10,13 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun PlayerScreenFormatButton(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     enabled: Boolean,
     sendIntent: (PlayerIntent) -> Unit
 ) {
 
     SmallButton(
-        modifier = modifier
-            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top)),
+        modifier = modifier,
         onClick = { sendIntent(PlayerIntent.CycleScreenFormat) },
         enabled = enabled,
         painter = painterResource(Res.drawable.ic_screen_format),

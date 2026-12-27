@@ -937,4 +937,50 @@ class AndroidPlayerManagerTest : FunSpec({
 
         (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe false
     }
+
+    test("onPlayerError stops active progress monitoring") {
+        val player = mockk<Player>(relaxed = true) {
+            every { isPlaying } returns true
+        }
+        setReady(player)
+        manager.onEvents(player, playbackStateChangedEvents())
+
+        val progressJobField = AndroidPlayerManager::class.java.getDeclaredField("progressJob").apply { isAccessible = true }
+        (progressJobField.get(manager) as? kotlinx.coroutines.Job)?.isActive shouldBe true
+
+        manager.onPlayerError(
+            PlaybackException("Playback failed", null, PlaybackException.ERROR_CODE_UNSPECIFIED)
+        )
+
+        progressJobField.get(manager).shouldBeNull()
+        manager.flow.first() shouldBe PlayerManager.State.Error(
+            code = PlaybackException.ERROR_CODE_UNSPECIFIED,
+            name = "ERROR_CODE_UNSPECIFIED",
+        )
+    }
+
+    test("disconnect after Error releases controllerFuture and resets state to Idle") {
+        val sessionField = AndroidPlayerManager::class.java.getDeclaredField("currentSessionId").apply { isAccessible = true }
+        sessionField.set(manager, "session")
+        val stateField = AndroidPlayerManager::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (stateField.get(manager) as MutableStateFlow<PlayerManager.State<Player>>).value =
+            PlayerManager.State.Error(code = PlaybackException.ERROR_CODE_IO_UNSPECIFIED, name = "IO")
+
+        val future = mockk<com.google.common.util.concurrent.ListenableFuture<MediaController>>(relaxed = true)
+        val futureField = AndroidPlayerManager::class.java.getDeclaredField("controllerFuture").apply { isAccessible = true }
+        futureField.set(manager, future)
+
+        mockkStatic(MediaController::class)
+        every { MediaController.releaseFuture(future) } just Runs
+        try {
+            manager.disconnect(sessionId = "session")
+
+            verify { MediaController.releaseFuture(future) }
+            futureField.get(manager).shouldBeNull()
+            manager.flow.first() shouldBe PlayerManager.State.Idle
+        } finally {
+            unmockkStatic(MediaController::class)
+        }
+    }
 })

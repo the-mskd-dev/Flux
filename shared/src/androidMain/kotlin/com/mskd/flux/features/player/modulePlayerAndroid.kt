@@ -69,7 +69,7 @@ val modulePlayerAndroid = module {
                         // per service instance; detach() stays as an idempotent safety net.
                         decoderManager.detach()
                         // Must be attached before any prepare. The scope is injected from
-                        // PlayerService.onCreate on the main (application) thread.
+                        // PlayerService.onGetSession on the main (application) thread.
                         decoderManager.attach(player)
                         // Start every session in HW (system codecs); fallback is managed by PlayerService.
                         decoderManager.selectVideoDecoder(DecoderMode.SYSTEM)

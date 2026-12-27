@@ -34,7 +34,8 @@ class PlayerSubtitlesTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val zoom = mutableFloatStateOf(1f)
+    private val zoomX = mutableFloatStateOf(1f)
+    private val zoomY = mutableFloatStateOf(1f)
 
     /** A centred sign covering 20% x 10% of the frame. */
     private val bitmapCue = SubtitleCue(
@@ -75,7 +76,8 @@ class PlayerSubtitlesTest {
                     PlayerSubtitles(
                         cues = { cues },
                         subtitleStyle = subtitleStyle,
-                        bitmapScale = { zoom.floatValue },
+                        bitmapScaleX = { zoomX.floatValue },
+                        bitmapScaleY = { zoomY.floatValue },
                     )
                 }
             }
@@ -84,8 +86,9 @@ class PlayerSubtitlesTest {
 
     private fun boundsOf(tag: String): DpRect = composeRule.onNodeWithTag(tag).getBoundsInRoot()
 
-    private fun zoomTo(scale: Float) {
-        zoom.floatValue = scale
+    private fun zoomTo(scaleX: Float, scaleY: Float = scaleX) {
+        zoomX.floatValue = scaleX
+        zoomY.floatValue = scaleY
         composeRule.waitForIdle()
     }
 
@@ -123,6 +126,25 @@ class PlayerSubtitlesTest {
         assertThat(positioned.top.value).isWithin(1f).of(30f)
         assertThat(positioned.centerX).isWithin(1f).of(200f)
         assertThat(bottom.bottom.value).isAtMost(300f)
+    }
+
+    @Test
+    fun bitmapLayerStretchesIndependentlyWhileTextStaysUnscaled() {
+        setSubtitles(listOf(bitmapCue, positionedCue, plainCue))
+
+        val unscaledBitmap = boundsOf(PlayerSubtitlesTags.BITMAP_CUE)
+        val positioned = boundsOf(PlayerSubtitlesTags.POSITIONED_TEXT_CUE)
+        val bottom = boundsOf(PlayerSubtitlesTags.BOTTOM_TEXT_CUE)
+
+        zoomTo(scaleX = 2f, scaleY = 1f)
+
+        val stretchedBitmap = boundsOf(PlayerSubtitlesTags.BITMAP_CUE)
+        assertThat(stretchedBitmap.width.value).isWithin(1f).of(160f)
+        assertThat(stretchedBitmap.height.value).isWithin(1f).of(30f)
+        assertThat(stretchedBitmap.centerX).isWithin(1f).of(unscaledBitmap.centerX)
+        assertThat(stretchedBitmap.centerY).isWithin(1f).of(unscaledBitmap.centerY)
+        assertThat(boundsOf(PlayerSubtitlesTags.POSITIONED_TEXT_CUE)).isEqualTo(positioned)
+        assertThat(boundsOf(PlayerSubtitlesTags.BOTTOM_TEXT_CUE)).isEqualTo(bottom)
     }
 
     @Test

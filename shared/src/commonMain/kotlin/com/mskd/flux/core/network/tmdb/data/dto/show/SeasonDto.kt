@@ -7,12 +7,12 @@ import kotlinx.serialization.Serializable
 data class SeasonDto(
     val id: Long,
     @SerialName("name")
-    val title: String,
+    val title: String = "",
     @SerialName("overview")
-    val description: String,
+    val description: String = "",
     @SerialName("poster_path")
-    val imagePath: String?,
+    val imagePath: String? = null,
     @SerialName("season_number")
     val season: Int,
-    val episodes: List<EpisodeDto>
+    val episodes: List<EpisodeDto> = emptyList()
 )

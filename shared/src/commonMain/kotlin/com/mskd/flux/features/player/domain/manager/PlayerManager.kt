@@ -15,6 +15,7 @@ interface PlayerManager<out T> {
         data class Ready<T>(
             val player: T,
             val isPlaying: Boolean = false,
+            val isEnded: Boolean = false,
             val tracks: List<PlayerTrack> = emptyList(),
             val selectedAudio: PlayerTrack? = null,
             val selectedSubtitles: PlayerTrack? = null,

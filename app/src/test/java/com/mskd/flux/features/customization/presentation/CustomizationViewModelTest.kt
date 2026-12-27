@@ -60,7 +60,6 @@ class CustomizationViewModelTest : FunSpec({
             // Then
             initialState.uiTheme shouldBe expectedState.uiTheme
             initialState.color shouldBe expectedState.color
-            initialState.waveProgress shouldBe expectedState.waveProgress
             initialState.oldBlurredHeader shouldBe expectedState.oldBlurredHeader
             initialState.itemsPerRow shouldBe expectedState.itemsPerRow
             initialState.itemsCorners shouldBe expectedState.itemsCorners
@@ -79,7 +78,6 @@ class CustomizationViewModelTest : FunSpec({
             Exhaustive.enum<UiCommon.THEME>(),
             Arb.int().orNull(),
             Arb.boolean(),
-            Arb.boolean(),
             Arb.int(),
             Arb.int(),
             Arb.int(),
@@ -87,7 +85,6 @@ class CustomizationViewModelTest : FunSpec({
         ) {
             theme,
             color,
-            waveProgress,
             oldBlurredHeader,
             itemsPerRow,
             itemsCorners,
@@ -98,7 +95,6 @@ class CustomizationViewModelTest : FunSpec({
             dataStoreFlow.value = CustomizationDataStore.State(
                 uiTheme = theme,
                 color = color,
-                waveProgress = waveProgress,
                 oldBlurredHeader = oldBlurredHeader,
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
@@ -113,7 +109,6 @@ class CustomizationViewModelTest : FunSpec({
                 // Then
                 state.uiTheme shouldBe theme
                 state.color shouldBe color
-                state.waveProgress shouldBe waveProgress
                 state.oldBlurredHeader shouldBe oldBlurredHeader
                 state.itemsPerRow shouldBe itemsPerRow
                 state.itemsCorners shouldBe itemsCorners
@@ -277,29 +272,6 @@ class CustomizationViewModelTest : FunSpec({
 
                 // Then
                 coVerify { customizationDataStore.setColor(color) }
-
-                cancelAndConsumeRemainingEvents()
-            }
-
-        }
-
-    }
-
-    test("OnWaveProgressCheck - should call datastore setWaveProgress") {
-
-        checkAll(
-            Exhaustive.boolean()
-        ) { check ->
-
-            // Given
-            viewModel.uiState.test {
-                awaitItem()
-
-                // When
-                viewModel.handleIntent(CustomizationIntent.OnWaveProgressCheck(check))
-
-                // Then
-                coVerify { customizationDataStore.setWaveProgress(check) }
 
                 cancelAndConsumeRemainingEvents()
             }

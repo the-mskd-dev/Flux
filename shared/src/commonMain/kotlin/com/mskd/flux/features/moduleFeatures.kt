@@ -12,6 +12,7 @@ import com.mskd.flux.features.message.moduleMessage
 import com.mskd.flux.features.movie.moduleMovie
 import com.mskd.flux.features.people.modulePeople
 import com.mskd.flux.features.player.modulePlayer
+import com.mskd.flux.features.playerCustomization.modulePlayerCustomization
 import com.mskd.flux.features.privateFolder.modulePrivateFolder
 import com.mskd.flux.features.progress.moduleProgress
 import com.mskd.flux.features.search.moduleSearch
@@ -36,6 +37,7 @@ val moduleFeatures = module {
         moduleMessage,
         modulePeople,
         modulePlayer,
+        modulePlayerCustomization,
         modulePrivateFolder,
         moduleProgress,
         moduleSearch,

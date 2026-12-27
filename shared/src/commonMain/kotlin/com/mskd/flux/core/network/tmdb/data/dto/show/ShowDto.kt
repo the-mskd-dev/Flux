@@ -23,7 +23,7 @@ data class ShowDto(
     @SerialName("vote_count")
     val voteCount: Int,
     @SerialName("first_air_date")
-    val releaseDate: String,
+    val releaseDate: String? = null,
     val genres: List<GenreDto>,
     @SerialName("adult")
     val nsfw: Boolean = false,

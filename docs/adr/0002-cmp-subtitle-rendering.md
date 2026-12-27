@@ -10,5 +10,5 @@ The Internal player renders native libass/FFmpeg bitmap cues (ASS/SSA, PGS, VobS
 ## Consequences
 
 - Bitmap cues must travel through an `expect`/`actual` platform image handle (wrapping Android's `Bitmap` directly with `asImageBitmap()` and O(1) reference equality) — never PNG-encoded in `CueMapper`.
-- `PlayerSubtitles` renders three layers: video-aligned bitmap cues that follow the pinch-to-fill zoom transform, explicitly positioned text cues (unzoomed), and a bottom stacked `Column` for unpositioned text cues (both plain and inline-styled, unzoomed) so simultaneous lines never overlap.
+- `PlayerSubtitles` renders three layers: video-aligned bitmap cues that follow the Screen format scale transform (`scaleX`/`scaleY`), explicitly positioned text cues (unscaled), and a bottom stacked `Column` for unpositioned text cues (both plain and inline-styled, unscaled) so simultaneous lines never overlap. Text cues stay inside the visible video area (`Fit` rectangle or full viewport in `Crop`/`Stretch`).
 - Rare non-ASS text layout features such as WebVTT/TTML ruby annotations, vertical text, and CEA-608/708 broadcast grids are intentionally unsupported.

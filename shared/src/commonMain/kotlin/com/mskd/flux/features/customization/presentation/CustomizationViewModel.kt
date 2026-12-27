@@ -41,7 +41,6 @@ class CustomizationViewModel(
         CustomizationUiState(
             uiTheme = customization.uiTheme,
             color = customization.color,
-            waveProgress = customization.waveProgress,
             oldBlurredHeader = customization.oldBlurredHeader,
             itemsPerRow = customization.itemsPerRow,
             itemsCorners = customization.itemsCorners,
@@ -85,7 +84,6 @@ class CustomizationViewModel(
             is CustomizationIntent.SetItemsPerRowValue -> setItemsPerRowValue(count = intent.count)
             is CustomizationIntent.SetItemsCornersValue -> setItemsCornersValue(corners = intent.corners)
             is CustomizationIntent.SetSeasonsPerRowValue -> setSeasonsPerRowValue(count = intent.count)
-            is CustomizationIntent.OnWaveProgressCheck -> setWaveProgress(waveProgress = intent.checked)
             is CustomizationIntent.OnOldBlurredHeaderCheck -> setOldBlurredHeader(blurred = intent.checked)
             is CustomizationIntent.SetNavigationStyle -> setNavigationStyle(style = intent.style)
             is CustomizationIntent.OnReduceAnimationsCheck -> setReduceAnimations(reduceAnimations = intent.checked)
@@ -192,10 +190,6 @@ class CustomizationViewModel(
     private suspend fun setColor(color: Int?) {
         customizationDataStore.setColor(color)
         hideDialog()
-    }
-
-    private suspend fun setWaveProgress(waveProgress: Boolean) {
-        customizationDataStore.setWaveProgress(waveProgress)
     }
 
     private suspend fun setOldBlurredHeader(blurred: Boolean) {

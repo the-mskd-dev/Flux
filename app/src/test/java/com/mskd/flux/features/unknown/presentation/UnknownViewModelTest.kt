@@ -9,9 +9,9 @@ import com.mskd.flux.features.catalog.domain.coordinator.CatalogSyncCoordinator
 import com.mskd.flux.features.catalog.domain.model.SyncState
 import com.mskd.flux.features.catalog.domain.model.SyncType
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.playback.PlaybackLaunch
 import com.mskd.flux.features.player.domain.playback.PlaybackOutcome
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.system.FilesLauncher
@@ -31,7 +31,7 @@ class UnknownViewModelTest : FunSpec({
 
     lateinit var viewModel: UnknownViewModel
     lateinit var observeArtworkUseCase: ObserveArtworkUseCase
-    lateinit var settingsDataStore: SettingsDataStore
+    lateinit var playerDataStore: PlayerDataStore
     lateinit var tokenDataStore: TokenDataStore
     lateinit var playbackLaunch: PlaybackLaunch
     lateinit var filesLauncher: FilesLauncher
@@ -45,7 +45,7 @@ class UnknownViewModelTest : FunSpec({
 
         viewModel = UnknownViewModel(
             observeArtworkUseCase = observeArtworkUseCase,
-            settingsDataStore = settingsDataStore,
+            playerDataStore = playerDataStore,
             tokenDataStore = tokenDataStore,
             catalogSyncCoordinator = mockk<CatalogSyncCoordinator> { every { state } returns syncState },
             playbackLaunch = playbackLaunch,
@@ -58,8 +58,8 @@ class UnknownViewModelTest : FunSpec({
 
         observeArtworkUseCase = FakeObserveArtworkUseCase()
 
-        settingsDataStore = mockk(relaxed = true) {
-            every { flow } returns MutableStateFlow(SettingsDataStore.State())
+        playerDataStore = mockk(relaxed = true) {
+            every { flow } returns MutableStateFlow(PlayerDataStore.State())
         }
 
         token = MutableStateFlow("token")

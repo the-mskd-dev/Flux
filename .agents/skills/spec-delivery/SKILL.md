@@ -9,7 +9,7 @@ description: >-
 
 # Spec Delivery & Swarm Role Guide
 
-Use the 6 specialist roles in `.agents/agents/` (mirrored in `.claude/agents/`) to keep KMP, CMP, MVI, testing, and documentation boundaries clean while minimizing token consumption.
+Use the 7 specialist roles in `.agents/agents/` (mirrored in `.claude/agents/`) to keep KMP, CMP, MVI, testing, and documentation boundaries clean while minimizing token consumption.
 
 | Role | File | Scope | Recommended Model (`/swarm` / Subagent) |
 | :--- | :--- | :--- | :--- |
@@ -19,6 +19,7 @@ Use the 6 specialist roles in `.agents/agents/` (mirrored in `.claude/agents/`) 
 | `reviewer` | `.agents/agents/reviewer.md` | Read-only audit + `./gradlew` (`@verifier`) | `Orchestrator (Neon)` / `inherit` |
 | `cleaner` | `.agents/agents/cleaner.md` | Refactoring, deduplication, splitting | `Gemini 4 Hydrogen (Medium)` / `flash` |
 | `doc-writer` | `.agents/agents/doc-writer.md` | KDoc + `README`/`GLOSSARY`/ADRs/specs | `Gemini 4 Hydrogen (Medium)` / `flash` |
+| `git-writer` | `.agents/agents/git-writer.md` | Junior-friendly commit messages & PR/MR descriptions | `Gemini 4 Hydrogen (Medium)` / `flash` |
 
 ---
 
@@ -29,7 +30,7 @@ Use the 6 specialist roles in `.agents/agents/` (mirrored in `.claude/agents/`) 
 - **Split by shape, not by fixed pipeline**: Shard horizontally across independent files, features, or tracks (`tasks` / `n`) and spawn only the workers the task actually needs. Use `workspace: "share"` when multiple workers edit concurrently.
 - **Roles as brief blueprints**: `/swarm` does not auto-load `.agents/agents/*.md`. Whenever a worker's task aligns with a Flux role, add one line to its `brief`:
   `Read .agents/agents/<role>.md first and strictly follow its scope and rules.`
-- **Model-tier routing**: Check `swarm(action: "models")` first. Keep `scoper`, `kmp-architect`, and `reviewer` (`@verifier`) on `Orchestrator (Neon)` (or inherited session model); pin `compose-designer` (standard screens/UI tweaks), `cleaner`, `doc-writer`, and trivial edits to `Gemini 4 Hydrogen (Medium)` to save quota (escalate `compose-designer` to `Orchestrator (Neon)` only for complex screens).
+- **Model-tier routing**: Check `swarm(action: "models")` first. Keep `scoper`, `kmp-architect`, and `reviewer` (`@verifier`) on `Orchestrator (Neon)` (or inherited session model); pin `compose-designer` (standard screens/UI tweaks), `cleaner`, `doc-writer`, `git-writer`, and trivial edits to `Gemini 4 Hydrogen (Medium)` to save quota (escalate `compose-designer` to `Orchestrator (Neon)` only for complex screens).
 - **Parallel KMP + CMP handoff**: On full-stack features, land `[Feature]Contract.kt` early (or define it in the spec) so `kmp-architect` and `compose-designer` run concurrently without file collisions.
 
 ---
@@ -46,3 +47,4 @@ Use the lean default sequence and skip optional stages on small tasks:
 3. **Optional stages (only when earned)**:
    - `cleaner`: run **before** final `reviewer` sign-off only on large diffs, monolithic files, reviewer flags, or explicit request.
    - `doc-writer`: run sequentially at the **end** (avoids Git conflicts on `.kt` files) only when public APIs, domain terms (`GLOSSARY.md`), ADRs, or docs changed, or on explicit request.
+  - `git-writer`: run at the end when drafting or creating commit messages and PR/MR descriptions with clear junior-friendly explanations and impact analysis.

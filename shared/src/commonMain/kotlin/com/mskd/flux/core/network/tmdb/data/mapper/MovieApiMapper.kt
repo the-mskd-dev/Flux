@@ -13,7 +13,7 @@ fun MovieDto.toDomain(
     return Movie(
         artworkId = this.id,
         title = this.title,
-        releaseDateString = this.releaseDate,
+        releaseDateString = this.releaseDate.orEmpty(),
         description = this.description,
         voteAverage = this.voteAverage,
         voteCount = this.voteCount,

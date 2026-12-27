@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <string name="acra_dialog_title">Uygulama çöktü…</string>
+    <string name="acra_dialog_message">Uygulama beklenmedik şekilde çalışmayı durdurdu. Bu hatayı gidermeme yardımcı olmak için teknik çökme raporunu eposta ile gönderebilirsiniz.</string>
+
+    <string name="acra_dialog_comment">Ne yaptığınızı açıklayın (isteğe bağlı)</string>
+    <string name="acra_dialog_send">Gönder</string>
+    <string name="acra_dialog_dismiss">Hayır teşekkürler</string>
+</resources>

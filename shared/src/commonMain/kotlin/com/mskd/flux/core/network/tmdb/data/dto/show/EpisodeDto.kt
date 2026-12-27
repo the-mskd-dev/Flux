@@ -23,24 +23,26 @@ import kotlinx.serialization.Serializable
 data class EpisodeDto(
     val id: Long,
     @SerialName("show_id")
-    val artworkId: Long?,
+    val artworkId: Long? = null,
     @SerialName("name")
-    val title: String,
+    val title: String = "",
     @SerialName("overview")
-    val description: String,
+    val description: String = "",
     @SerialName("runtime")
-    val duration: Int?,
+    val duration: Int? = null,
     @SerialName("episode_number")
     val number: Int,
     @SerialName("season_number")
     val season: Int,
     @SerialName("still_path")
-    val imagePath: String?,
+    val imagePath: String? = null,
     @SerialName("vote_average")
-    val voteAverage: Float,
+    val voteAverage: Float = 0f,
     @SerialName("vote_count")
-    val voteCount: Int,
+    val voteCount: Int = 0,
+    // TMDB sends null for a placeholder episode not aired yet; without a default, one such
+    // episode fails the decoding of its whole season
     @SerialName("air_date")
-    val releaseDateString: String,
+    val releaseDateString: String? = null,
     val crew: List<CrewDto>
 )

@@ -5,12 +5,12 @@ import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.datastore.InMemoryPreferencesDataStore
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.features.player.data.PendingLaunchStoreImpl
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.playback.ExternalLaunchResult.Failed
 import com.mskd.flux.features.player.domain.playback.ExternalLaunchResult.Launched
 import com.mskd.flux.features.player.domain.playback.ExternalLaunchResult.NoPlayerInstalled
 import com.mskd.flux.features.player.domain.playback.ExternalLaunchResult.PermissionDenied
 import com.mskd.flux.features.progress.domain.ProgressTracker
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.mockups.MediaMockups
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
@@ -39,7 +39,7 @@ class PlaybackLaunchTest : FunSpec({
 
     fluxExtensions()
 
-    lateinit var settings: SettingsDataStore
+    lateinit var playerDataStore: PlayerDataStore
     lateinit var adapter: FakeExternalPlayerAdapter
     lateinit var progressTracker: ProgressTracker
     lateinit var database: DatabaseRepository
@@ -47,7 +47,7 @@ class PlaybackLaunchTest : FunSpec({
     lateinit var playback: PlaybackLaunch
 
     fun newModule() = PlaybackLaunch(
-        settings = settings,
+        playerDataStore = playerDataStore,
         externalPlayer = adapter,
         progressTracker = progressTracker,
         pendingLaunchStore = store,
@@ -58,8 +58,8 @@ class PlaybackLaunchTest : FunSpec({
     val episode = MediaMockups.episode1
 
     beforeTest {
-        settings = mockk(relaxed = true)
-        coEvery { settings.externalPlayerIsEnabled() } returns true
+        playerDataStore = mockk(relaxed = true)
+        coEvery { playerDataStore.externalPlayerIsEnabled() } returns true
         adapter = FakeExternalPlayerAdapter()
         progressTracker = mockk(relaxed = true)
         store = PendingLaunchStoreImpl(InMemoryPreferencesDataStore())
@@ -84,7 +84,7 @@ class PlaybackLaunchTest : FunSpec({
         }
 
         test("external player disabled: Internal player") {
-            coEvery { settings.externalPlayerIsEnabled() } returns false
+            coEvery { playerDataStore.externalPlayerIsEnabled() } returns false
             playback.play(movie, forceInternal = false) shouldBe PlaybackOutcome.OpenInternalPlayer(movie)
             adapter.launched shouldBe emptyList()
         }
@@ -272,7 +272,7 @@ class PlaybackLaunchTest : FunSpec({
 
         test("a stale launch is cleared by a later internal play") {
             lostResultThen {
-                coEvery { settings.externalPlayerIsEnabled() } returns false
+                coEvery { playerDataStore.externalPlayerIsEnabled() } returns false
                 playback.play(episode, forceInternal = false)
             }
         }

@@ -1,5 +1,6 @@
 package com.mskd.flux.features.player.domain.datastore
 
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.system.systemLanguage
 import kotlinx.coroutines.flow.Flow
 
@@ -29,6 +30,8 @@ interface PlayerDataStore {
 
     suspend fun setWaveProgress(waveProgress: Boolean)
 
+    suspend fun setScreenFormat(screenFormat: ScreenFormat)
+
     data class State(
         val rewindValue: Int = 10,
         val forwardValue: Int = 10,
@@ -40,6 +43,7 @@ interface PlayerDataStore {
         val autoPlayNextEpisode: Boolean = true,
         val autoPlayCountdown: Int = 10,
         val waveProgress: Boolean = true,
+        val screenFormat: ScreenFormat = ScreenFormat.FIT,
     )
 
 }

@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.system.systemLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -30,6 +31,7 @@ class PlayerDataStoreImpl(
         val AUTO_PLAY_NEXT_EPISODE = booleanPreferencesKey("auto_play_next_episode")
         val AUTO_PLAY_COUNTDOWN = intPreferencesKey("auto_play_countdown")
         val WAVE_PROGRESS = booleanPreferencesKey("wave_progress")
+        val SCREEN_FORMAT = stringPreferencesKey("screen_format")
     }
 
     override val flow: Flow<PlayerDataStore.State> = playerDataStore.data
@@ -46,6 +48,7 @@ class PlayerDataStoreImpl(
                 autoPlayNextEpisode = preferences[Keys.AUTO_PLAY_NEXT_EPISODE] ?: true,
                 autoPlayCountdown = preferences[Keys.AUTO_PLAY_COUNTDOWN] ?: 10,
                 waveProgress = preferences[Keys.WAVE_PROGRESS] ?: true,
+                screenFormat = ScreenFormat.fromName(preferences[Keys.SCREEN_FORMAT]),
             )
         }
 
@@ -91,6 +94,10 @@ class PlayerDataStoreImpl(
 
     override suspend fun setWaveProgress(waveProgress: Boolean) {
         playerDataStore.edit { it[Keys.WAVE_PROGRESS] = waveProgress }
+    }
+
+    override suspend fun setScreenFormat(screenFormat: ScreenFormat) {
+        playerDataStore.edit { it[Keys.SCREEN_FORMAT] = screenFormat.name }
     }
 
 }

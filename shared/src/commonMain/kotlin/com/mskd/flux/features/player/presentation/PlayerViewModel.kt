@@ -181,6 +181,7 @@ class PlayerViewModel<out T>(
                     mediaInfo = playerState.mediaInfo,
                     subtitleDelayMs = playerState.subtitleDelayMs,
                     subtitleStyle = subtitleStyle,
+                    screenFormat = playerPrefs.screenFormat,
                 )
             )
         }
@@ -321,6 +322,7 @@ class PlayerViewModel<out T>(
             PlayerIntent.GoToForeground -> onForeground()
             is PlayerIntent.OnPipChange -> onPipChange(isInPip = intent.isInPip)
             PlayerIntent.OnClosePiP -> onClosePip()
+            PlayerIntent.CycleScreenFormat -> cycleScreenFormat()
         }
     }
 
@@ -722,6 +724,11 @@ class PlayerViewModel<out T>(
     private suspend fun onClosePip() {
         playerManager.pause()
         saveTime()
+    }
+
+    private suspend fun cycleScreenFormat() {
+        val current = playerDataStore.flow.first().screenFormat
+        playerDataStore.setScreenFormat(current.next())
     }
 
     //endregion

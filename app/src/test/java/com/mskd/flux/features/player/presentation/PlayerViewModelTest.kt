@@ -24,6 +24,7 @@ import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.PlayerParams
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.features.player.domain.model.SubtitleBitmap
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleImage
@@ -2040,6 +2041,52 @@ class PlayerViewModelTest : FunSpec({
                     cancelAndConsumeRemainingEvents()
                 }
             }
+        }
+
+    }
+
+    context("screen format") {
+
+        test("session exposes persisted screenFormat from PlayerDataStore") {
+            val prefsFlow = MutableStateFlow(PlayerDataStore.State(screenFormat = ScreenFormat.CROP))
+            every { playerDataStore.flow } returns prefsFlow
+
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.session.test {
+                val item = awaitItem()
+                val content = if (item is State.Content) item else awaitItem() as State.Content
+                content.content.screenFormat shouldBe ScreenFormat.CROP
+
+                prefsFlow.value = prefsFlow.value.copy(screenFormat = ScreenFormat.STRETCH)
+                testDispatcher.scheduler.runCurrent()
+                (awaitItem() as State.Content).content.screenFormat shouldBe ScreenFormat.STRETCH
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("CycleScreenFormat cycles FIT -> CROP -> STRETCH -> FIT in PlayerDataStore") {
+            val prefsFlow = MutableStateFlow(PlayerDataStore.State(screenFormat = ScreenFormat.FIT))
+            every { playerDataStore.flow } returns prefsFlow
+            coEvery { playerDataStore.setScreenFormat(any()) } answers {
+                prefsFlow.value = prefsFlow.value.copy(screenFormat = firstArg())
+            }
+
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
+            testDispatcher.scheduler.runCurrent()
+            coVerify { playerDataStore.setScreenFormat(ScreenFormat.CROP) }
+
+            viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
+            testDispatcher.scheduler.runCurrent()
+            coVerify { playerDataStore.setScreenFormat(ScreenFormat.STRETCH) }
+
+            viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
+            testDispatcher.scheduler.runCurrent()
+            coVerify { playerDataStore.setScreenFormat(ScreenFormat.FIT) }
         }
 
     }

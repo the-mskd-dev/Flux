@@ -6,6 +6,7 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.MediaInfo
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.features.player.domain.model.VideoChapter
 
@@ -26,6 +27,7 @@ data class PlayerSession<out T>(
     val mediaInfo: MediaInfo? = null,
     val subtitleDelayMs: Long = 0L,
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
+    val screenFormat: ScreenFormat = ScreenFormat.FIT,
 ) {
     /** A single Chapter is the whole file: the Chapters row is only worth showing from 2. */
     val showChapters: Boolean get() = chapters.size >= 2
@@ -118,6 +120,7 @@ sealed class PlayerIntent {
 
     data class OnPipChange(val isInPip: Boolean) : PlayerIntent()
     data object OnClosePiP : PlayerIntent()
+    data object CycleScreenFormat : PlayerIntent()
 }
 
 sealed class PlayerEvent {

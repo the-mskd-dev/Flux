@@ -2,15 +2,20 @@ package com.mskd.flux.screens.player.composables.playerInterface
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -41,12 +46,15 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.ConstraintSet
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mskd.flux.features.player.domain.model.VideoChapter
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.PlayerInterfaceState
 import com.mskd.flux.features.player.presentation.PlayerOverlays
 import com.mskd.flux.features.player.presentation.PlayerSession
 import com.mskd.flux.screens.player.composables.collectSelectedAsState
 import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.InfoTag
+import com.mskd.flux.ui.components.InfoTagStyle
 import kotlinx.coroutines.flow.StateFlow
 
 private val EmptyShape = object : Shape {
@@ -68,7 +76,7 @@ fun PlayerInterface(
     val showInterface by interfaceState.collectSelectedAsState { it.showInterface }
     val isPlayingState = isPlaying.collectAsStateWithLifecycle()
     val chapterButton = overlays.collectSelectedAsState { it.chapterButton }
-    var seekBarHeight by remember { mutableStateOf(0.dp) }
+    var bottomControlsHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
 
     // The Interface stays composed: its appearance is replayed by this transition, read in the draw phase only
@@ -124,18 +132,6 @@ fun PlayerInterface(
                 onBackTap = { sendIntent(PlayerIntent.OnBackTap) }
             )
 
-            PlayerSettingsButton(
-                modifier = Modifier.layoutId("settings"),
-                enabled = isActive,
-                sendIntent = sendIntent
-            )
-
-            PlayerScreenFormatButton(
-                modifier = Modifier.layoutId("screenFormat"),
-                enabled = isActive,
-                sendIntent = sendIntent
-            )
-
             // Never set scaleX/scaleY to 0f: a singular matrix caches Float.NaN in Compose's
             // GraphicsLayerOwnerLayer.inverseMatrixCache, which is not cleared on returning to 1f (identity),
             // breaking hit-testing on first appearance. Clip to an empty outline at alpha 0f instead.
@@ -164,12 +160,12 @@ fun PlayerInterface(
                 sendIntent = sendIntent
             )
 
-            PlayerSeekBar(
+            PlayerBottomControls(
                 modifier = Modifier
-                    .layoutId("seekBar")
+                    .layoutId("bottomControls")
                     .onSizeChanged { size ->
                         val height = with(density) { size.height.toDp() }
-                        if (seekBarHeight != height) seekBarHeight = height
+                        if (bottomControlsHeight != height) bottomControlsHeight = height
                     },
                 isPlaying = isPlayingState.value,
                 progress = progress,
@@ -192,8 +188,8 @@ fun PlayerInterface(
             chapterButton = chapterButton.value,
             bottomMargin = {
                 if (showInterface) {
-                    // seekBarHeight already includes bottomInset (from PlayerSeekBar's windowInsetsPadding)
-                    seekBarHeight + Design.Space.medium
+                    // bottomControlsHeight already includes bottomInset; add bottomControls' bottom margin plus spacing above buttons
+                    bottomControlsHeight + Design.Space.medium * 2
                 } else {
                     bottomInset + Design.Space.large
                 }
@@ -205,21 +201,114 @@ fun PlayerInterface(
 
 }
 
+@Composable
+private fun PlayerBottomControls(
+    modifier: Modifier = Modifier,
+    isPlaying: Boolean,
+    progress: () -> Long,
+    duration: Long,
+    enabled: Boolean,
+    showWave: Boolean,
+    chapters: List<VideoChapter>,
+    sendIntent: (PlayerIntent) -> Unit,
+) {
+    val seekState = rememberPlayerSeekState(progress = progress, sendIntent = sendIntent)
+    val topRowAlpha by animateFloatAsState(
+        targetValue = if (seekState.isScrubbing) 0f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "PlayerBottomControlsTopRowAlpha",
+    )
+    val topRowInteractive = enabled && !seekState.isScrubbing
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                WindowInsets.systemBars
+                    .union(WindowInsets.displayCutout)
+                    .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+            )
+            .padding(horizontal = Design.Space.medium),
+    ) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    alpha = topRowAlpha
+                    if (topRowAlpha <= 0.001f) {
+                        clip = true
+                        shape = EmptyShape
+                    } else {
+                        clip = false
+                        shape = RectangleShape
+                    }
+                }
+                .focusProperties { canFocus = topRowInteractive },
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            PlayerProgressTag(
+                displayedPosition = { seekState.displayedPosition },
+                duration = duration,
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PlayerScreenFormatButton(
+                    enabled = topRowInteractive,
+                    sendIntent = sendIntent,
+                )
+
+                PlayerSettingsButton(
+                    enabled = topRowInteractive,
+                    sendIntent = sendIntent,
+                )
+            }
+        }
+
+        PlayerSeekBar(
+            state = seekState,
+            isPlaying = isPlaying,
+            duration = duration,
+            enabled = enabled,
+            showWave = showWave,
+            chapters = chapters,
+        )
+
+    }
+}
+
+@Composable
+private fun PlayerProgressTag(
+    displayedPosition: () -> Float,
+    duration: Long,
+) {
+    InfoTag(
+        text = formatProgressDuration(
+            positionMs = displayedPosition().toLong(),
+            durationMs = duration,
+        ),
+        style = InfoTagStyle.Small,
+        backgroundColor = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
+}
+
 val PlayerInterfaceConstraintSet = ConstraintSet {
 
-    val (topBar, controlButtons, seekBar, settings, screenFormat, nextEpisode) = createRefsFor(
+    val (topBar, controlButtons, bottomControls) = createRefsFor(
         "topBar",
         "controlButtons",
-        "seekBar",
-        "settings",
-        "screenFormat",
-        "nextEpisode"
+        "bottomControls",
     )
 
     constrain(topBar) {
         top.linkTo(parent.top, Design.Space.medium)
         start.linkTo(parent.start)
-        end.linkTo(settings.start, Design.Space.medium)
+        end.linkTo(parent.end)
         width = Dimension.fillToConstraints
     }
 
@@ -230,26 +319,10 @@ val PlayerInterfaceConstraintSet = ConstraintSet {
         bottom.linkTo(parent.bottom)
     }
 
-    constrain(settings) {
-        top.linkTo(topBar.top)
-        bottom.linkTo(topBar.bottom)
-        end.linkTo(parent.end)
-    }
-
-    constrain(screenFormat) {
-        top.linkTo(settings.bottom, Design.Space.small)
-        end.linkTo(parent.end)
-    }
-
-    constrain(seekBar) {
+    constrain(bottomControls) {
         start.linkTo(parent.start)
         end.linkTo(parent.end)
         bottom.linkTo(parent.bottom, Design.Space.medium)
-    }
-
-    constrain(nextEpisode) {
-        end.linkTo(parent.end, Design.Space.medium)
-        bottom.linkTo(seekBar.top)
     }
 
 }

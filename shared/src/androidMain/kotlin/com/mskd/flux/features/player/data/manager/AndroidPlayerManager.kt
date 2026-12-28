@@ -355,7 +355,8 @@ class AndroidPlayerManager(
                 ready.copy(
                     isPlaying = if (playingChanged) player.playWhenReady else ready.isPlaying,
                     isEnded = if (playbackStateChanged) player.playbackState == Player.STATE_ENDED else ready.isEnded,
-                    duration = duration ?: ready.duration
+                    duration = duration ?: ready.duration,
+                    isBuffering = if (playbackStateChanged) player.playbackState == Player.STATE_BUFFERING else ready.isBuffering,
                 )
             }
         }

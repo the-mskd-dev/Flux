@@ -303,8 +303,9 @@
     <string name="auto_play_countdown_none">Keiner</string>
 
     <string name="decoder_mode">Decodermodus</string>
-    <string name="decoder_mode_hw_desc">Android-Decoder</string>
+    <string name="decoder_mode_hw_desc">Android-Decoder (Standard)</string>
     <string name="decoder_mode_hw_plus_desc">Android-Decoder, Datei wird mit FFmpeg gelesen</string>
     <string name="decoder_mode_sw_desc">FFmpeg-Decoder, verbraucht mehr Akku</string>
+    <string name="decoder_mode_fallback_note">Wenn der gewählte Modus bei einem Video nicht funktioniert, wechselt Flux automatisch zu einem anderen.</string>
     <string name="next_episode_countdown">Nächste Folge (%1$dsec)</string>
 </resources>

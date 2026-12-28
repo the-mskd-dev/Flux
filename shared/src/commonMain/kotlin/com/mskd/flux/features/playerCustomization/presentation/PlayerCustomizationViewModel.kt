@@ -17,6 +17,7 @@ import flux.shared.generated.resources.auto_play_countdown_none
 import flux.shared.generated.resources.button_forward
 import flux.shared.generated.resources.button_rewind
 import flux.shared.generated.resources.decoder_mode
+import flux.shared.generated.resources.decoder_mode_fallback_note
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -146,6 +147,7 @@ class PlayerCustomizationViewModel(
                 )
             },
             applyValue = PlayerCustomizationIntent::SetDecoderMode,
+            note = TextProvider.Resource(Res.string.decoder_mode_fallback_note),
         )
         _optionsDialogState.update { dialogState }
     }

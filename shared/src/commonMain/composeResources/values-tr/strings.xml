@@ -298,8 +298,9 @@
     <string name="auto_play_countdown_none">Yok</string>
 
     <string name="decoder_mode">Kod çözücü modu</string>
-    <string name="decoder_mode_hw_desc">Android kod çözücüleri</string>
+    <string name="decoder_mode_hw_desc">Android kod çözücüleri (varsayılan)</string>
     <string name="decoder_mode_hw_plus_desc">Android kod çözücüleri, dosya FFmpeg ile okunur</string>
     <string name="decoder_mode_sw_desc">FFmpeg kod çözücü, daha fazla pil tüketir</string>
+    <string name="decoder_mode_fallback_note">Seçilen mod bir videoda çalışmazsa Flux otomatik olarak başka bir moda geçer.</string>
     <string name="next_episode_countdown">Sonraki bölüm (%1$dsn)</string>
 </resources>

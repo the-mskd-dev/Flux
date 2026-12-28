@@ -13,6 +13,7 @@ import flux.shared.generated.resources.auto_play_countdown_none
 import flux.shared.generated.resources.button_forward
 import flux.shared.generated.resources.button_rewind
 import flux.shared.generated.resources.decoder_mode
+import flux.shared.generated.resources.decoder_mode_fallback_note
 import flux.shared.generated.resources.decoder_mode_hw_desc
 import flux.shared.generated.resources.decoder_mode_hw_plus_desc
 import flux.shared.generated.resources.decoder_mode_sw_desc
@@ -132,6 +133,7 @@ class PlayerCustomizationViewModelTest : FunSpec({
                 TextProvider.Resource(Res.string.decoder_mode_hw_plus_desc),
                 TextProvider.Resource(Res.string.decoder_mode_sw_desc),
             )
+            dialog.note shouldBe TextProvider.Resource(Res.string.decoder_mode_fallback_note)
             cancelAndConsumeRemainingEvents()
         }
     }

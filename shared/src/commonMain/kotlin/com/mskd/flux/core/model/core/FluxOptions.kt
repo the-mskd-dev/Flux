@@ -8,7 +8,9 @@ data class FluxOptionsDialogState<T, out R>(
     val titleResId: StringResource,
     val currentValue: T,
     val options: List<FluxOptionsDialogItem<T>>,
-    val applyValue: (T) -> R
+    val applyValue: (T) -> R,
+    /** Explanation shown under the options, when they need one. */
+    val note: TextProvider? = null,
 )
 
 data class FluxOptionsDialogItem<T>(

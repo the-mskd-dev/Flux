@@ -46,6 +46,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.collections.immutable.persistentListOf
@@ -2142,6 +2143,35 @@ class PlayerViewModelTest : FunSpec({
                 viewModel.handleIntent(PlayerIntent.OnMediaNext)
 
                 coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode2, any(), DecoderMode.SW) }
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+        test("selecting a mode saves it, then switches the Media to it") {
+            viewModel.handleIntent(PlayerIntent.SelectDecoderMode(DecoderMode.SW))
+            testDispatcher.scheduler.runCurrent()
+
+            coVerifyOrder {
+                playerDataStore.setDecoderMode(DecoderMode.SW)
+                playerManager.setDecoderMode(DecoderMode.SW)
+            }
+        }
+
+        test("the session shows the mode in use, and a fallback does not save it") {
+            val playerFlow = MutableStateFlow(PlayerManager.State.Ready(player = player))
+            every { playerManager.flow } returns playerFlow
+            updateVm()
+
+            viewModel.session.test {
+                testDispatcher.scheduler.runCurrent()
+                (expectMostRecentItem() as State.Content).content.decoderMode shouldBe DecoderMode.HW
+
+                // The service falls back while HW stays saved
+                playerFlow.value = playerFlow.value.copy(decoderMode = DecoderMode.SW)
+                testDispatcher.scheduler.runCurrent()
+
+                (expectMostRecentItem() as State.Content).content.decoderMode shouldBe DecoderMode.SW
+                coVerify(exactly = 0) { playerDataStore.setDecoderMode(any()) }
                 cancelAndIgnoreRemainingEvents()
             }
         }

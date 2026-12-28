@@ -27,6 +27,8 @@ interface PlayerManager<out T> {
             val subtitleDelayMs: Long = 0L,
             /** The player waits for data before it can show the picture: start, seek or new preparation. */
             val isBuffering: Boolean = false,
+            /** The Decoder mode in use, which a fallback can move away from the one asked for. */
+            val decoderMode: DecoderMode = DecoderMode.HW,
         ) : State<T>()
         data class Error(val code: Int? = null, val name: String? = null) : State<Nothing>()
     }
@@ -62,6 +64,9 @@ interface PlayerManager<out T> {
         externalSubtitles: List<ExternalSubtitle> = emptyList(),
         decoderMode: DecoderMode = DecoderMode.HW,
     )
+
+    /** Switches the loaded Media to [mode] on the viewer's request. Does nothing if it is already in use. */
+    fun setDecoderMode(mode: DecoderMode)
 
     fun selectTrack(track: PlayerTrack)
 

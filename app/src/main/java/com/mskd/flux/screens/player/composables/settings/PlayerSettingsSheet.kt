@@ -23,10 +23,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.player.PlayerTrack
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.SubtitleStyle
 import com.mskd.flux.features.player.domain.model.VideoChapter
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.SettingsSheet
+import com.mskd.flux.features.player.presentation.label
 import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
@@ -36,6 +38,7 @@ import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.by_default
 import flux.shared.generated.resources.chapters
+import flux.shared.generated.resources.decoder_mode
 import flux.shared.generated.resources.media_info
 import flux.shared.generated.resources.playback_speed
 import flux.shared.generated.resources.subtitle_appearance
@@ -52,6 +55,7 @@ fun PlayerSettingsSheet(
     playbackSpeed: Float,
     subtitleDelayMs: Long,
     subtitleStyle: SubtitleStyle,
+    decoderMode: DecoderMode,
     sendIntent: (PlayerIntent) -> Unit
 ) {
 
@@ -90,6 +94,12 @@ fun PlayerSettingsSheet(
                 value = playbackSpeed.formatSpeed(),
                 modified = playbackSpeed != 1f,
                 onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.PlaybackSpeed)) }
+            )
+
+            PlayerSettingsItem(
+                label = stringResource(Res.string.decoder_mode),
+                value = decoderMode.label,
+                onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.DecoderMode)) }
             )
 
             PlayerSettingsItem(
@@ -206,6 +216,7 @@ fun PlayerSettingsSheet_Preview() {
             playbackSpeed = 2f,
             subtitleDelayMs = 200L,
             subtitleStyle = SubtitleStyle(),
+            decoderMode = DecoderMode.HW,
             sendIntent = {}
         )
     }

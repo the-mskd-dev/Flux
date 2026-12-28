@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.player.PlayerTrack
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.ScreenFormat
@@ -28,6 +29,8 @@ data class PlayerSession<out T>(
     val subtitleDelayMs: Long = 0L,
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
     val screenFormat: ScreenFormat = ScreenFormat.FIT,
+    /** The Decoder mode in use, which a fallback can move away from the saved one. */
+    val decoderMode: DecoderMode = DecoderMode.HW,
 ) {
     /** A single Chapter is the whole file: the Chapters row is only worth showing from 2. */
     val showChapters: Boolean get() = chapters.size >= 2
@@ -73,6 +76,7 @@ sealed class SettingsSheet {
     data class Tracks(val type: PlayerTrack.Type) : SettingsSheet()
     data object Chapters : SettingsSheet()
     data object PlaybackSpeed : SettingsSheet()
+    data object DecoderMode : SettingsSheet()
     data object SubtitleDelay : SettingsSheet()
     data object SubtitleStyle : SettingsSheet()
     data object MediaInfo : SettingsSheet()
@@ -106,6 +110,7 @@ sealed class PlayerIntent {
     data class SelectTrack(val track: PlayerTrack) : PlayerIntent()
     data class SelectChapter(val chapter: VideoChapter) : PlayerIntent()
     data class SetPlaybackSpeed(val speed: Float) : PlayerIntent()
+    data class SelectDecoderMode(val mode: DecoderMode) : PlayerIntent()
     data object StartBoostSpeed : PlayerIntent()
     data object EndBoostSpeed : PlayerIntent()
     data class ChangeSubtitleDelay(val deltaMs: Long) : PlayerIntent()

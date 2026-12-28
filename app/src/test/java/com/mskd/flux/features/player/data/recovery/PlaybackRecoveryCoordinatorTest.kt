@@ -291,4 +291,42 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
                 restartFromStart = false,
             )
     }
+
+    context("viewer switch") {
+
+        test("starts over from the chosen mode, with failed modes usable again") {
+            coordinator.onMediaChanged(DecoderMode.HW, progressive)
+            failVideo(PlaybackFailureKind.VIDEO_DECODER, progressive)
+            failVideo(PlaybackFailureKind.VIDEO_DECODER, progressive)
+
+            coordinator.onViewerSwitch(DecoderMode.HW, progressive) shouldBe
+                pipeline(DecoderMode.HW, ExtractionReader.STANDARD)
+
+            coordinator.currentVideoMode shouldBe DecoderMode.HW
+            coordinator.currentVideoReader shouldBe ExtractionReader.STANDARD
+            failVideo(PlaybackFailureKind.VIDEO_DECODER, progressive) shouldBe
+                pipeline(DecoderMode.HW_PLUS, ExtractionReader.FFMPEG)
+            failVideo(PlaybackFailureKind.VIDEO_DECODER, progressive) shouldBe
+                pipeline(DecoderMode.SW, ExtractionReader.FFMPEG)
+        }
+
+        test("makes rejected readers usable again") {
+            coordinator.onMediaChanged(DecoderMode.HW_PLUS, progressive)
+            failVideo(PlaybackFailureKind.PRIMARY_PARSER, progressive)
+
+            coordinator.onViewerSwitch(DecoderMode.SW, progressive) shouldBe
+                pipeline(DecoderMode.SW, ExtractionReader.FFMPEG)
+        }
+
+        test("keeps the audio decoder and its failure history") {
+            coordinator.onMediaChanged(DecoderMode.HW, progressive)
+            coordinator.onFailure(PlaybackFailureKind.AUDIO_DECODER, positionMs = 10_000L, capabilities = progressive)
+
+            coordinator.onViewerSwitch(DecoderMode.SW, progressive)
+
+            coordinator.currentAudioMode shouldBe AudioPlaybackMode.SW
+            coordinator.onFailure(PlaybackFailureKind.AUDIO_DECODER, positionMs = 10_000L, capabilities = progressive)
+                .shouldBeNull()
+        }
+    }
 })

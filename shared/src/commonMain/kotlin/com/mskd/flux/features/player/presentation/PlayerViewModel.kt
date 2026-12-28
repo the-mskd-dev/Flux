@@ -358,7 +358,8 @@ class PlayerViewModel<out T>(
         playerManager.setSubtitleDelay(delayMs = 0L)
         playerManager.playMedia(
             media = media,
-            externalSubtitles = externalSubtitles
+            externalSubtitles = externalSubtitles,
+            decoderMode = playerDataStore.flow.first().decoderMode,
         )
     }
 

@@ -48,6 +48,8 @@ data class PlayerOverlays(
     val chapterButton: ChapterButton? = null,
     val currentChapter: VideoChapter? = null,
     val isBoosting: Boolean = false,
+    /** The video has been loading long enough to show the spinner. */
+    val isLoading: Boolean = false,
 )
 
 @Immutable

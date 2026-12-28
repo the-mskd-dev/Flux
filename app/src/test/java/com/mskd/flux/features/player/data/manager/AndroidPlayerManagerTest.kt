@@ -906,6 +906,22 @@ class AndroidPlayerManagerTest : FunSpec({
         (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe false
     }
 
+    test("isBuffering follows the player state") {
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_BUFFERING
+        }
+        setReady(player)
+
+        val events = playbackStateChangedEvents()
+        manager.onEvents(player, events)
+        (manager.flow.first() as PlayerManager.State.Ready).isBuffering shouldBe true
+
+        every { player.playbackState } returns Player.STATE_READY
+        manager.onEvents(player, events)
+
+        (manager.flow.first() as PlayerManager.State.Ready).isBuffering shouldBe false
+    }
+
     test("playMedia with a new Media resets isEnded to false") {
         stubAndroidUriAndResources()
         val player = mockk<Player>(relaxed = true) {

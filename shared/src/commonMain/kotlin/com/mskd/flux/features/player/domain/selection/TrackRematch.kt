@@ -30,7 +30,7 @@ fun List<TrackTraits>.identityOf(index: Int): TrackIdentity {
  * Index of the Track matching [identity] in the list of all the Tracks of its type, or null when
  * there is none. Matches on language, then label, then rank: the FFmpeg reader gives no label.
  */
-fun List<TrackTraits>.indexOf(identity: TrackIdentity): Int? {
+fun List<TrackTraits>.indexMatching(identity: TrackIdentity): Int? {
     val (language, label, externalOrder) = identity.traits
     if (externalOrder != null) return indexOfFirst { it.externalOrder == externalOrder }.takeIf { it >= 0 }
 

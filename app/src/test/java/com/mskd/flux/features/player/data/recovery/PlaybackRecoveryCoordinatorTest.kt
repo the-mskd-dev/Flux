@@ -14,9 +14,9 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
 
     lateinit var coordinator: PlaybackRecoveryCoordinator
 
-    val progressive = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
-    val mp4 = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = true)
-    val adaptive = PlaybackSourceCapabilities(isClearProgressive = false, prefersStandardReaderForSoftware = false)
+    val progressive = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
+    val mp4 = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { true })
+    val adaptive = PlaybackSourceCapabilities(isClearProgressive = false, prefersStandardReaderForSoftware = { false })
 
     fun pipeline(mode: DecoderMode, reader: ExtractionReader) = VideoPipeline(mode, reader)
 
@@ -40,7 +40,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
         tracks: Tracks,
         capabilities: PlaybackSourceCapabilities = progressive,
         positionMs: Long = 10_000L,
-    ): VideoPipeline? = coordinator.onTracksChanged(tracks, positionMs, capabilities)
+    ): VideoPipeline? = coordinator.onTracksChanged(tracks.hasUnplayableVideo(), positionMs, capabilities)
         ?.let { VideoPipeline(it.mode, it.reader) }
 
     beforeTest {
@@ -67,7 +67,12 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
             Triple(DecoderMode.HW_PLUS, adaptive, pipeline(DecoderMode.HW, ExtractionReader.STANDARD)),
             Triple(DecoderMode.SW, adaptive, pipeline(DecoderMode.SW, ExtractionReader.STANDARD)),
         ).forEach { (chosen, capabilities, expected) ->
-            test("$chosen on $capabilities starts with $expected") {
+            val item = when (capabilities) {
+                progressive -> "a progressive item"
+                mp4 -> "an MP4 item"
+                else -> "an adaptive item"
+            }
+            test("$chosen on $item starts with $expected") {
                 startingVideoPipeline(chosen, capabilities) shouldBe expected
 
                 coordinator.onMediaChanged(chosen, capabilities)
@@ -138,8 +143,44 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
         }
     }
 
+    context("when the player cannot select its decoder, SW cannot apply") {
+
+        val withoutSoftware = PlaybackSourceCapabilities(
+            isClearProgressive = true,
+            isSoftwareDecoderAvailable = false,
+        )
+
+        test("a Media with SW chosen starts in HW") {
+            coordinator.onMediaChanged(DecoderMode.SW, withoutSoftware)
+
+            coordinator.currentVideoMode shouldBe DecoderMode.HW
+            coordinator.currentVideoReader shouldBe ExtractionReader.STANDARD
+        }
+
+        test("the fallback stops after HW and HW+") {
+            coordinator.onMediaChanged(DecoderMode.HW, withoutSoftware)
+
+            failVideo(PlaybackFailureKind.VIDEO_DECODER, withoutSoftware) shouldBe
+                pipeline(DecoderMode.HW_PLUS, ExtractionReader.FFMPEG)
+            failVideo(PlaybackFailureKind.VIDEO_DECODER, withoutSoftware).shouldBeNull()
+        }
+    }
+
+    test("the container type is not read unless SW is considered") {
+        val unreadable = PlaybackSourceCapabilities(
+            isClearProgressive = true,
+            prefersStandardReaderForSoftware = { error("The container type was read") },
+        )
+
+        coordinator.onMediaChanged(DecoderMode.HW, unreadable)
+
+        report(Tracks(listOf(video(C.FORMAT_HANDLED), audio)), unreadable).shouldBeNull()
+        failVideo(PlaybackFailureKind.VIDEO_DECODER, unreadable) shouldBe
+            pipeline(DecoderMode.HW_PLUS, ExtractionReader.FFMPEG)
+    }
+
     test("video decoder failure ladder on clear progressive non-MP4/WebM goes HW -> HW+ -> SW (FFMPEG) -> null") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         val step1 = coordinator.onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs = 10_000L, capabilities = capabilities)
         step1 shouldBe RecoveryAction.RetryVideo(
@@ -164,7 +205,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("primary parser failure in HW switches to HW+, then video decoder failure keeps FFMPEG reader in SW when non-MP4/WebM") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         val step1 = coordinator.onFailure(PlaybackFailureKind.PRIMARY_PARSER, positionMs = 2_000L, capabilities = capabilities)
         step1 shouldBe RecoveryAction.RetryVideo(
@@ -187,7 +228,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("MP4 or WebM keeps the FFMPEG reader in SW when the standard parser previously failed") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = true)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { true })
 
         coordinator.onFailure(PlaybackFailureKind.PRIMARY_PARSER, positionMs = 12_000L, capabilities = capabilities) shouldBe
             RecoveryAction.RetryVideo(
@@ -205,7 +246,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("rejected FFMPEG reader while in HW+ falls back to SW with STANDARD reader when HW already failed") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         // HW decoder fails -> moves to HW+
         coordinator.onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs = 6_000L, capabilities = capabilities) shouldBe
@@ -225,7 +266,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("rejected FFMPEG reader returns null when both STANDARD and FFMPEG parsers failed") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         coordinator.onFailure(PlaybackFailureKind.PRIMARY_PARSER, positionMs = 1_000L, capabilities = capabilities) shouldBe
             RecoveryAction.RetryVideo(
@@ -238,7 +279,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("non-clear-progressive skips HW+ directly to SW on decoder failure and returns null on primary parser failure") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = false, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = false, prefersStandardReaderForSoftware = { false })
 
         coordinator.onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs = 8_000L, capabilities = capabilities) shouldBe
             RecoveryAction.RetryVideo(
@@ -252,7 +293,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("audio decoder fallback runs HW -> SW -> null independently without changing video mode or reader") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         coordinator.onFailure(PlaybackFailureKind.AUDIO_DECODER, positionMs = 10_000L, capabilities = capabilities) shouldBe
             RecoveryAction.RetryAudio(
@@ -267,7 +308,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("OTHER failure returns null immediately without retry") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         coordinator.onFailure(PlaybackFailureKind.OTHER, positionMs = 10_000L, capabilities = capabilities).shouldBeNull()
         coordinator.currentVideoMode shouldBe DecoderMode.HW
@@ -275,7 +316,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("failures below 5000ms set restartFromStart true while 5000ms or later preserve position") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         coordinator.onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs = 4_999L, capabilities = capabilities) shouldBe
             RecoveryAction.RetryVideo(
@@ -293,7 +334,7 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
     }
 
     test("onMediaChanged resets all failure state and restores HW / STANDARD / HW") {
-        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = false)
+        val capabilities = PlaybackSourceCapabilities(isClearProgressive = true, prefersStandardReaderForSoftware = { false })
 
         coordinator.onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs = 10_000L, capabilities = capabilities)
         coordinator.onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs = 10_000L, capabilities = capabilities)
@@ -381,12 +422,12 @@ class PlaybackRecoveryCoordinatorTest : FunSpec({
         }
 
         test("restarts from the beginning below 5000ms only") {
-            coordinator.onTracksChanged(unsupportedVideo, positionMs = 4_999L, capabilities = progressive)
+            coordinator.onTracksChanged(unsupportedVideo.hasUnplayableVideo(), positionMs = 4_999L, capabilities = progressive)
                 ?.restartFromStart shouldBe true
 
             coordinator.onViewerSwitch(DecoderMode.HW, progressive)
 
-            coordinator.onTracksChanged(unsupportedVideo, positionMs = 5_000L, capabilities = progressive)
+            coordinator.onTracksChanged(unsupportedVideo.hasUnplayableVideo(), positionMs = 5_000L, capabilities = progressive)
                 ?.restartFromStart shouldBe false
         }
 

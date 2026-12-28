@@ -40,7 +40,7 @@ import com.mskd.flux.features.player.domain.selection.SubtitleTrackFormat
 import com.mskd.flux.features.player.domain.selection.TrackIdentity
 import com.mskd.flux.features.player.domain.selection.TrackTraits
 import com.mskd.flux.features.player.domain.selection.identityOf
-import com.mskd.flux.features.player.domain.selection.indexOf
+import com.mskd.flux.features.player.domain.selection.indexMatching
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
 import com.mskd.flux.report.Trace
 import com.mskd.flux.services.PlayerService
@@ -304,9 +304,12 @@ class AndroidPlayerManager(
 
     // The service owns the mode in use and ignores a switch to it, so the state only follows its report
     override fun setDecoderMode(mode: DecoderMode) {
-        val controller = readyState?.player as? MediaController ?: return
-        // Before the service stops the player: a reload replaces the Tracks and their IDs
-        holdSelectedTracks()
+        val ready = readyState ?: return
+        val controller = ready.player as? MediaController ?: return
+        // Before the service stops the player: a reload replaces the Tracks and their IDs. Nothing is
+        // held for the mode in use, which is not switched to. The command is sent anyway, as the state
+        // can lag behind the service; a second tap in quick succession still finds the first hold.
+        if (mode != ready.decoderMode) holdSelectedTracks()
         controller.sendCustomCommand(PlayerService.setDecoderModeCommand(mode), Bundle.EMPTY)
     }
 
@@ -719,7 +722,7 @@ class AndroidPlayerManager(
         val restored = heldTracks.mapNotNull { (type, held) ->
             if (held.identity == null) return@mapNotNull type to PlayerTrack.NO_SUBTITLES
             val slots = tracks.slotsOf(type)
-            val slot = slots.traits().indexOf(held.identity)?.let(slots::get) ?: return@mapNotNull null
+            val slot = slots.traits().indexMatching(held.identity)?.let(slots::get) ?: return@mapNotNull null
             val id = trackId(slot.groupIndex, slot.trackIndex, slot.format)
             playerTracks.find { it.type == type && it.id == id }?.let { type to it }
         }.toMap()

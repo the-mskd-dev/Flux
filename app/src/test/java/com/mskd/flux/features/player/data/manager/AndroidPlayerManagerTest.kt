@@ -1236,6 +1236,19 @@ class AndroidPlayerManagerTest : FunSpec({
         player.overriddenIn(fallback, C.TRACK_TYPE_AUDIO) shouldContainExactly listOf(1)
     }
 
+    test("tapping the mode in use holds nothing, so a later fallback selects the Tracks afresh") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+
+        // The state can lag behind the service, which decides whether there is something to switch
+        manager.setDecoderMode(DecoderMode.HW)
+        player.report(manager, *ffmpegReaderTracks(selectedSubtitle = 0))
+
+        verify { player.controller.sendCustomCommand(any(), any()) }
+        ready().keepsTrackSelection shouldBe false
+        player.parameterWrites shouldBe 0
+    }
+
     test("a switch before any Track arrived holds nothing") {
         val player = switchingPlayer()
 

@@ -195,6 +195,10 @@ _Avoid_: Prochain épisode, Up next
 Automatic advance to the Next Episode in the Internal player, driven by a configurable countdown (`None`, `5sec`, `10sec`, `15sec`) when enabled. Canceling it hides the Chapter button and suppresses automatic advance for the current Episode.
 _Avoid_: Lecture automatique, auto-next
 
+**Decoder mode**:
+Way the Internal player reads and decodes the video of a Media: HW (Android decoders), HW+ (Android decoders, UserFile read with FFmpeg) or SW (FFmpeg decoder). The viewer chooses it in the settings or in the player: there is a single choice, remembered and applied to every Media. It is a starting point: when it fails for a Media, the others are tried without changing the choice, and the player shows the mode in use. It does not apply to audio.
+_Avoid_: Decoder, Decoding mode, Codec
+
 **Settings sheet**:
 Player settings sheet, either general or dedicated to choosing an audio track, a subtitle track, a Chapter or a Playback speed.
 _Avoid_: Bottom sheet, menu

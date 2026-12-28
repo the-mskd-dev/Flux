@@ -22,7 +22,7 @@ import com.mskd.flux.features.player.domain.usecase.GetChaptersUseCase
 import com.mskd.flux.features.player.presentation.PlayerViewModel
 import com.mskd.flux.report.Trace
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode as NextLibDecoderMode
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -71,9 +71,10 @@ val modulePlayerAndroid = module {
                         // Must be attached before any prepare. The scope is injected from
                         // PlayerService.onGetSession on the main (application) thread.
                         decoderManager.attach(player)
-                        // Start every session in HW (system codecs); fallback is managed by PlayerService.
-                        decoderManager.selectVideoDecoder(DecoderMode.SYSTEM)
-                        decoderManager.selectAudioDecoder(DecoderMode.SYSTEM)
+                        // System codecs until a Media is loaded: PlayerService then applies its
+                        // Decoder mode and manages the fallback.
+                        decoderManager.selectVideoDecoder(NextLibDecoderMode.SYSTEM)
+                        decoderManager.selectAudioDecoder(NextLibDecoderMode.SYSTEM)
                     } catch (e: Exception) {
                         // Keep playback working without runtime decoder recovery
                         // rather than failing the player build.

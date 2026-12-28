@@ -26,8 +26,10 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.player.data.mapper.toSubtitleCue
+import com.mskd.flux.features.player.data.source.withChosenDecoderMode
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.selection.ExternalSubtitleTrackId
@@ -214,7 +216,7 @@ class AndroidPlayerManager(
         return (newVolume * 100).roundToInt()
     }
 
-    override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>) {
+    override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>, decoderMode: DecoderMode) {
         val player = readyState?.player ?: return
 
         if (defaultTrackLabel == null) defaultTrackLabel = getString(Res.string.track)
@@ -245,7 +247,7 @@ class AndroidPlayerManager(
                 mediaItemBuilder.setSubtitleConfigurations(subtitleConfigurations)
             }
 
-            val mediaItem = mediaItemBuilder.build()
+            val mediaItem = mediaItemBuilder.build().withChosenDecoderMode(decoderMode)
 
             player.stop()
             player.clearMediaItems()

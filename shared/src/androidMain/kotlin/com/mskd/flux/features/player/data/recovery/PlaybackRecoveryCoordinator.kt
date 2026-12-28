@@ -1,11 +1,6 @@
 package com.mskd.flux.features.player.data.recovery
 
-/** Video decoding pipeline mode managed by [PlaybackRecoveryCoordinator]. */
-enum class VideoPlaybackMode {
-    HW,
-    HW_PLUS,
-    SW,
-}
+import com.mskd.flux.features.player.domain.model.DecoderMode
 
 /** Audio decoding pipeline mode managed by [PlaybackRecoveryCoordinator]. */
 enum class AudioPlaybackMode {
@@ -29,16 +24,53 @@ enum class PlaybackFailureKind {
 
 /** Container and stream characteristics that constrain fallback transitions. */
 data class PlaybackSourceCapabilities(
+    /** Only clear progressive items can be read by FFmpeg. */
     val isClearProgressive: Boolean = true,
-    val requiresStandardReaderForSoftware: Boolean = false,
+    /** MP4 and WebM: SW reads them with Media3 first. */
+    val prefersStandardReaderForSoftware: Boolean = false,
 )
+
+/** Video decoder mode together with the reader that feeds it. */
+data class VideoPipeline(val mode: DecoderMode, val reader: ExtractionReader)
+
+/**
+ * The pipeline playing [mode] on this item, or null when [mode] cannot apply: the item does not
+ * support its readers, or they are all in [rejectedReaders].
+ */
+fun videoPipeline(
+    mode: DecoderMode,
+    capabilities: PlaybackSourceCapabilities,
+    rejectedReaders: Set<ExtractionReader> = emptySet(),
+): VideoPipeline? {
+    val readers = when (mode) {
+        DecoderMode.HW -> listOf(ExtractionReader.STANDARD)
+        DecoderMode.HW_PLUS -> listOf(ExtractionReader.FFMPEG)
+        DecoderMode.SW -> if (capabilities.prefersStandardReaderForSoftware) {
+            listOf(ExtractionReader.STANDARD, ExtractionReader.FFMPEG)
+        } else {
+            listOf(ExtractionReader.FFMPEG, ExtractionReader.STANDARD)
+        }
+    }
+    return readers
+        .firstOrNull { it !in rejectedReaders && (it == ExtractionReader.STANDARD || capabilities.isClearProgressive) }
+        ?.let { VideoPipeline(mode, it) }
+}
+
+/** The chosen mode, then the others in the order HW, HW+, SW. */
+private fun fallbackOrder(chosenMode: DecoderMode): List<DecoderMode> =
+    (listOf(chosenMode) + DecoderMode.entries).distinct()
+
+/** The pipeline a Media starts with: [chosenMode], or the next mode able to apply to the item. */
+fun startingVideoPipeline(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities): VideoPipeline =
+    // HW applies to every item, so there is always one
+    fallbackOrder(chosenMode).firstNotNullOf { videoPipeline(it, capabilities) }
 
 /** Recovery action returned by [PlaybackRecoveryCoordinator] for a single failure. */
 sealed interface RecoveryAction {
     val restartFromStart: Boolean
 
     data class RetryVideo(
-        val mode: VideoPlaybackMode,
+        val mode: DecoderMode,
         val reader: ExtractionReader,
         override val restartFromStart: Boolean,
     ) : RecoveryAction
@@ -50,8 +82,13 @@ sealed interface RecoveryAction {
 }
 
 /**
- * Pure-Kotlin state machine governing automatic `HW -> HW+ -> SW` video fallback
- * and independent `HW -> SW` audio fallback per Media.
+ * Pure-Kotlin state machine governing the automatic video fallback and the independent `HW -> SW`
+ * audio fallback per Media.
+ *
+ * Video starts from the chosen [DecoderMode]; the others follow in the order HW, HW+, SW. A decoder
+ * failure rules out the mode, a reader rejection rules out the reader only, so SW tries its other
+ * reader before giving way. Rejections are expected: NextLib's FFmpeg reader refuses a whole file,
+ * not just a Track, when a codec is unknown to it (VC-1) or the video is HDR.
  */
 class PlaybackRecoveryCoordinator {
 
@@ -59,7 +96,9 @@ class PlaybackRecoveryCoordinator {
         const val RESTART_THRESHOLD_MS = 5_000L
     }
 
-    var currentVideoMode: VideoPlaybackMode = VideoPlaybackMode.HW
+    private var chosenMode = DecoderMode.HW
+
+    var currentVideoMode: DecoderMode = DecoderMode.HW
         private set
 
     var currentVideoReader: ExtractionReader = ExtractionReader.STANDARD
@@ -68,19 +107,19 @@ class PlaybackRecoveryCoordinator {
     var currentAudioMode: AudioPlaybackMode = AudioPlaybackMode.HW
         private set
 
-    private val failedVideoModes = mutableSetOf<VideoPlaybackMode>()
-    private var standardParserFailed = false
-    private var ffmpegReaderRejected = false
+    private val failedVideoModes = mutableSetOf<DecoderMode>()
+    private val rejectedReaders = mutableSetOf<ExtractionReader>()
     private var audioSwAttempted = false
 
-    /** Resets all failure state and restores HW defaults for a new Media. */
-    fun onMediaChanged() {
-        currentVideoMode = VideoPlaybackMode.HW
-        currentVideoReader = ExtractionReader.STANDARD
+    /** Resets all failure state and starts the new Media from [chosenMode]. */
+    fun onMediaChanged(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities) {
+        val start = startingVideoPipeline(chosenMode, capabilities)
+        this.chosenMode = chosenMode
+        currentVideoMode = start.mode
+        currentVideoReader = start.reader
         currentAudioMode = AudioPlaybackMode.HW
         failedVideoModes.clear()
-        standardParserFailed = false
-        ffmpegReaderRejected = false
+        rejectedReaders.clear()
         audioSwAttempted = false
     }
 
@@ -95,8 +134,14 @@ class PlaybackRecoveryCoordinator {
         return when (kind) {
             PlaybackFailureKind.OTHER -> null
             PlaybackFailureKind.AUDIO_DECODER -> handleAudioFailure(restartFromStart)
-            PlaybackFailureKind.PRIMARY_PARSER -> handlePrimaryParserFailure(restartFromStart, capabilities)
-            PlaybackFailureKind.VIDEO_DECODER -> handleVideoDecoderFailure(restartFromStart, capabilities)
+            PlaybackFailureKind.PRIMARY_PARSER -> {
+                rejectedReaders += currentVideoReader
+                retryVideo(restartFromStart, capabilities)
+            }
+            PlaybackFailureKind.VIDEO_DECODER -> {
+                failedVideoModes += currentVideoMode
+                retryVideo(restartFromStart, capabilities)
+            }
         }
     }
 
@@ -110,105 +155,20 @@ class PlaybackRecoveryCoordinator {
         )
     }
 
-    private fun handlePrimaryParserFailure(
+    private fun retryVideo(
         restartFromStart: Boolean,
         capabilities: PlaybackSourceCapabilities,
-    ): RecoveryAction? {
-        return when (currentVideoReader) {
-            ExtractionReader.STANDARD -> {
-                standardParserFailed = true
-                failedVideoModes += VideoPlaybackMode.HW
-                if (!capabilities.isClearProgressive || ffmpegReaderRejected || VideoPlaybackMode.HW_PLUS in failedVideoModes) {
-                    null
-                } else {
-                    currentVideoMode = VideoPlaybackMode.HW_PLUS
-                    currentVideoReader = ExtractionReader.FFMPEG
-                    RecoveryAction.RetryVideo(
-                        mode = VideoPlaybackMode.HW_PLUS,
-                        reader = ExtractionReader.FFMPEG,
-                        restartFromStart = restartFromStart,
-                    )
-                }
-            }
+    ): RecoveryAction.RetryVideo? {
+        val next = fallbackOrder(chosenMode)
+            .filterNot { it in failedVideoModes }
+            .firstNotNullOfOrNull { videoPipeline(it, capabilities, rejectedReaders) }
+            ?: return null
 
-            ExtractionReader.FFMPEG -> {
-                ffmpegReaderRejected = true
-                failedVideoModes += VideoPlaybackMode.HW_PLUS
-                if (standardParserFailed) return null
-
-                val nextMode = when {
-                    VideoPlaybackMode.HW !in failedVideoModes -> VideoPlaybackMode.HW
-                    VideoPlaybackMode.SW !in failedVideoModes -> VideoPlaybackMode.SW
-                    else -> return null
-                }
-                currentVideoMode = nextMode
-                currentVideoReader = ExtractionReader.STANDARD
-                RecoveryAction.RetryVideo(
-                    mode = nextMode,
-                    reader = ExtractionReader.STANDARD,
-                    restartFromStart = restartFromStart,
-                )
-            }
-        }
-    }
-
-    private fun handleVideoDecoderFailure(
-        restartFromStart: Boolean,
-        capabilities: PlaybackSourceCapabilities,
-    ): RecoveryAction? {
-        failedVideoModes += currentVideoMode
-
-        return when (currentVideoMode) {
-            VideoPlaybackMode.HW -> {
-                if (capabilities.isClearProgressive && !ffmpegReaderRejected && VideoPlaybackMode.HW_PLUS !in failedVideoModes) {
-                    currentVideoMode = VideoPlaybackMode.HW_PLUS
-                    currentVideoReader = ExtractionReader.FFMPEG
-                    RecoveryAction.RetryVideo(
-                        mode = VideoPlaybackMode.HW_PLUS,
-                        reader = ExtractionReader.FFMPEG,
-                        restartFromStart = restartFromStart,
-                    )
-                } else if (VideoPlaybackMode.SW !in failedVideoModes) {
-                    switchToSoftware(restartFromStart, capabilities)
-                } else {
-                    null
-                }
-            }
-
-            VideoPlaybackMode.HW_PLUS -> {
-                if (VideoPlaybackMode.HW !in failedVideoModes && !standardParserFailed) {
-                    currentVideoMode = VideoPlaybackMode.HW
-                    currentVideoReader = ExtractionReader.STANDARD
-                    RecoveryAction.RetryVideo(
-                        mode = VideoPlaybackMode.HW,
-                        reader = ExtractionReader.STANDARD,
-                        restartFromStart = restartFromStart,
-                    )
-                } else if (VideoPlaybackMode.SW !in failedVideoModes) {
-                    switchToSoftware(restartFromStart, capabilities)
-                } else {
-                    null
-                }
-            }
-
-            VideoPlaybackMode.SW -> null
-        }
-    }
-
-    private fun switchToSoftware(
-        restartFromStart: Boolean,
-        capabilities: PlaybackSourceCapabilities,
-    ): RecoveryAction.RetryVideo {
-        val reader = if (standardParserFailed && !ffmpegReaderRejected && !capabilities.requiresStandardReaderForSoftware) {
-            ExtractionReader.FFMPEG
-        } else {
-            ExtractionReader.STANDARD
-        }
-        currentVideoMode = VideoPlaybackMode.SW
-        currentVideoReader = reader
+        currentVideoMode = next.mode
+        currentVideoReader = next.reader
         return RecoveryAction.RetryVideo(
-            mode = VideoPlaybackMode.SW,
-            reader = reader,
+            mode = next.mode,
+            reader = next.reader,
             restartFromStart = restartFromStart,
         )
     }

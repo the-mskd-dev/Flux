@@ -21,6 +21,7 @@ import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.PlayerParams
@@ -2040,6 +2041,25 @@ class PlayerViewModelTest : FunSpec({
                     coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
                     cancelAndConsumeRemainingEvents()
                 }
+            }
+        }
+
+    }
+
+    context("decoder mode") {
+
+        test("the saved mode starts the Media and the Next Episode") {
+            every { playerDataStore.flow } returns MutableStateFlow(PlayerDataStore.State(decoderMode = DecoderMode.SW))
+            updateVm()
+
+            viewModel.session.test {
+                awaitItem()
+                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode1, any(), DecoderMode.SW) }
+
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+
+                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode2, any(), DecoderMode.SW) }
+                cancelAndIgnoreRemainingEvents()
             }
         }
 

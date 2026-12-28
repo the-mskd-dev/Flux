@@ -35,14 +35,16 @@ import com.mskd.flux.features.player.data.recovery.ExtractionReader
 import com.mskd.flux.features.player.data.recovery.PlaybackFailureKind
 import com.mskd.flux.features.player.data.recovery.PlaybackRecoveryCoordinator
 import com.mskd.flux.features.player.data.recovery.RecoveryAction
-import com.mskd.flux.features.player.data.recovery.VideoPlaybackMode
+import com.mskd.flux.features.player.data.recovery.startingVideoPipeline
+import com.mskd.flux.features.player.data.source.chosenDecoderMode
 import com.mskd.flux.features.player.data.source.playbackSourceCapabilities
 import com.mskd.flux.features.player.data.source.usesFfmpegExtraction
 import com.mskd.flux.features.player.data.source.withFfmpegExtraction
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.report.Trace
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode as NextLibDecoderMode
 import io.github.anilbeesetti.nextlib.media3ext.renderer.subtitleDelayMilliseconds
 import org.koin.core.scope.Scope
 import org.koin.mp.KoinPlatformTools
@@ -109,10 +111,15 @@ class PlayerService : MediaSessionService() {
                 return
             }
             val session = activeSession ?: return
-            session.recoveryCoordinator.onMediaChanged()
+            // Null when the playlist is cleared: there is nothing to play yet
+            val item = mediaItem ?: return
+            session.recoveryCoordinator.onMediaChanged(
+                chosenMode = item.chosenDecoderMode(),
+                capabilities = item.playbackSourceCapabilities(this@PlayerService),
+            )
             try {
-                session.decoderManager.selectVideoDecoder(DecoderMode.SYSTEM)
-                session.decoderManager.selectAudioDecoder(DecoderMode.SYSTEM)
+                session.decoderManager.selectVideoDecoder(session.recoveryCoordinator.currentVideoMode.videoDecoder)
+                session.decoderManager.selectAudioDecoder(NextLibDecoderMode.SYSTEM)
             } catch (e: Exception) {
                 Trace.error(TAG, "Failed to reset decoder modes on Media transition", e)
             }
@@ -165,6 +172,17 @@ class PlayerService : MediaSessionService() {
                 .build()
         }
 
+        // The reader must be on the item before it reaches the player, which builds its source at once
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+        ): ListenableFuture<MutableList<MediaItem>> = super.onAddMediaItems(
+            mediaSession,
+            controller,
+            mediaItems.map { it.withStartingReader() }.toMutableList(),
+        )
+
         override fun onCustomCommand(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -203,6 +221,17 @@ class PlayerService : MediaSessionService() {
             }
         }
     }
+
+    private fun MediaItem.withStartingReader(): MediaItem {
+        val pipeline = startingVideoPipeline(
+            chosenMode = chosenDecoderMode(),
+            capabilities = playbackSourceCapabilities(this@PlayerService),
+        )
+        return withFfmpegExtraction(pipeline.reader == ExtractionReader.FFMPEG)
+    }
+
+    private val DecoderMode.videoDecoder: NextLibDecoderMode
+        get() = if (this == DecoderMode.SW) NextLibDecoderMode.FFMPEG else NextLibDecoderMode.SYSTEM
 
     override fun onCreate() {
         super.onCreate()
@@ -426,8 +455,7 @@ class PlayerService : MediaSessionService() {
 
             when (action) {
                 is RecoveryAction.RetryVideo -> {
-                    val targetDecoder = if (action.mode == VideoPlaybackMode.SW) DecoderMode.FFMPEG else DecoderMode.SYSTEM
-                    session.decoderManager.selectVideoDecoder(targetDecoder)
+                    session.decoderManager.selectVideoDecoder(action.mode.videoDecoder)
 
                     val needsFfmpegReader = action.reader == ExtractionReader.FFMPEG
                     if (currentItem.usesFfmpegExtraction() != needsFfmpegReader) {
@@ -445,7 +473,7 @@ class PlayerService : MediaSessionService() {
                 }
 
                 is RecoveryAction.RetryAudio -> {
-                    val targetDecoder = if (action.mode == AudioPlaybackMode.SW) DecoderMode.FFMPEG else DecoderMode.SYSTEM
+                    val targetDecoder = if (action.mode == AudioPlaybackMode.SW) NextLibDecoderMode.FFMPEG else NextLibDecoderMode.SYSTEM
                     session.decoderManager.selectAudioDecoder(targetDecoder)
                     exoPlayer.seekTo(resumePosition)
                     exoPlayer.playWhenReady = shouldPlay

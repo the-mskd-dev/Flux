@@ -215,13 +215,16 @@ class PlayerViewModel<out T>(
                     .collect { playMedia(it) }
             }
 
-            // Auto-select preferred language when tracks change
+            // Auto-select preferred language when tracks change, unless the manager holds the viewer's
             launch {
                 playerManager.flow
                     .filterIsInstance<PlayerManager.State.Ready<T>>()
-                    .map { it.tracks }
+                    .map { it.tracks to it.keepsTrackSelection }
                     .distinctUntilChanged()
-                    .collect { updateTracks() }
+                    // A switch cancels a selection still reading the saved languages
+                    .collectLatest { (_, keepsTrackSelection) ->
+                        if (!keepsTrackSelection) updateTracks()
+                    }
             }
 
             // Show the spinner once buffering lasts

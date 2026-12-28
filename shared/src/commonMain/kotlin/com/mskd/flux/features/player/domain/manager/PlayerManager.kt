@@ -29,6 +29,11 @@ interface PlayerManager<out T> {
             val isBuffering: Boolean = false,
             /** The Decoder mode in use, which a fallback can move away from the one asked for. */
             val decoderMode: DecoderMode = DecoderMode.HW,
+            /**
+             * The viewer's Tracks are held since a switch and put back by the manager, until the next
+             * [playMedia]: no automatic selection may run over them.
+             */
+            val keepsTrackSelection: Boolean = false,
         ) : State<T>()
         data class Error(val code: Int? = null, val name: String? = null) : State<Nothing>()
     }

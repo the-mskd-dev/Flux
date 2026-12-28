@@ -68,6 +68,7 @@ import com.mskd.flux.screens.player.composables.collectSelectedAsState
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerAmbientOverlay
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerBoostPill
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerInterface
+import com.mskd.flux.screens.player.composables.playerInterface.PlayerLoadingSpinner
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerSeekOverlay
 import com.mskd.flux.screens.player.composables.settings.PlayerSettings
 import com.mskd.flux.ui.components.ErrorScreen
@@ -247,6 +248,7 @@ fun PlayerContent(
     val currentWindowStateHolder by rememberUpdatedState(windowStateHolder)
     val seekOverlay by overlays.collectSelectedAsState { it.seekOverlay }
     val isBoosting by overlays.collectSelectedAsState { it.isBoosting }
+    val isLoading by overlays.collectSelectedAsState { it.isLoading }
 
     // The Ambient overlay is local to the screen: brightness is applied here, volume comes back from the VM
     var ambientOverlay by remember { mutableStateOf<AmbientOverlay?>(null) }
@@ -418,6 +420,12 @@ fun PlayerContent(
                 subtitleStyle = session.subtitleStyle,
             )
 
+            // Under the Interface: a node drawn over the play button would hide it from accessibility services
+            PlayerLoadingSpinner(
+                modifier = Modifier.layoutId("loadingSpinner"),
+                isLoading = { isLoading }
+            )
+
             PlayerInterface(
                 modifier = Modifier.layoutId("playerInterface"),
                 session = session,
@@ -478,6 +486,8 @@ fun playerConstraintSet(
             "ambientOverlay",
             "boostPill"
         )
+
+        val loadingSpinner = createRefFor("loadingSpinner")
 
         val leftGuideline = createGuidelineFromStart(.33f)
         val rightGuideline = createGuidelineFromEnd(.33f)
@@ -540,6 +550,10 @@ fun playerConstraintSet(
         }
 
         constrain(ambientOverlay) {
+            centerTo(parent)
+        }
+
+        constrain(loadingSpinner) {
             centerTo(parent)
         }
 

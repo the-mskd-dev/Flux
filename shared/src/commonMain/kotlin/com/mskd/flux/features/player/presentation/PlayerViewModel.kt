@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -48,6 +49,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
@@ -218,6 +220,17 @@ class PlayerViewModel<out T>(
                     .map { it.tracks }
                     .distinctUntilChanged()
                     .collect { updateTracks() }
+            }
+
+            // Show the spinner once buffering lasts
+            launch {
+                playerManager.flow
+                    .map { (it as? PlayerManager.State.Ready)?.isBuffering == true }
+                    .distinctUntilChanged()
+                    .collectLatest { isBuffering ->
+                        if (isBuffering) delay(Constants.PLAYER.SPINNER_DELAY_MS.milliseconds)
+                        _overlays.update { it.copy(isLoading = isBuffering) }
+                    }
             }
 
             // Update progress

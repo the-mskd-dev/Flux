@@ -1403,6 +1403,89 @@ class PlayerViewModelTest : FunSpec({
 
     }
 
+    context("loading spinner") {
+
+        fun bufferingVm(): MutableStateFlow<PlayerManager.State<Player>> {
+            val flow = MutableStateFlow<PlayerManager.State<Player>>(PlayerManager.State.Ready(player = player))
+            every { playerManager.flow } returns flow
+            updateVm()
+            return flow
+        }
+
+        fun ready(isBuffering: Boolean) = PlayerManager.State.Ready(player = player, isBuffering = isBuffering)
+
+        fun elapse(millis: Long) {
+            testDispatcher.scheduler.advanceTimeBy(millis)
+            testDispatcher.scheduler.runCurrent()
+        }
+
+        test("appears after 500 ms of buffering") {
+
+            val flow = bufferingVm()
+
+            flow.value = ready(isBuffering = true)
+            elapse(499L)
+            viewModel.overlays.value.isLoading shouldBe false
+
+            elapse(1L)
+            viewModel.overlays.value.isLoading shouldBe true
+
+        }
+
+        test("hidden as soon as buffering ends") {
+
+            val flow = bufferingVm()
+            flow.value = ready(isBuffering = true)
+            elapse(500L)
+
+            flow.value = ready(isBuffering = false)
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.overlays.value.isLoading shouldBe false
+
+        }
+
+        test("a short buffering never shows it") {
+
+            val flow = bufferingVm()
+
+            flow.value = ready(isBuffering = true)
+            elapse(300L)
+            flow.value = ready(isBuffering = false)
+            elapse(1_000L)
+
+            viewModel.overlays.value.isLoading shouldBe false
+
+        }
+
+        test("another player change does not restart the delay") {
+
+            val flow = bufferingVm()
+
+            flow.value = ready(isBuffering = true)
+            elapse(300L)
+            flow.value = PlayerManager.State.Ready(player = player, isBuffering = true, duration = 10_000L)
+            elapse(200L)
+
+            viewModel.overlays.value.isLoading shouldBe true
+
+        }
+
+        test("hidden when the player fails while loading") {
+
+            val flow = bufferingVm()
+            flow.value = ready(isBuffering = true)
+            elapse(500L)
+
+            flow.value = PlayerManager.State.Error()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.overlays.value.isLoading shouldBe false
+
+        }
+
+    }
+
     context("subtitles") {
 
         test("consecutive bitmap frames with distinct image references propagate through StateFlow") {

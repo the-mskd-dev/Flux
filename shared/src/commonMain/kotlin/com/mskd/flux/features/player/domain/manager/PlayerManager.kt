@@ -24,6 +24,8 @@ interface PlayerManager<out T> {
             val mediaInfo: MediaInfo? = null, // Null until the Media's tracks are known, and again on a new Media
             /** Shift of the subtitles in milliseconds: positive holds them back, negative shows them early. */
             val subtitleDelayMs: Long = 0L,
+            /** The player waits for data before it can show the picture: start, seek or new preparation. */
+            val isBuffering: Boolean = false,
         ) : State<T>()
         data class Error(val code: Int? = null, val name: String? = null) : State<Nothing>()
     }

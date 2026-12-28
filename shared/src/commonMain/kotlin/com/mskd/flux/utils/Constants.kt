@@ -41,6 +41,9 @@ object Constants {
 
         /** One press of the Subtitle delay control. */
         const val SUBTITLE_DELAY_STEP_MS = 100L
+
+        /** How long buffering lasts before the spinner shows, so that short seeks do not flash it. */
+        const val SPINNER_DELAY_MS = 500L
     }
 
 }

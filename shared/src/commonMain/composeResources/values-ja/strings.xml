@@ -300,5 +300,10 @@
     <string name="auto_play_next_episode_desc">現在のエピソードが終了すると次のエピソードを自動的に再生します</string>
     <string name="auto_play_countdown">自動再生カウントダウン</string>
     <string name="auto_play_countdown_none">なし</string>
+
+    <string name="decoder_mode">デコーダーモード</string>
+    <string name="decoder_mode_hw_desc">Android のデコーダー</string>
+    <string name="decoder_mode_hw_plus_desc">Android のデコーダー、FFmpeg でファイルを読み込み</string>
+    <string name="decoder_mode_sw_desc">FFmpeg デコーダー、バッテリー消費が増えます</string>
     <string name="next_episode_countdown">次のエピソード (%1$d秒)</string>
 </resources>

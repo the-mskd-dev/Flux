@@ -14,5 +14,6 @@ data class FluxOptionsDialogState<T, out R>(
 data class FluxOptionsDialogItem<T>(
     val value: T,
     val label: TextProvider,
-    val color: Color? = null
+    val color: Color? = null,
+    val description: TextProvider? = null,
 )

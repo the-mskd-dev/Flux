@@ -34,6 +34,7 @@ fun RadioListItem(
     text: String,
     selected: Boolean,
     leading: @Composable (() -> Unit)? = null,
+    supportingText: String? = null,
     onClick: () -> Unit
 ) {
 
@@ -54,6 +55,7 @@ fun RadioListItem(
             fontWeight = if (selected) FontWeight.W600 else FontWeight.Normal,
         ),
         leading = leading,
+        supportingText = supportingText,
     ) { indicatorModifier ->
         RadioChip(
             modifier = indicatorModifier,

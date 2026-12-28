@@ -2,6 +2,7 @@ package com.mskd.flux.features.playerCustomization.presentation
 
 import androidx.compose.runtime.Immutable
 import com.mskd.flux.core.model.core.FluxOptionsDialogState
+import com.mskd.flux.features.player.domain.model.DecoderMode
 
 @Immutable
 data class PlayerCustomizationUiState(
@@ -12,6 +13,7 @@ data class PlayerCustomizationUiState(
     val pipIsEnabled: Boolean = true,
     val autoPlayNextEpisode: Boolean = true,
     val autoPlayCountdown: Int = 10,
+    val decoderMode: DecoderMode = DecoderMode.HW,
     val optionsDialog: FluxOptionsDialogState<*, PlayerCustomizationIntent>? = null
 )
 
@@ -22,10 +24,12 @@ sealed interface PlayerCustomizationIntent {
     data object ShowRewindDialog : PlayerCustomizationIntent
     data object ShowForwardDialog : PlayerCustomizationIntent
     data object ShowAutoPlayCountdownDialog : PlayerCustomizationIntent
+    data object ShowDecoderModeDialog : PlayerCustomizationIntent
 
     data class SetRewindValue(val value: Int) : PlayerCustomizationIntent
     data class SetForwardValue(val value: Int) : PlayerCustomizationIntent
     data class SetAutoPlayCountdown(val seconds: Int) : PlayerCustomizationIntent
+    data class SetDecoderMode(val value: DecoderMode) : PlayerCustomizationIntent
 
     data class OnWaveProgressCheck(val checked: Boolean) : PlayerCustomizationIntent
     data class OnExternalPlayerCheck(val checked: Boolean) : PlayerCustomizationIntent

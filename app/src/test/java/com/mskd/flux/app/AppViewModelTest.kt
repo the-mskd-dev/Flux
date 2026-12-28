@@ -3,6 +3,7 @@ package com.mskd.flux.app
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.core.datastore.domain.UserDataStore
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
 import com.mskd.flux.navigation.domain.Route
@@ -26,11 +27,13 @@ class AppViewModelTest : FunSpec({
 
     lateinit var settingsFlow: MutableStateFlow<SettingsDataStore.State>
     lateinit var customizationFlow: MutableStateFlow<CustomizationDataStore.State>
+    lateinit var playerFlow: MutableStateFlow<PlayerDataStore.State>
     lateinit var tokenFlow: MutableStateFlow<String>
     lateinit var userFlow: MutableStateFlow<UserDataStore.State>
 
     lateinit var settingsDataStore: SettingsDataStore
     lateinit var customizationDataStore: CustomizationDataStore
+    lateinit var playerDataStore: PlayerDataStore
     lateinit var tokenDataStore: TokenDataStore
     lateinit var userDataStore: UserDataStore
     lateinit var crashLogger: CrashLogger
@@ -40,6 +43,7 @@ class AppViewModelTest : FunSpec({
     beforeTest {
         settingsFlow = MutableStateFlow(SettingsDataStore.State())
         customizationFlow = MutableStateFlow(CustomizationDataStore.State())
+        playerFlow = MutableStateFlow(PlayerDataStore.State())
         tokenFlow = MutableStateFlow("")
         userFlow = MutableStateFlow(UserDataStore.State())
 
@@ -48,6 +52,9 @@ class AppViewModelTest : FunSpec({
         }
         customizationDataStore = mockk(relaxed = true) {
             every { flow } returns customizationFlow
+        }
+        playerDataStore = mockk(relaxed = true) {
+            every { flow } returns playerFlow
         }
         tokenDataStore = mockk(relaxed = true) {
             every { flow } returns tokenFlow
@@ -61,6 +68,7 @@ class AppViewModelTest : FunSpec({
         viewModel = AppViewModel(
             settingsDataStore = settingsDataStore,
             customizationDataStore = customizationDataStore,
+            playerDataStore = playerDataStore,
             tokenDataStore = tokenDataStore,
             userDataStore = userDataStore,
             crashLogger = crashLogger,
@@ -82,6 +90,7 @@ class AppViewModelTest : FunSpec({
             val freshViewModel = AppViewModel(
                 settingsDataStore = settingsDataStore,
                 customizationDataStore = customizationDataStore,
+                playerDataStore = playerDataStore,
                 tokenDataStore = mockk(relaxed = true) {
                     every { flow } returns tokenFlow
                     every { tokenRequested } returns true
@@ -102,6 +111,7 @@ class AppViewModelTest : FunSpec({
             val freshViewModel = AppViewModel(
                 settingsDataStore = settingsDataStore,
                 customizationDataStore = customizationDataStore,
+                playerDataStore = playerDataStore,
                 tokenDataStore = mockk(relaxed = true) {
                     every { flow } returns tokenFlow
                     every { tokenRequested } returns false
@@ -125,6 +135,7 @@ class AppViewModelTest : FunSpec({
                 customizationDataStore = mockk(relaxed = true) {
                     every { flow } returns sharedCustomizationFlow
                 },
+                playerDataStore = playerDataStore,
                 tokenDataStore = mockk(relaxed = true) {
                     every { flow } returns tokenFlow
                     every { tokenRequested } returns false
@@ -150,6 +161,7 @@ class AppViewModelTest : FunSpec({
                 customizationDataStore = mockk(relaxed = true) {
                     every { flow } returns emptyFlow()
                 },
+                playerDataStore = playerDataStore,
                 tokenDataStore = mockk(relaxed = true) {
                     every { flow } returns tokenFlow
                     every { tokenRequested } returns false
@@ -170,7 +182,7 @@ class AppViewModelTest : FunSpec({
     context("requestStartupPermissions") {
 
         test("requests NOTIFICATIONS when externalPlayer is true and permission is not granted") {
-            settingsFlow.value = SettingsDataStore.State(externalPlayer = true)
+            playerFlow.value = PlayerDataStore.State(externalPlayer = true)
             every { permissionsManager.isGranted(Permission.NOTIFICATIONS) } returns false
 
             viewModel.requestStartupPermissions().join()
@@ -179,7 +191,7 @@ class AppViewModelTest : FunSpec({
         }
 
         test("skips NOTIFICATIONS request when externalPlayer is false") {
-            settingsFlow.value = SettingsDataStore.State(externalPlayer = false)
+            playerFlow.value = PlayerDataStore.State(externalPlayer = false)
             every { permissionsManager.isGranted(Permission.NOTIFICATIONS) } returns false
 
             viewModel.requestStartupPermissions().join()
@@ -188,7 +200,7 @@ class AppViewModelTest : FunSpec({
         }
 
         test("skips NOTIFICATIONS request when permission is already granted") {
-            settingsFlow.value = SettingsDataStore.State(externalPlayer = true)
+            playerFlow.value = PlayerDataStore.State(externalPlayer = true)
             every { permissionsManager.isGranted(Permission.NOTIFICATIONS) } returns true
 
             viewModel.requestStartupPermissions().join()

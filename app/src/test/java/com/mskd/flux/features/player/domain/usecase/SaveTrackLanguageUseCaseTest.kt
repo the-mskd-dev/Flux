@@ -3,7 +3,7 @@ package com.mskd.flux.features.player.domain.usecase
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.core.model.language.Language
 import com.mskd.flux.core.model.player.PlayerTrack
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.mockups.PlayerMockups
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -16,14 +16,14 @@ class SaveTrackLanguageUseCaseTest : FunSpec({
 
     fluxExtensions()
 
-    lateinit var settings: SettingsDataStore
+    lateinit var playerDataStore: PlayerDataStore
     lateinit var saveTrackLanguage: SaveTrackLanguageUseCase
 
     beforeTest {
 
-        settings = mockk(relaxed = true) {
+        playerDataStore = mockk(relaxed = true) {
             every { flow } returns MutableStateFlow(
-                SettingsDataStore.State(
+                PlayerDataStore.State(
                     subtitlesLanguage = Language.ENGLISH.code,
                     audioLanguage = Language.FRENCH.code
                 )
@@ -31,7 +31,7 @@ class SaveTrackLanguageUseCaseTest : FunSpec({
         }
 
         saveTrackLanguage = SaveTrackLanguageUseCase(
-            settings = settings
+            playerDataStore = playerDataStore
         )
 
     }
@@ -42,9 +42,9 @@ class SaveTrackLanguageUseCaseTest : FunSpec({
         saveTrackLanguage(track = PlayerMockups.Subtitles.english)
 
         // Then
-        coVerify { settings.setSubtitlesLanguage(Language.ENGLISH.code) }
-        coVerify { settings.setSubtitlesEnabled(true) }
-        coVerify(exactly = 0) { settings.setAudioLanguage(any()) }
+        coVerify { playerDataStore.setSubtitlesLanguage(Language.ENGLISH.code) }
+        coVerify { playerDataStore.setSubtitlesEnabled(true) }
+        coVerify(exactly = 0) { playerDataStore.setAudioLanguage(any()) }
 
     }
 
@@ -54,9 +54,9 @@ class SaveTrackLanguageUseCaseTest : FunSpec({
         saveTrackLanguage(track = PlayerMockups.Audio.french)
 
         // Then
-        coVerify { settings.setAudioLanguage(Language.FRENCH.code) }
-        coVerify(exactly = 0) { settings.setSubtitlesEnabled(any()) }
-        coVerify(exactly = 0) { settings.setSubtitlesLanguage(any()) }
+        coVerify { playerDataStore.setAudioLanguage(Language.FRENCH.code) }
+        coVerify(exactly = 0) { playerDataStore.setSubtitlesEnabled(any()) }
+        coVerify(exactly = 0) { playerDataStore.setSubtitlesLanguage(any()) }
 
     }
 
@@ -66,9 +66,9 @@ class SaveTrackLanguageUseCaseTest : FunSpec({
         saveTrackLanguage(track = PlayerTrack.NO_SUBTITLES)
 
         // Then
-        coVerify { settings.setSubtitlesEnabled(false) }
-        coVerify(exactly = 0) { settings.setSubtitlesLanguage(any()) }
-        coVerify(exactly = 0) { settings.setAudioLanguage(any()) }
+        coVerify { playerDataStore.setSubtitlesEnabled(false) }
+        coVerify(exactly = 0) { playerDataStore.setSubtitlesLanguage(any()) }
+        coVerify(exactly = 0) { playerDataStore.setAudioLanguage(any()) }
 
     }
 

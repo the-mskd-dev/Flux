@@ -38,7 +38,7 @@ data class MovieDto(
     @SerialName("vote_count")
     val voteCount: Int,
     @SerialName("release_date")
-    val releaseDate: String,
+    val releaseDate: String? = null,
     val genres: List<GenreDto>,
     @SerialName("adult")
     val nsfw: Boolean = false,

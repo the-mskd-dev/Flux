@@ -23,7 +23,6 @@ import com.mskd.flux.features.settings.ui.composables.SettingsAppInfoSection
 import com.mskd.flux.features.settings.ui.composables.SettingsCustomizationSection
 import com.mskd.flux.features.settings.ui.composables.SettingsDialogs
 import com.mskd.flux.features.settings.ui.composables.SettingsOtherSection
-import com.mskd.flux.features.settings.ui.composables.SettingsPlayerSection
 import com.mskd.flux.features.settings.ui.composables.SettingsPrivateFolderDialogs
 import com.mskd.flux.features.settings.ui.composables.SettingsPrivateFolderSection
 import com.mskd.flux.features.settings.ui.composables.SettingsSyncSection
@@ -60,6 +59,7 @@ fun SettingsScreen(
                 SettingsEvent.NavigateToAboutScreen -> navigate(Route.About)
                 SettingsEvent.NavigateToHowToScreen -> navigate(Route.HowTo)
                 SettingsEvent.NavigateToCustomizationScreen -> navigate(Route.Customization)
+                SettingsEvent.NavigateToPlayerCustomizationScreen -> navigate(Route.PlayerCustomization)
                 SettingsEvent.NavigateToSourcesScreen -> navigate(Route.Sources())
                 SettingsEvent.PrivateFolderPinUpdated -> {}
             }
@@ -115,11 +115,6 @@ fun SettingsContent(
         ) {
 
             SettingsCustomizationSection(
-                state = state,
-                sendIntent = sendIntent
-            )
-
-            SettingsPlayerSection(
                 state = state,
                 sendIntent = sendIntent
             )

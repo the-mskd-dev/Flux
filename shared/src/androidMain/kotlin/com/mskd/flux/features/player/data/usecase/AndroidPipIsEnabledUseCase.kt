@@ -5,17 +5,17 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Process
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import kotlinx.coroutines.flow.first
 
 class AndroidPipIsEnabledUseCase(
     private val context: Context,
-    private val settingsDataStore: SettingsDataStore
+    private val playerDataStore: PlayerDataStore
 ): PipIsEnabledUseCase {
 
     override suspend operator fun invoke() : Boolean {
 
-        val pipIsEnabled = settingsDataStore.flow.first().pipIsEnabled
+        val pipIsEnabled = playerDataStore.flow.first().pipIsEnabled
         if (!pipIsEnabled) return  false
 
         val supportsPip = context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mskd.flux.core.datastore.domain.UserDataStore
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.features.token.domain.datastore.TokenDataStore
 import com.mskd.flux.navigation.domain.Route
@@ -26,6 +27,7 @@ import kotlinx.coroutines.withContext
 class AppViewModel(
     private val settingsDataStore: SettingsDataStore,
     private val customizationDataStore: CustomizationDataStore,
+    private val playerDataStore: PlayerDataStore,
     private val tokenDataStore: TokenDataStore,
     private val userDataStore: UserDataStore,
     private val crashLogger: CrashLogger,
@@ -37,6 +39,9 @@ class AppViewModel(
 
     private val _customization = MutableStateFlow(CustomizationDataStore.State())
     val customization = _customization.asStateFlow()
+
+    private val _player = MutableStateFlow(PlayerDataStore.State())
+    val player = _player.asStateFlow()
 
     private val _startingScreen = MutableStateFlow<Route?>(null)
     val startingScreen = _startingScreen.asStateFlow()
@@ -50,10 +55,16 @@ class AppViewModel(
                 // Change report values
                 crashLogger.addCustomData(key = CrashKey.SYSTEM_FOLDERS, value = preferences.systemFoldersEnabled.toString())
                 crashLogger.addCustomData(key = CrashKey.DATA_LANGUAGE, value = (preferences.dataLanguage?.toString() ?: systemLanguage()))
-                crashLogger.addCustomData(key = CrashKey.EXTERNAL_PLAYER, value = preferences.externalPlayer.toString())
 
             }
 
+        }
+
+        viewModelScope.launch {
+            playerDataStore.flow.collect { preferences ->
+                _player.update { preferences }
+                crashLogger.addCustomData(key = CrashKey.EXTERNAL_PLAYER, value = preferences.externalPlayer.toString())
+            }
         }
 
         val customizationLoaded = CompletableDeferred<Unit>()
@@ -89,7 +100,7 @@ class AppViewModel(
     }
 
     fun requestStartupPermissions(): Job = viewModelScope.launch {
-        val externalPlayer = settingsDataStore.flow.first().externalPlayer
+        val externalPlayer = playerDataStore.flow.first().externalPlayer
         if (externalPlayer && !permissionsManager.isGranted(Permission.NOTIFICATIONS)) {
             permissionsManager.request(Permission.NOTIFICATIONS)
         }

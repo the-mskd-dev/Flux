@@ -9,7 +9,6 @@ import com.mskd.flux.ui.UiCommon
 data class CustomizationUiState(
     val uiTheme: UiCommon.THEME = UiCommon.THEME.SYSTEM,
     val color: Int? = null,
-    val waveProgress: Boolean = true,
     val oldBlurredHeader: Boolean = false,
     val itemsPerRow: Int = 3,
     val itemsCorners: Int = 12,
@@ -40,7 +39,6 @@ sealed interface CustomizationIntent {
     data class SetItemsCornersValue(val corners: Int): CustomizationIntent
     data class SetSeasonsPerRowValue(val count: Int): CustomizationIntent
     data class SetNavigationStyle(val style: NavigationStyle): CustomizationIntent
-    data class OnWaveProgressCheck(val checked: Boolean): CustomizationIntent
     data class OnOldBlurredHeaderCheck(val checked: Boolean): CustomizationIntent
     data class OnReduceAnimationsCheck(val checked: Boolean): CustomizationIntent
 }

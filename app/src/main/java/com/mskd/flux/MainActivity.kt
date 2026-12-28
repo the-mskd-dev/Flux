@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         setContent {
 
             val customization by viewModel.customization.collectAsState()
+            val player by viewModel.player.collectAsState()
             val startingScreen by viewModel.startingScreen.collectAsState()
             val isOnline by connectivityRepository.isOnline.collectAsState(false)
             val systemBarsAppearance = remember { SystemBarsAppearanceState() }
@@ -116,6 +117,7 @@ class MainActivity : ComponentActivity() {
             FluxTheme(
                 isOnline = isOnline,
                 customization = customization,
+                player = player,
                 systemBarsAppearance = systemBarsAppearance
             ) {
 
@@ -227,7 +229,7 @@ class MainActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
 
-        if (viewModel.settings.value.pipIsEnabled)
+        if (viewModel.player.value.pipIsEnabled)
             onUserLeaveHintCallback?.invoke()
 
     }

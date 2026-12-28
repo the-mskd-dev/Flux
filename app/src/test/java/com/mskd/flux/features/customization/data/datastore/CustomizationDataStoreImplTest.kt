@@ -92,24 +92,6 @@ class CustomizationDataStoreImplTest : FunSpec({
         }
     }
 
-    test("setWaveProgress should update value in flow") {
-
-        // Given
-        val newValue = !CustomizationDataStore.State().waveProgress
-        customizationDataStore.flow.test {
-            awaitItem()
-
-            // When
-            customizationDataStore.setWaveProgress(newValue)
-
-            // Then
-            val updated = awaitItem()
-            updated.waveProgress shouldBe newValue
-
-            cancelAndConsumeRemainingEvents()
-        }
-    }
-
     test("setOldBlurredHeader should update value in flow") {
 
         // Given

@@ -184,12 +184,16 @@ Chapter matching an end credits sequence of a Media. A Media can have several (c
 _Avoid_: Outro, ED, Credits, générique
 
 **Chapter button**:
-Contextual action offered during playback: skip an Opening or an Ending, or start the Next Episode.
+Contextual action offered during playback: skip an Opening or an Ending, or start the Next Episode (with an optional Auto-play countdown).
 _Avoid_: Skip button
 
 **Next Episode**:
 Episode that follows, in the same Show, the one being played (by season then number). A Movie, the last Episode of a Show and the Episode of the Unknown Artwork have none.
 _Avoid_: Prochain épisode, Up next
+
+**Auto-play**:
+Automatic advance to the Next Episode in the Internal player, driven by a configurable countdown (`None`, `5sec`, `10sec`, `15sec`) when enabled. Canceling it hides the Chapter button and suppresses automatic advance for the current Episode.
+_Avoid_: Lecture automatique, auto-next
 
 **Settings sheet**:
 Player settings sheet, either general or dedicated to choosing an audio track, a subtitle track, a Chapter or a Playback speed.
@@ -202,6 +206,10 @@ _Avoid_: Rate, tempo
 **Boost speed**:
 Temporary 2x speed while the viewer presses and holds the video; a "2x" pill shows at the top, and the previous Playback speed is restored on release. Not available in Picture-in-Picture.
 _Avoid_: Fast play, turbo
+
+**Screen format**:
+Scaling mode of the video picture in the Internal player (`Fit`, `Crop`, or `Stretch`), cycled from the Interface and remembered across Media. Picture-in-Picture always uses `Fit`.
+_Avoid_: Aspect ratio, Resize mode, Zoom
 
 **Media info**:
 Read-only technical description of a Media (container, video and audio codecs, resolution, frame rate, bitrate, channels, sampling rate), shown in the Settings sheet. A value that cannot be read shows as a placeholder.

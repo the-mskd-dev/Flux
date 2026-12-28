@@ -22,7 +22,6 @@ class CustomizationDataStoreImpl(
     object Keys {
         val UI_THEME = stringPreferencesKey("ui_theme")
         val COLOR = intPreferencesKey("color")
-        val WAVE_PROGRESS = booleanPreferencesKey("wave_progress")
         val OLD_BLURRED_HEADER = booleanPreferencesKey("old_blurred_header")
         val ITEMS_PER_ROW = intPreferencesKey("items_per_row")
         val ITEMS_CORNERS = intPreferencesKey("items_corners")
@@ -37,7 +36,6 @@ class CustomizationDataStoreImpl(
 
             val uiTheme = preferences[Keys.UI_THEME]?.let { UiCommon.THEME.valueOf(it) } ?: UiCommon.THEME.SYSTEM
             val color = preferences[Keys.COLOR]
-            val waveProgress = preferences[Keys.WAVE_PROGRESS] ?: true
             val oldBlurredHeader = preferences[Keys.OLD_BLURRED_HEADER] ?: false
             val itemsPerRow = preferences[Keys.ITEMS_PER_ROW] ?: 3
             val itemsCorners = preferences[Keys.ITEMS_CORNERS] ?: 24
@@ -48,7 +46,6 @@ class CustomizationDataStoreImpl(
             CustomizationDataStore.State(
                 uiTheme = uiTheme,
                 color = color,
-                waveProgress = waveProgress,
                 oldBlurredHeader = oldBlurredHeader,
                 itemsPerRow = itemsPerRow,
                 itemsCorners = itemsCorners,
@@ -70,12 +67,6 @@ class CustomizationDataStoreImpl(
                 preferences.remove(Keys.COLOR)
             else
                 preferences[Keys.COLOR] = color
-        }
-    }
-
-    override suspend fun setWaveProgress(waveProgress: Boolean) {
-        customizationDataStore.edit { preferences ->
-            preferences[Keys.WAVE_PROGRESS] = waveProgress
         }
     }
 

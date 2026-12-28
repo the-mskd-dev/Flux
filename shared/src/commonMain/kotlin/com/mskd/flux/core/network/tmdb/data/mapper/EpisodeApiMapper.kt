@@ -18,7 +18,7 @@ fun EpisodeDto.toDomain(
         number = this.number,
         season = this.season,
         imagePath = this.imagePath ?: "",
-        releaseDateString = this.releaseDateString,
+        releaseDateString = this.releaseDateString.orEmpty(),
         description = this.description,
         duration = duration,
         currentTime = 0L,

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.connectivity.domain.LocalConnectivity
 import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.LocalUiGlobal
 import com.mskd.flux.ui.LocalUiItemsPerRow
@@ -36,6 +37,7 @@ import dev.chrisbanes.haze.rememberHazeState
 fun FluxTheme(
     isOnline: Boolean = true,
     customization: CustomizationDataStore.State = CustomizationDataStore.State(),
+    player: PlayerDataStore.State = PlayerDataStore.State(),
     systemBarsAppearance: SystemBarsAppearanceState = remember { SystemBarsAppearanceState() },
     motionScheme: FluxMotionScheme? = null,
     content: @Composable () -> Unit
@@ -70,7 +72,7 @@ fun FluxTheme(
             seasons = customization.seasonsPerRow
         ),
         LocalUiPlayer provides Design.Player(
-            waveProgress = customization.waveProgress
+            waveProgress = player.waveProgress
         ),
         LocalEmphasizedTypography provides fluxEmphasizedTypography(),
         LocalModalHost provides modalHost,

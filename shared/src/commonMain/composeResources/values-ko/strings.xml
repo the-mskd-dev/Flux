@@ -128,6 +128,8 @@
     <string name="no_summary">줄거리 정보 없음</string>
     <string name="customization">사용자 지정</string>
     <string name="customization_desc">인터페이스 사용자 지정</string>
+    <string name="player">플레이어</string>
+    <string name="player_customization_desc">플레이어 사용자 지정</string>
     <string name="accent_color">포인트 색상</string>
     <string name="color_red">빨강</string>
     <string name="color_blue">파랑</string>
@@ -294,4 +296,9 @@
     <string name="unknown_info_title">일치하지 않는 동영상</string>
     <string name="unknown_info_desc">이 동영상은 영화나 시리즈에 자동으로 연결할 수 없었습니다. 자세한 정보를 보려면 여기를 탭하세요.</string>
     <string name="selected">선택됨</string>
+    <string name="auto_play_next_episode">다음 에피소드 자동 재생</string>
+    <string name="auto_play_next_episode_desc">현재 에피소드가 끝나면 다음 에피소드를 자동으로 재생합니다</string>
+    <string name="auto_play_countdown">자동 재생 카운트다운</string>
+    <string name="auto_play_countdown_none">없음</string>
+    <string name="next_episode_countdown">다음 에피소드 (%1$d초)</string>
 </resources>

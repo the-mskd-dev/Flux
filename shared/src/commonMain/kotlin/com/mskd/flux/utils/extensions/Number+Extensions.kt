@@ -3,18 +3,35 @@ package com.mskd.flux.utils.extensions
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
 
-fun Long.timeDescription(withoutSeconds: Boolean = false) : String {
-    val seconds = this / 1000
-    val hours = seconds / 3600
-    val minutes = (seconds % 3600) / 60
-    val remainingSeconds = seconds % 60
+fun Long.timeDescription(withoutSeconds: Boolean = false): String {
+    val totalSeconds = coerceAtLeast(0L) / 1000
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val remainingSeconds = totalSeconds % 60
+    val includeSeconds = !withoutSeconds && (remainingSeconds > 0 || (hours == 0L && minutes == 0L))
 
-    return buildString {
-        if (hours > 0) append("${hours}h ")
-        if (minutes > 0) append("${minutes}min ")
-        if ((remainingSeconds > 0 || isEmpty()) && !withoutSeconds) append("${remainingSeconds}sec")
-    }.trim()
+    return formatTimeDescription(
+        hours = hours,
+        minutes = minutes,
+        seconds = if (includeSeconds) remainingSeconds else null,
+    )
 }
+
+internal expect fun formatTimeDescription(
+    hours: Long,
+    minutes: Long,
+    seconds: Long?,
+): String
+
+internal fun formatTimeDescriptionFallback(
+    hours: Long,
+    minutes: Long,
+    seconds: Long?,
+): String = buildString {
+    if (hours > 0) append("${hours}h ")
+    if (minutes > 0) append("${minutes}min ")
+    if (seconds != null) append("${seconds}sec")
+}.trim()
 
 fun Long.formatMinSec(): String {
     if (this <= 0L) return "00:00"

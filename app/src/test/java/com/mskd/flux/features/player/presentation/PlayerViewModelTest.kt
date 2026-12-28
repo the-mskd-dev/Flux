@@ -1,7 +1,10 @@
 package com.mskd.flux.features.player.presentation
 
 import android.graphics.Bitmap
+import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.core.model.artwork.Artwork
@@ -14,12 +17,14 @@ import com.mskd.flux.features.artwork.fake.FakeObserveArtworkUseCase
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.usecase.GetSubtitlesUseCase
 import com.mskd.flux.features.player.data.PipIsEnabledUseCase
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.PlayerParams
+import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.features.player.domain.model.SubtitleBitmap
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleImage
@@ -30,7 +35,6 @@ import com.mskd.flux.features.player.domain.usecase.GetChaptersUseCase
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
 import com.mskd.flux.features.player.fake.PlayerTestCases
 import com.mskd.flux.features.progress.domain.ProgressTracker
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.mockups.PlayerMockups
 import com.mskd.flux.utils.Constants
@@ -44,18 +48,20 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PlayerViewModelTest : FunSpec({
 
-    fluxExtensions()
+    val testDispatcher = fluxExtensions()
 
     lateinit var viewModel: PlayerViewModel<Player>
     lateinit var observeArtworkUseCase: ObserveArtworkUseCase
-    lateinit var settingsDataStore: SettingsDataStore
+    lateinit var playerDataStore: PlayerDataStore
     lateinit var subtitlesDataStore: SubtitlesDataStore
     lateinit var progressTracker: ProgressTracker
     lateinit var playerManager: PlayerManager<Player>
@@ -65,7 +71,12 @@ class PlayerViewModelTest : FunSpec({
     lateinit var saveTrackLanguageUseCase: SaveTrackLanguageUseCase
     lateinit var getChaptersUseCase: GetChaptersUseCase
 
+    var isVmInitialized = false
+
     fun updateVm(mediaId: Long = MediaMockups.episode1.mediaId) {
+        if (isVmInitialized) {
+            viewModel.viewModelScope.cancel()
+        }
 
         val media = MediaMockups.allMedias.find { it.mediaId == mediaId }
         media?.let { observeArtworkUseCase(it.artworkId) }
@@ -77,7 +88,7 @@ class PlayerViewModelTest : FunSpec({
         viewModel = PlayerViewModel(
             params = playerParams,
             observeArtworkUseCase = observeArtworkUseCase,
-            settingsDataStore = settingsDataStore,
+            playerDataStore = playerDataStore,
             subtitlesDataStore = subtitlesDataStore,
             playerManager = playerManager,
             pipIsEnabledUseCase = pipIsEnabledUseCase,
@@ -86,13 +97,21 @@ class PlayerViewModelTest : FunSpec({
             saveTrackLanguageUseCase = saveTrackLanguageUseCase,
             getChaptersUseCase = getChaptersUseCase,
         )
+        isVmInitialized = true
 
+    }
+
+    afterTest {
+        if (isVmInitialized) {
+            viewModel.viewModelScope.cancel()
+            isVmInitialized = false
+        }
     }
 
     beforeTest {
 
-        settingsDataStore = mockk(relaxed = true) {
-            every { flow } returns MutableStateFlow(SettingsDataStore.State())
+        playerDataStore = mockk(relaxed = true) {
+            every { flow } returns MutableStateFlow(PlayerDataStore.State())
         }
 
         subtitlesDataStore = mockk(relaxed = true) {
@@ -466,7 +485,10 @@ class PlayerViewModelTest : FunSpec({
             viewModel.overlays.test {
                 awaitItem()
                 progressFlow.value = MediaMockups.episode1.duration - 10_000L
-                awaitItem().chapterButton shouldBe ChapterButton.NextEpisode(nextEpisode = MediaMockups.episode2)
+                awaitItem().chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 10, totalSeconds = 10, isPaused = true),
+                )
 
                 // When
                 viewModel.handleIntent(PlayerIntent.OnMediaNext)
@@ -635,13 +657,19 @@ class PlayerViewModelTest : FunSpec({
                     VideoChapter(index = 2, start = 1_200_000L, end = 1_380_000L, type = VideoChapterType.ENDING),
                 ),
                 progress = 1_300_000L,
-                expectedChapterButton = ChapterButton.NextEpisode(nextEpisode = MediaMockups.episode2)
+                expectedChapterButton = ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 10, totalSeconds = 10, isPaused = true),
+                )
             ),
             PlayerTestCases.ChapterButtonTest(
                 description = "progress near the end of the media shows the NextEpisode button",
                 chapters = emptyList(),
                 progress = 1_370_000L,
-                expectedChapterButton = ChapterButton.NextEpisode(nextEpisode = MediaMockups.episode2)
+                expectedChapterButton = ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 10, totalSeconds = 10, isPaused = true),
+                )
             ),
             PlayerTestCases.ChapterButtonTest(
                 description = "progress in a normal chapter hides the button",
@@ -915,8 +943,10 @@ class PlayerViewModelTest : FunSpec({
 
             // When
             progressFlow.value = 1_370_000L
-            awaitItem().chapterButton shouldBe
-                ChapterButton.NextEpisode(nextEpisode = MediaMockups.episode2)
+            awaitItem().chapterButton shouldBe ChapterButton.NextEpisode(
+                nextEpisode = MediaMockups.episode2,
+                countdown = NextEpisodeCountdown(remainingSeconds = 10, totalSeconds = 10, isPaused = true),
+            )
             progressFlow.value = 1_371_000L
             progressFlow.value = 1_372_000L
             progressFlow.value = 1_373_000L
@@ -1046,11 +1076,11 @@ class PlayerViewModelTest : FunSpec({
     }
 
     test("select track exception safety") {
-        settingsDataStore = mockk(relaxed = true) {
-            every { flow } returns MutableStateFlow(SettingsDataStore.State())
+        playerDataStore = mockk(relaxed = true) {
+            every { flow } returns MutableStateFlow(PlayerDataStore.State())
             coEvery { setAudioLanguage(any()) } throws RuntimeException("Mock database write failure")
         }
-        saveTrackLanguageUseCase = SaveTrackLanguageUseCase(settings = settingsDataStore)
+        saveTrackLanguageUseCase = SaveTrackLanguageUseCase(playerDataStore = playerDataStore)
         updateVm()
 
         viewModel.session.test {
@@ -1490,6 +1520,573 @@ class PlayerViewModelTest : FunSpec({
             viewModel.handleIntent(PlayerIntent.ResetSubtitleStyle)
 
             coVerify(timeout = 1000) { subtitlesDataStore.reset() }
+        }
+
+    }
+
+    context("async chapter loading") {
+
+        test("playMedia starts immediately while chapter probing is suspended, then populates chapters") {
+            val chapterDeferred = CompletableDeferred<List<VideoChapter>>()
+            coEvery { getChaptersUseCase(media = MediaMockups.episode1) } coAnswers { chapterDeferred.await() }
+            updateVm(mediaId = MediaMockups.episode1.mediaId)
+
+            val loadedChapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 90_000L, type = VideoChapterType.OPENING, title = "OP"),
+                VideoChapter(index = 1, start = 90_000L, end = 1_200_000L, type = VideoChapterType.CHAPTER, title = "Part A"),
+            )
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                item.content.chapters shouldBe emptyList()
+                coVerify(timeout = 1000) {
+                    playerManager.playMedia(
+                        media = MediaMockups.episode1,
+                        externalSubtitles = emptyList(),
+                    )
+                }
+
+                chapterDeferred.complete(loadedChapters)
+
+                var updated = awaitItem()
+                while (updated !is State.Content || updated.content.chapters != loadedChapters) {
+                    updated = awaitItem()
+                }
+                updated.content.chapters shouldBe loadedChapters
+
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("switching to Next Episode cancels in-flight chapter probe and prevents overwriting") {
+            val ep1Deferred = CompletableDeferred<List<VideoChapter>>()
+            val ep2Chapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 60_000L, type = VideoChapterType.OPENING, title = "OP2"),
+            )
+            coEvery { getChaptersUseCase(media = MediaMockups.episode1) } coAnswers { ep1Deferred.await() }
+            coEvery { getChaptersUseCase(media = MediaMockups.episode2) } returns ep2Chapters
+            updateVm(mediaId = MediaMockups.episode1.mediaId)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+
+                var ep2Session = awaitItem()
+                while (ep2Session !is State.Content || ep2Session.content.media.mediaId != MediaMockups.episode2.mediaId || ep2Session.content.chapters != ep2Chapters) {
+                    ep2Session = awaitItem()
+                }
+
+                // Late completion of episode 1's probe must not overwrite episode 2's chapters
+                val staleChapters = listOf(
+                    VideoChapter(index = 0, start = 0L, end = 10_000L, type = VideoChapterType.CHAPTER, title = "Stale"),
+                )
+                ep1Deferred.complete(staleChapters)
+
+                ep2Session.content.chapters shouldBe ep2Chapters
+                expectNoEvents()
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("switching from an episode with chapters to Next Episode clears stale chapters while probing") {
+            val ep1Chapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 90_000L, type = VideoChapterType.OPENING, title = "OP1"),
+            )
+            val ep2Deferred = CompletableDeferred<List<VideoChapter>>()
+            coEvery { getChaptersUseCase(media = MediaMockups.episode1) } returns ep1Chapters
+            coEvery { getChaptersUseCase(media = MediaMockups.episode2) } coAnswers { ep2Deferred.await() }
+            updateVm(mediaId = MediaMockups.episode1.mediaId)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content || item.content.chapters != ep1Chapters) {
+                    item = awaitItem()
+                }
+
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+
+                var ep2Session = awaitItem()
+                while (ep2Session !is State.Content || ep2Session.content.media.mediaId != MediaMockups.episode2.mediaId) {
+                    ep2Session = awaitItem()
+                }
+                ep2Session.content.chapters shouldBe emptyList()
+
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+    }
+
+    context("auto-play next episode") {
+
+        fun setupAutoPlay(
+            mediaId: Long = MediaMockups.episode1.mediaId,
+            duration: Long = MediaMockups.episode1.duration,
+            isPlaying: Boolean = true,
+            isEnded: Boolean = false,
+            playbackSpeed: Float = 1f,
+            autoPlayEnabled: Boolean = true,
+            countdownSeconds: Int = 5,
+            chapters: List<VideoChapter> = emptyList(),
+        ): Triple<MutableStateFlow<PlayerManager.State<Player>>, MutableStateFlow<Long>, MutableStateFlow<PlayerDataStore.State>> {
+            val playerPrefsFlow = MutableStateFlow(
+                PlayerDataStore.State(
+                    autoPlayNextEpisode = autoPlayEnabled,
+                    autoPlayCountdown = countdownSeconds,
+                )
+            )
+            every { playerDataStore.flow } returns playerPrefsFlow
+            coEvery { getChaptersUseCase(any()) } returns chapters
+
+            val playerStateFlow = MutableStateFlow<PlayerManager.State<Player>>(
+                PlayerManager.State.Ready(
+                    player = player,
+                    isPlaying = isPlaying,
+                    isEnded = isEnded,
+                    duration = duration,
+                    playbackSpeed = playbackSpeed,
+                )
+            )
+            val progressFlow = MutableStateFlow(0L)
+            playerManager = mockk(relaxed = true) {
+                every { flow } returns playerStateFlow
+                every { progress } returns progressFlow
+            }
+            updateVm(mediaId = mediaId)
+            return Triple(playerStateFlow, progressFlow, playerPrefsFlow)
+        }
+
+        test("countdown starts on last 15s, ticks in real seconds independent of speed, and advances at 0") {
+            val (_, progressFlow, _) = setupAutoPlay(playbackSpeed = 2f, countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 5, totalSeconds = 5, isPaused = false),
+                )
+
+                testDispatcher.scheduler.advanceTimeBy(1_000L)
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 4, totalSeconds = 5, isPaused = false),
+                )
+
+                testDispatcher.scheduler.advanceTimeBy(4_000L)
+                testDispatcher.scheduler.runCurrent()
+
+                var next = awaitItem()
+                while (next !is State.Content || next.content.media.mediaId != MediaMockups.episode2.mediaId) {
+                    next = awaitItem()
+                }
+                coVerify(exactly = 1) {
+                    progressTracker.recordProgress(media = MediaMockups.episode1, position = any(), forceWatched = true)
+                }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("countdown starts on last Ending chapter") {
+            val chapters = listOf(
+                VideoChapter(index = 0, start = 0L, end = 90_000L, type = VideoChapterType.OPENING),
+                VideoChapter(index = 1, start = 90_000L, end = 1_200_000L, type = VideoChapterType.CHAPTER),
+                VideoChapter(index = 2, start = 1_200_000L, end = 1_380_000L, type = VideoChapterType.ENDING),
+            )
+            val (_, progressFlow, _) = setupAutoPlay(chapters = chapters, countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content || item.content.chapters != chapters) item = awaitItem()
+
+                progressFlow.value = 1_250_000L
+                testDispatcher.scheduler.runCurrent()
+
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 5, totalSeconds = 5, isPaused = false),
+                )
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("duration 0 with progress 0 does not falsely trigger NextEpisode") {
+            val (_, progressFlow, _) = setupAutoPlay(duration = 0L, countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = 0L
+                testDispatcher.scheduler.runCurrent()
+
+                viewModel.overlays.value.chapterButton shouldBe null
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("manual tap during countdown advances immediately and cancels timer") {
+            val (_, progressFlow, _) = setupAutoPlay(countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                val button = viewModel.overlays.value.chapterButton.shouldBeInstanceOf<ChapterButton.NextEpisode>()
+
+                viewModel.handleIntent(PlayerIntent.OnChapterButtonTap(button))
+                testDispatcher.scheduler.runCurrent()
+
+                var next = awaitItem()
+                while (next !is State.Content || next.content.media.mediaId != MediaMockups.episode2.mediaId) {
+                    next = awaitItem()
+                }
+                testDispatcher.scheduler.advanceTimeBy(10_000L)
+                testDispatcher.scheduler.runCurrent()
+
+                coVerify(exactly = 1) {
+                    progressTracker.recordProgress(media = MediaMockups.episode1, position = any(), forceWatched = true)
+                }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("CancelNextEpisodeCountdown hides button, blocks seek re-entry and STATE_ENDED, and resets on next episode") {
+            coEvery { progressTracker.nextEpisode(media = MediaMockups.episode2, onlyAvailable = true) } returns MediaMockups.episode3
+            val (playerStateFlow, progressFlow, _) = setupAutoPlay(countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton.shouldBeInstanceOf<ChapterButton.NextEpisode>()
+
+                viewModel.handleIntent(PlayerIntent.CancelNextEpisodeCountdown)
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe null
+
+                // Seek out and re-enter same episode: stays canceled
+                progressFlow.value = 100_000L
+                testDispatcher.scheduler.runCurrent()
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe null
+
+                // STATE_ENDED on same episode: does not auto-play
+                playerStateFlow.value = PlayerManager.State.Ready(
+                    player = player,
+                    isPlaying = true,
+                    isEnded = true,
+                    duration = MediaMockups.episode1.duration,
+                )
+                testDispatcher.scheduler.advanceTimeBy(10_000L)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
+
+                // Switching to episode 2 resets cancellation
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+                testDispatcher.scheduler.runCurrent()
+                var ep2 = awaitItem()
+                while (ep2 !is State.Content || ep2.content.media.mediaId != MediaMockups.episode2.mediaId) {
+                    ep2 = awaitItem()
+                }
+                playerStateFlow.value = PlayerManager.State.Ready(
+                    player = player,
+                    isPlaying = true,
+                    isEnded = false,
+                    duration = MediaMockups.episode2.duration,
+                )
+                progressFlow.value = 0L
+                testDispatcher.scheduler.runCurrent()
+                progressFlow.value = MediaMockups.episode2.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode3,
+                    countdown = NextEpisodeCountdown(remainingSeconds = 5, totalSeconds = 5, isPaused = false),
+                )
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("countdown pauses on !isPlaying and on SettingsSheet, and resumes from remainingSeconds") {
+            val (playerStateFlow, progressFlow, _) = setupAutoPlay(countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+
+                testDispatcher.scheduler.advanceTimeBy(2_000L)
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 3, totalSeconds = 5, isPaused = false)
+
+                // Pause playback
+                playerStateFlow.value = (playerStateFlow.value as PlayerManager.State.Ready).copy(isPlaying = false)
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 3, totalSeconds = 5, isPaused = true)
+
+                testDispatcher.scheduler.advanceTimeBy(5_000L)
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 3, totalSeconds = 5, isPaused = true)
+
+                // Resume playback, then open SettingsSheet
+                playerStateFlow.value = (playerStateFlow.value as PlayerManager.State.Ready).copy(isPlaying = true)
+                testDispatcher.scheduler.runCurrent()
+                viewModel.handleIntent(PlayerIntent.ShowSettings(SettingsSheet.Settings))
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 3, totalSeconds = 5, isPaused = true)
+
+                testDispatcher.scheduler.advanceTimeBy(5_000L)
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 3, totalSeconds = 5, isPaused = true)
+
+                // Close SettingsSheet -> finishes remaining 3 seconds
+                viewModel.handleIntent(PlayerIntent.ShowSettings(null))
+                testDispatcher.scheduler.runCurrent()
+                testDispatcher.scheduler.advanceTimeBy(3_000L)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 1) {
+                    progressTracker.recordProgress(media = MediaMockups.episode1, position = any(), forceWatched = true)
+                }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("backward seek out of NextEpisode zone resets countdown on re-entry") {
+            val (_, progressFlow, _) = setupAutoPlay(countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                testDispatcher.scheduler.advanceTimeBy(2_000L)
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown?.remainingSeconds shouldBe 3
+
+                // Seek backward out of zone
+                progressFlow.value = 100_000L
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe null
+
+                // Re-enter zone -> fresh 5 seconds
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 5, totalSeconds = 5, isPaused = false)
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("entering PiP suspends countdown and exiting PiP resumes it; STATE_ENDED advances in PiP") {
+            val (playerStateFlow, progressFlow, _) = setupAutoPlay(countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                testDispatcher.scheduler.advanceTimeBy(2_000L)
+                testDispatcher.scheduler.runCurrent()
+
+                // Enter PiP
+                viewModel.handleIntent(PlayerIntent.OnPipChange(isInPip = true))
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = null,
+                )
+
+                // Exit PiP -> resumes
+                viewModel.handleIntent(PlayerIntent.OnPipChange(isInPip = false))
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown shouldBe
+                    NextEpisodeCountdown(remainingSeconds = 3, totalSeconds = 5, isPaused = false)
+
+                // Enter PiP again and reach STATE_ENDED -> auto-plays
+                viewModel.handleIntent(PlayerIntent.OnPipChange(isInPip = true))
+                testDispatcher.scheduler.runCurrent()
+                playerStateFlow.value = (playerStateFlow.value as PlayerManager.State.Ready).copy(isEnded = true)
+                testDispatcher.scheduler.runCurrent()
+
+                coVerify(exactly = 1) {
+                    progressTracker.recordProgress(media = MediaMockups.episode1, position = any(), forceWatched = true)
+                }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("countdown 0 keeps manual button in last 15s and advances at STATE_ENDED") {
+            val (playerStateFlow, progressFlow, _) = setupAutoPlay(countdownSeconds = 0)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = null,
+                )
+
+                testDispatcher.scheduler.advanceTimeBy(10_000L)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
+
+                playerStateFlow.value = (playerStateFlow.value as PlayerManager.State.Ready).copy(isEnded = true)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 1) {
+                    progressTracker.recordProgress(media = MediaMockups.episode1, position = any(), forceWatched = true)
+                }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("STATE_ENDED advances before countdown reaches 0") {
+            val (playerStateFlow, progressFlow, _) = setupAutoPlay(countdownSeconds = 10)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                progressFlow.value = MediaMockups.episode1.duration - 2_000L
+                testDispatcher.scheduler.runCurrent()
+                (viewModel.overlays.value.chapterButton as ChapterButton.NextEpisode).countdown?.remainingSeconds shouldBe 10
+
+                playerStateFlow.value = (playerStateFlow.value as PlayerManager.State.Ready).copy(isEnded = true)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 1) {
+                    progressTracker.recordProgress(media = MediaMockups.episode1, position = any(), forceWatched = true)
+                }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("STATE_ENDED does not advance when paused or when auto-play is disabled") {
+            val (playerStateFlow, progressFlow, _) = setupAutoPlay(isPlaying = false, isEnded = true, countdownSeconds = 5)
+
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                testDispatcher.scheduler.advanceTimeBy(10_000L)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
+                cancelAndConsumeRemainingEvents()
+            }
+
+            // Auto-play disabled
+            val (disabledFlow, disabledProgress, _) = setupAutoPlay(autoPlayEnabled = false, countdownSeconds = 5)
+            viewModel.session.test {
+                var item = awaitItem()
+                while (item !is State.Content) item = awaitItem()
+
+                disabledProgress.value = MediaMockups.episode1.duration - 10_000L
+                testDispatcher.scheduler.runCurrent()
+                viewModel.overlays.value.chapterButton shouldBe ChapterButton.NextEpisode(
+                    nextEpisode = MediaMockups.episode2,
+                    countdown = null,
+                )
+
+                disabledFlow.value = (disabledFlow.value as PlayerManager.State.Ready).copy(isEnded = true)
+                testDispatcher.scheduler.runCurrent()
+                coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("no countdown and no auto-play on Movie, last Episode, or Unknown Artwork") {
+            for (terminalMedia in listOf(MediaMockups.movie, MediaMockups.episodes.lastEpisode, MediaMockups.unknownEpisode)) {
+                val (playerStateFlow, progressFlow, _) = setupAutoPlay(
+                    mediaId = terminalMedia.mediaId,
+                    duration = terminalMedia.duration,
+                    countdownSeconds = 5,
+                )
+
+                viewModel.session.test {
+                    var item = awaitItem()
+                    while (item !is State.Content) item = awaitItem()
+
+                    progressFlow.value = terminalMedia.duration - 5_000L
+                    testDispatcher.scheduler.runCurrent()
+                    viewModel.overlays.value.chapterButton shouldBe null
+
+                    playerStateFlow.value = (playerStateFlow.value as PlayerManager.State.Ready).copy(isEnded = true)
+                    testDispatcher.scheduler.advanceTimeBy(10_000L)
+                    testDispatcher.scheduler.runCurrent()
+                    coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
+                    cancelAndConsumeRemainingEvents()
+                }
+            }
+        }
+
+    }
+
+    context("screen format") {
+
+        test("session exposes persisted screenFormat from PlayerDataStore") {
+            val prefsFlow = MutableStateFlow(PlayerDataStore.State(screenFormat = ScreenFormat.CROP))
+            every { playerDataStore.flow } returns prefsFlow
+
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.session.test {
+                val item = awaitItem()
+                val content = if (item is State.Content) item else awaitItem() as State.Content
+                content.content.screenFormat shouldBe ScreenFormat.CROP
+
+                prefsFlow.value = prefsFlow.value.copy(screenFormat = ScreenFormat.STRETCH)
+                testDispatcher.scheduler.runCurrent()
+                (awaitItem() as State.Content).content.screenFormat shouldBe ScreenFormat.STRETCH
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("CycleScreenFormat cycles FIT -> CROP -> STRETCH -> FIT in PlayerDataStore") {
+            val prefsFlow = MutableStateFlow(PlayerDataStore.State(screenFormat = ScreenFormat.FIT))
+            every { playerDataStore.flow } returns prefsFlow
+            coEvery { playerDataStore.setScreenFormat(any()) } answers {
+                prefsFlow.value = prefsFlow.value.copy(screenFormat = firstArg())
+            }
+
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
+            testDispatcher.scheduler.runCurrent()
+            coVerify { playerDataStore.setScreenFormat(ScreenFormat.CROP) }
+
+            viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
+            testDispatcher.scheduler.runCurrent()
+            coVerify { playerDataStore.setScreenFormat(ScreenFormat.STRETCH) }
+
+            viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
+            testDispatcher.scheduler.runCurrent()
+            coVerify { playerDataStore.setScreenFormat(ScreenFormat.FIT) }
         }
 
     }

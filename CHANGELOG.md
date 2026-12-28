@@ -1,8 +1,10 @@
-## Version 1.10.0
+## Version 1.10.1
 
-- Feature: Customize subtitle appearance in player settings
-- Feature: Add "Reduce animations" accessibility option
-- Feature: Redesigned UI across setup, sources, artwork, and player screens
-- Fix: Unknown media duration display
-- Core: KMP permissions manager and preview mock datasets
-- Doc: Updated Play Store, F-Droid, and GitHub metadata
+- Feature: Auto-play next episode countdown and player settings screen
+- Feature: Screen format button with Fit, Crop, and Stretch modes
+- Feature: Reorganized player controls with full-width seek bar
+- Feature: Start playback with Enter key on movie and season pages
+- Feature: Add Turkish language support
+- Fix: Prevent Android 12+ crash on player background startup
+- Fix: Handle missing TMDB dates and incomplete episodes
+- Core: Faster internal player startup with HW+ / SW fallback

@@ -7,6 +7,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.TrackSelectionParameters
@@ -22,11 +23,13 @@ import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.player.domain.manager.PlayerManager
+import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleTextSpan
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
+import com.mskd.flux.services.PlayerService
 import com.mskd.flux.features.player.fake.colorSpan
 import com.mskd.flux.features.player.fake.spannedText
 import com.mskd.flux.features.player.fake.stubSpannedStringValueOf
@@ -51,8 +54,10 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.slot
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,11 +77,11 @@ class AndroidPlayerManagerTest : FunSpec({
         manager = AndroidPlayerManager(
             context = mockk(relaxed = true),
             saveTrackLanguageUseCase = saveTrackLanguageUseCase,
-            decoderManagerHolder = mockk(relaxed = true)
         )
     }
 
     afterTest {
+        unmockkObject(PlayerService.Companion)
         unmockkStatic(Uri::class)
         unmockkStatic("org.jetbrains.compose.resources.StringResourcesKt")
     }
@@ -781,5 +786,201 @@ class AndroidPlayerManagerTest : FunSpec({
         val latestParams = capturedParams.last()
         latestParams.overrides.keys shouldContain externalFrAss.mediaTrackGroup
         (manager.flow.first() as PlayerManager.State.Ready).selectedSubtitles?.label shouldBe "Français (ASS)"
+    }
+
+    test("initial seek precision is FAST so the first EXACT seek sends the precision command") {
+        val exactCommand = mockk<androidx.media3.session.SessionCommand>(relaxed = true)
+        mockkObject(PlayerService.Companion)
+        every { PlayerService.setSeekPrecisionCommand(SeekPrecision.EXACT) } returns exactCommand
+
+        val controller = mockk<MediaController>(relaxed = true)
+        setReady(controller)
+
+        manager.seekTo(progress = 12_000L, precision = SeekPrecision.EXACT)
+
+        verify(exactly = 1) { controller.sendCustomCommand(exactCommand, any()) }
+        verify(exactly = 1) { controller.seekTo(12_000L) }
+    }
+
+    test("playMedia resets seek precision to FAST after a prior EXACT seek") {
+        stubAndroidUriAndResources()
+        val exactCommand = mockk<androidx.media3.session.SessionCommand>(relaxed = true)
+        val fastCommand = mockk<androidx.media3.session.SessionCommand>(relaxed = true)
+        mockkObject(PlayerService.Companion)
+        every { PlayerService.setSeekPrecisionCommand(SeekPrecision.EXACT) } returns exactCommand
+        every { PlayerService.setSeekPrecisionCommand(SeekPrecision.FAST) } returns fastCommand
+
+        val sentCommands = mutableListOf<androidx.media3.session.SessionCommand>()
+        val controller = mockk<MediaController>(relaxed = true) {
+            every { trackSelectionParameters } returns TrackSelectionParameters.DEFAULT
+            every { sendCustomCommand(any(), any()) } answers {
+                sentCommands += firstArg<androidx.media3.session.SessionCommand>()
+                mockk(relaxed = true)
+            }
+        }
+        setReady(controller)
+
+        manager.seekTo(progress = 1_000L, precision = SeekPrecision.EXACT)
+
+        val movie = Movie(
+            artworkId = 1L,
+            title = "Test Movie",
+            releaseDateString = "2025-01-01",
+            description = "",
+            voteAverage = 8f,
+            voteCount = 10,
+            duration = 120.minToMs,
+            currentTime = 30_000L,
+            file = UserFile(
+                name = "Movie.mkv",
+                path = "content://com.android.externalstorage.documents/tree/primary/document/101",
+                source = FileSource.SAF,
+            ),
+            isAvailable = true,
+        )
+
+        manager.playMedia(movie)
+
+        sentCommands shouldContainExactly listOf(exactCommand, fastCommand)
+    }
+
+    test("selectTrack does not rewrite trackSelectionParameters when parameters are unchanged") {
+        val (player, capturedParams) = setupSelectionPlayer(
+            tracks = Tracks.EMPTY,
+            initialParams = TrackSelectionParameters.DEFAULT.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                .build(),
+        )
+
+        manager.selectTrack(PlayerTrack.NO_SUBTITLES)
+
+        capturedParams.size shouldBe 0
+        verify(exactly = 0) { player.trackSelectionParameters = any() }
+    }
+
+    test("onPlayerError surfaces PlaybackException directly as Error state") {
+        setReady()
+        val error = PlaybackException(
+            "Decoder init failed",
+            null,
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+        )
+
+        manager.onPlayerError(error)
+
+        manager.flow.first() shouldBe PlayerManager.State.Error(
+            code = PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            name = error.errorCodeName,
+        )
+    }
+
+    fun playbackStateChangedEvents(): Player.Events = mockk(relaxed = true) {
+        every { contains(Player.EVENT_PLAYBACK_STATE_CHANGED) } returns true
+        every { containsAny(*anyIntVararg()) } returns true
+    }
+
+    test("onEvents sets isEnded to true when playback state changes to STATE_ENDED") {
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_ENDED
+        }
+        setReady(player)
+
+        manager.onEvents(player, playbackStateChangedEvents())
+
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe true
+    }
+
+    test("onEvents sets isEnded to false when playback state changes to STATE_READY") {
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_ENDED
+        }
+        setReady(player)
+
+        val events = playbackStateChangedEvents()
+        manager.onEvents(player, events)
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe true
+
+        every { player.playbackState } returns Player.STATE_READY
+        manager.onEvents(player, events)
+
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe false
+    }
+
+    test("playMedia with a new Media resets isEnded to false") {
+        stubAndroidUriAndResources()
+        val player = mockk<Player>(relaxed = true) {
+            every { playbackState } returns Player.STATE_ENDED
+            every { trackSelectionParameters } returns TrackSelectionParameters.DEFAULT
+        }
+        setReady(player)
+        manager.onEvents(player, playbackStateChangedEvents())
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe true
+
+        val movie = Movie(
+            artworkId = 1L,
+            title = "Test Movie",
+            releaseDateString = "2025-01-01",
+            description = "",
+            voteAverage = 8f,
+            voteCount = 10,
+            duration = 120.minToMs,
+            currentTime = 0L,
+            file = UserFile(
+                name = "Movie.mkv",
+                path = "content://com.android.externalstorage.documents/tree/primary/document/202",
+                source = FileSource.SAF,
+            ),
+            isAvailable = true,
+        )
+
+        manager.playMedia(movie)
+
+        (manager.flow.first() as PlayerManager.State.Ready).isEnded shouldBe false
+    }
+
+    test("onPlayerError stops active progress monitoring") {
+        val player = mockk<Player>(relaxed = true) {
+            every { isPlaying } returns true
+        }
+        setReady(player)
+        manager.onEvents(player, playbackStateChangedEvents())
+
+        val progressJobField = AndroidPlayerManager::class.java.getDeclaredField("progressJob").apply { isAccessible = true }
+        (progressJobField.get(manager) as? kotlinx.coroutines.Job)?.isActive shouldBe true
+
+        manager.onPlayerError(
+            PlaybackException("Playback failed", null, PlaybackException.ERROR_CODE_UNSPECIFIED)
+        )
+
+        progressJobField.get(manager).shouldBeNull()
+        manager.flow.first() shouldBe PlayerManager.State.Error(
+            code = PlaybackException.ERROR_CODE_UNSPECIFIED,
+            name = "ERROR_CODE_UNSPECIFIED",
+        )
+    }
+
+    test("disconnect after Error releases controllerFuture and resets state to Idle") {
+        val sessionField = AndroidPlayerManager::class.java.getDeclaredField("currentSessionId").apply { isAccessible = true }
+        sessionField.set(manager, "session")
+        val stateField = AndroidPlayerManager::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (stateField.get(manager) as MutableStateFlow<PlayerManager.State<Player>>).value =
+            PlayerManager.State.Error(code = PlaybackException.ERROR_CODE_IO_UNSPECIFIED, name = "IO")
+
+        val future = mockk<com.google.common.util.concurrent.ListenableFuture<MediaController>>(relaxed = true)
+        val futureField = AndroidPlayerManager::class.java.getDeclaredField("controllerFuture").apply { isAccessible = true }
+        futureField.set(manager, future)
+
+        mockkStatic(MediaController::class)
+        every { MediaController.releaseFuture(future) } just Runs
+        try {
+            manager.disconnect(sessionId = "session")
+
+            verify { MediaController.releaseFuture(future) }
+            futureField.get(manager).shouldBeNull()
+            manager.flow.first() shouldBe PlayerManager.State.Idle
+        } finally {
+            unmockkStatic(MediaController::class)
+        }
     }
 })

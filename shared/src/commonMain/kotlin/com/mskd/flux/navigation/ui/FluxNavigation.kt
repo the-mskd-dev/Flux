@@ -28,6 +28,7 @@ import com.mskd.flux.features.gallery.ui.GalleryScreen
 import com.mskd.flux.features.howTo.ui.HowToScreen
 import com.mskd.flux.features.message.ui.MessageScreen
 import com.mskd.flux.features.people.ui.PersonScreen
+import com.mskd.flux.features.playerCustomization.ui.PlayerCustomizationScreen
 import com.mskd.flux.features.privateFolder.ui.PrivateScreen
 import com.mskd.flux.features.settings.ui.SettingsScreen
 import com.mskd.flux.features.setup.ui.SetupScreen
@@ -196,6 +197,11 @@ fun FluxNavigation(
                     }
                     entry<Route.Customization> {
                         CustomizationScreen(
+                            onBack = { navigator.onBack() },
+                        )
+                    }
+                    entry<Route.PlayerCustomization> {
+                        PlayerCustomizationScreen(
                             onBack = { navigator.onBack() },
                         )
                     }

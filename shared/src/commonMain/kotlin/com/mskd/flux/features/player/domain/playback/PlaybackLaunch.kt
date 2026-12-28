@@ -2,8 +2,8 @@ package com.mskd.flux.features.player.domain.playback
 
 import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.model.artwork.Media
+import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.progress.domain.ProgressTracker
-import com.mskd.flux.features.settings.domain.datastore.SettingsDataStore
 import com.mskd.flux.report.Trace
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
  * so the result is still recorded when Flux was killed while the External player was open.
  */
 class PlaybackLaunch(
-    private val settings: SettingsDataStore,
+    private val playerDataStore: PlayerDataStore,
     private val externalPlayer: ExternalPlayerAdapter,
     private val progressTracker: ProgressTracker,
     private val pendingLaunchStore: PendingLaunchStore,
@@ -40,7 +40,7 @@ class PlaybackLaunch(
     suspend fun play(media: Media, forceInternal: Boolean): PlaybackOutcome {
         pendingLaunchStore.clear() // a stale launch must never capture a later result
         if (!media.isAvailable) return PlaybackOutcome.Unavailable
-        if (forceInternal || !settings.externalPlayerIsEnabled()) return PlaybackOutcome.OpenInternalPlayer(media)
+        if (forceInternal || !playerDataStore.externalPlayerIsEnabled()) return PlaybackOutcome.OpenInternalPlayer(media)
 
         // Set before the adapter is called: a result delivered immediately must not be dropped.
         pendingLaunchStore.set(PendingLaunch(artworkId = media.artworkId, mediaId = media.mediaId))

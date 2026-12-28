@@ -301,5 +301,10 @@
     <string name="auto_play_next_episode_desc">Spielt die nächste Folge automatisch ab, wenn die aktuelle endet</string>
     <string name="auto_play_countdown">Countdown für automatische Wiedergabe</string>
     <string name="auto_play_countdown_none">Keiner</string>
+
+    <string name="decoder_mode">Decodermodus</string>
+    <string name="decoder_mode_hw_desc">Android-Decoder</string>
+    <string name="decoder_mode_hw_plus_desc">Android-Decoder, Datei wird mit FFmpeg gelesen</string>
+    <string name="decoder_mode_sw_desc">FFmpeg-Decoder, verbraucht mehr Akku</string>
     <string name="next_episode_countdown">Nächste Folge (%1$dsec)</string>
 </resources>

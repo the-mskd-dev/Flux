@@ -49,6 +49,7 @@ fun <T, R> FluxOptionsDialog(
 
                     RadioListItem(
                         text = value.uppercaseFirstLetter().orEmpty(),
+                        supportingText = option.description?.resolve(),
                         selected = selectedValue == option.value,
                         onClick = { selectedValue = option.value },
                         leading = option.color?.let { { ColorDot(it) } }

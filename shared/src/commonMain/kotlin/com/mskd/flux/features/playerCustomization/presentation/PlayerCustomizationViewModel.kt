@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.mskd.flux.core.model.core.FluxOptionsDialogItem
 import com.mskd.flux.core.model.core.FluxOptionsDialogState
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.presentation.descriptionResource
+import com.mskd.flux.features.player.presentation.label
 import com.mskd.flux.system.Permission
 import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.ui.text.TextProvider
@@ -13,6 +16,7 @@ import flux.shared.generated.resources.auto_play_countdown
 import flux.shared.generated.resources.auto_play_countdown_none
 import flux.shared.generated.resources.button_forward
 import flux.shared.generated.resources.button_rewind
+import flux.shared.generated.resources.decoder_mode
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,6 +47,7 @@ class PlayerCustomizationViewModel(
             pipIsEnabled = player.pipIsEnabled,
             autoPlayNextEpisode = player.autoPlayNextEpisode,
             autoPlayCountdown = player.autoPlayCountdown,
+            decoderMode = player.decoderMode,
             optionsDialog = dialog,
         )
     }.stateIn(
@@ -77,6 +82,7 @@ class PlayerCustomizationViewModel(
                 values = listOf(0, 5, 10, 15),
                 applyValue = PlayerCustomizationIntent::SetAutoPlayCountdown,
             )
+            PlayerCustomizationIntent.ShowDecoderModeDialog -> showDecoderModeDialog()
 
             is PlayerCustomizationIntent.SetRewindValue -> {
                 playerDataStore.setRewindValue(intent.value)
@@ -88,6 +94,10 @@ class PlayerCustomizationViewModel(
             }
             is PlayerCustomizationIntent.SetAutoPlayCountdown -> {
                 playerDataStore.setAutoPlayCountdown(intent.seconds)
+                hideDialog()
+            }
+            is PlayerCustomizationIntent.SetDecoderMode -> {
+                playerDataStore.setDecoderMode(intent.value)
                 hideDialog()
             }
 
@@ -120,6 +130,22 @@ class PlayerCustomizationViewModel(
                 FluxOptionsDialogItem(value = seconds, label = label)
             },
             applyValue = applyValue,
+        )
+        _optionsDialogState.update { dialogState }
+    }
+
+    private fun showDecoderModeDialog() {
+        val dialogState = FluxOptionsDialogState(
+            titleResId = Res.string.decoder_mode,
+            currentValue = uiState.value.decoderMode,
+            options = DecoderMode.entries.map { mode ->
+                FluxOptionsDialogItem(
+                    value = mode,
+                    label = TextProvider.Static(mode.label),
+                    description = TextProvider.Resource(mode.descriptionResource),
+                )
+            },
+            applyValue = PlayerCustomizationIntent::SetDecoderMode,
         )
         _optionsDialogState.update { dialogState }
     }

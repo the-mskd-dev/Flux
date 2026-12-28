@@ -1,5 +1,7 @@
 package com.mskd.flux.features.player.data.recovery
 
+import androidx.media3.common.C
+import androidx.media3.common.Tracks
 import com.mskd.flux.features.player.domain.model.DecoderMode
 
 /** Audio decoding pipeline mode managed by [PlaybackRecoveryCoordinator]. */
@@ -65,6 +67,13 @@ fun startingVideoPipeline(chosenMode: DecoderMode, capabilities: PlaybackSourceC
     // HW applies to every item, so there is always one
     fallbackOrder(chosenMode).firstNotNullOf { videoPipeline(it, capabilities) }
 
+/**
+ * A video Track exists and none can be played. One that only exceeds the declared capabilities of the
+ * decoder often plays, so it counts as playable.
+ */
+private fun Tracks.hasUnplayableVideo(): Boolean =
+    containsType(C.TRACK_TYPE_VIDEO) && !isTypeSupported(C.TRACK_TYPE_VIDEO, /* allowExceedsCapabilities = */ true)
+
 /** Recovery action returned by [PlaybackRecoveryCoordinator] for a single failure. */
 sealed interface RecoveryAction {
     val restartFromStart: Boolean
@@ -82,13 +91,14 @@ sealed interface RecoveryAction {
 }
 
 /**
- * Pure-Kotlin state machine governing the automatic video fallback and the independent `HW -> SW`
- * audio fallback per Media.
+ * State machine, independent of the player, governing the automatic video fallback and the independent
+ * `HW -> SW` audio fallback per Media.
  *
  * Video starts from the chosen [DecoderMode]; the others follow in the order HW, HW+, SW. A decoder
- * failure rules out the mode, a reader rejection rules out the reader only, so SW tries its other
- * reader before giving way. Rejections are expected: NextLib's FFmpeg reader refuses a whole file,
- * not just a Track, when a codec is unknown to it (VC-1) or the video is HDR.
+ * failure, raised as an error or read from the Tracks, rules out the mode. A reader rejection rules out
+ * the reader only, so SW tries its other reader before giving way. Rejections are expected: NextLib's
+ * FFmpeg reader refuses a whole file, not just a Track, when a codec is unknown to it (VC-1) or the
+ * video is HDR.
  */
 class PlaybackRecoveryCoordinator {
 
@@ -111,6 +121,12 @@ class PlaybackRecoveryCoordinator {
     private val rejectedReaders = mutableSetOf<ExtractionReader>()
     private var audioSwAttempted = false
 
+    /** Set once the attempt in progress is counted for its video, until a new one is under way. */
+    private var isUnplayableVideoCounted = false
+
+    /** The last attempt that failed only because of its video: it was still playing the audio. */
+    private var audioOnlyPipeline: VideoPipeline? = null
+
     /** Resets all failure state and starts the new Media from [chosenMode]. */
     fun onMediaChanged(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities) {
         onViewerSwitch(chosenMode, capabilities)
@@ -129,7 +145,29 @@ class PlaybackRecoveryCoordinator {
         currentVideoReader = start.reader
         failedVideoModes.clear()
         rejectedReaders.clear()
+        isUnplayableVideoCounted = false
+        audioOnlyPipeline = null
         return start
+    }
+
+    /**
+     * Judges the Tracks of the attempt in progress: a video that cannot be played raises no error, so it
+     * counts as a decoder failure here, once per attempt. A new attempt first reports no Tracks, which is
+     * why every restart must reload the item.
+     */
+    fun onTracksChanged(
+        tracks: Tracks,
+        positionMs: Long,
+        capabilities: PlaybackSourceCapabilities,
+    ): RecoveryAction.RetryVideo? {
+        if (!tracks.hasUnplayableVideo()) {
+            isUnplayableVideoCounted = false
+            return null
+        }
+        if (isUnplayableVideoCounted) return null
+        isUnplayableVideoCounted = true
+        audioOnlyPipeline = VideoPipeline(currentVideoMode, currentVideoReader)
+        return onFailure(PlaybackFailureKind.VIDEO_DECODER, positionMs, capabilities) as RecoveryAction.RetryVideo?
     }
 
     /** Evaluates a failure and returns the next [RecoveryAction], or null when exhausted/unrecoverable. */
@@ -168,9 +206,12 @@ class PlaybackRecoveryCoordinator {
         restartFromStart: Boolean,
         capabilities: PlaybackSourceCapabilities,
     ): RecoveryAction.RetryVideo? {
+        val failed = VideoPipeline(currentVideoMode, currentVideoReader)
         val next = fallbackOrder(chosenMode)
             .filterNot { it in failedVideoModes }
             .firstNotNullOfOrNull { videoPipeline(it, capabilities, rejectedReaders) }
+            // Nothing left to try: audio without a picture is better than the error screen
+            ?: audioOnlyPipeline?.takeIf { it != failed && it.reader !in rejectedReaders }
             ?: return null
 
         currentVideoMode = next.mode

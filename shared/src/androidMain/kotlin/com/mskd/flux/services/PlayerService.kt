@@ -17,6 +17,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.ParserException
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
@@ -39,7 +40,6 @@ import com.mskd.flux.features.player.data.recovery.VideoPipeline
 import com.mskd.flux.features.player.data.recovery.startingVideoPipeline
 import com.mskd.flux.features.player.data.source.chosenDecoderMode
 import com.mskd.flux.features.player.data.source.playbackSourceCapabilities
-import com.mskd.flux.features.player.data.source.usesFfmpegExtraction
 import com.mskd.flux.features.player.data.source.withFfmpegExtraction
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.DecoderMode
@@ -134,6 +134,26 @@ class PlayerService : MediaSessionService() {
                 session.decoderManager.selectAudioDecoder(NextLibDecoderMode.SYSTEM)
             } catch (e: Exception) {
                 Trace.error(TAG, "Failed to reset decoder modes on Media transition", e)
+            }
+        }
+
+        // A video the mode cannot play raises no error: only the Tracks tell
+        override fun onTracksChanged(tracks: Tracks) {
+            val session = activeSession ?: return
+            val exoPlayer = session.player as? ExoPlayer ?: return
+            val currentItem = exoPlayer.currentMediaItem ?: return
+            // The player's Tracks rather than the argument: a restart made earlier in the same batch of
+            // events has cleared them, while the argument still describes the attempt being left
+            val action = session.recoveryCoordinator.onTracksChanged(
+                tracks = exoPlayer.currentTracks,
+                positionMs = exoPlayer.currentPosition,
+                capabilities = currentItem.playbackSourceCapabilities(this@PlayerService),
+            ) ?: return
+
+            try {
+                fallBackVideo(session, exoPlayer, currentItem, action, cause = "unplayable video")
+            } catch (e: Exception) {
+                Trace.error(TAG, "Service recovery failed", e)
             }
         }
 
@@ -467,24 +487,12 @@ class PlayerService : MediaSessionService() {
         error: PlaybackException,
     ) {
         try {
-            val resumePosition = if (action.restartFromStart) 0L else exoPlayer.currentPosition.coerceAtLeast(0L)
-
             when (action) {
-                is RecoveryAction.RetryVideo -> {
-                    restartVideo(
-                        session = session,
-                        exoPlayer = exoPlayer,
-                        currentItem = currentItem,
-                        pipeline = VideoPipeline(action.mode, action.reader),
-                        positionMs = resumePosition,
-                    )
-                    Trace.info(
-                        TAG,
-                        "Recovered from ${error.errorCodeName} via video=${action.mode} reader=${action.reader} at $resumePosition ms",
-                    )
-                }
+                is RecoveryAction.RetryVideo ->
+                    fallBackVideo(session, exoPlayer, currentItem, action, cause = error.errorCodeName)
 
                 is RecoveryAction.RetryAudio -> {
+                    val resumePosition = resumePosition(exoPlayer, action)
                     val shouldPlay = exoPlayer.playWhenReady
                     val targetDecoder = if (action.mode == AudioPlaybackMode.SW) NextLibDecoderMode.FFMPEG else NextLibDecoderMode.SYSTEM
                     session.decoderManager.selectAudioDecoder(targetDecoder)
@@ -500,6 +508,22 @@ class PlayerService : MediaSessionService() {
         } catch (e: Exception) {
             Trace.error(TAG, "Service recovery failed", e)
         }
+    }
+
+    private fun resumePosition(exoPlayer: ExoPlayer, action: RecoveryAction): Long =
+        if (action.restartFromStart) 0L else exoPlayer.currentPosition.coerceAtLeast(0L)
+
+    /** An automatic switch to the next video pipeline: the saved mode and the failure history stay. */
+    private fun fallBackVideo(
+        session: ActiveSession,
+        exoPlayer: ExoPlayer,
+        currentItem: MediaItem,
+        action: RecoveryAction.RetryVideo,
+        cause: String,
+    ) {
+        val positionMs = resumePosition(exoPlayer, action)
+        restartVideo(session, exoPlayer, currentItem, VideoPipeline(action.mode, action.reader), positionMs)
+        Trace.info(TAG, "Recovered from $cause via video=${action.mode} reader=${action.reader} at $positionMs ms")
     }
 
     /** The viewer's switch of the loaded Media, at the exact position, with play or pause kept. */
@@ -525,7 +549,8 @@ class PlayerService : MediaSessionService() {
 
     /**
      * Stops the player, then prepares [currentItem] again with [pipeline] from [positionMs], keeping play
-     * or pause. The item is only reloaded when the reader changes.
+     * or pause. The item is reloaded even when the reader is unchanged: a stopped player keeps its Track
+     * selection, and could report the one of the attempt being left as the new one.
      */
     private fun restartVideo(
         session: ActiveSession,
@@ -535,17 +560,15 @@ class PlayerService : MediaSessionService() {
         positionMs: Long,
     ) {
         // Before the decoder changes, or the running player would select Tracks again for the attempt being
-        // left. Seeking a stopped player is also exact, whatever its seek parameters.
+        // left. A position set on a stopped player is also exact, whatever its seek parameters.
         exoPlayer.stop()
         session.decoderManager.selectVideoDecoder(pipeline.mode.videoDecoder)
 
-        val needsFfmpegReader = pipeline.reader == ExtractionReader.FFMPEG
-        if (currentItem.usesFfmpegExtraction() != needsFfmpegReader) {
-            isInternalSourceReload = true
-            exoPlayer.setMediaItem(currentItem.withFfmpegExtraction(needsFfmpegReader), positionMs)
-        } else {
-            exoPlayer.seekTo(positionMs)
-        }
+        isInternalSourceReload = true
+        exoPlayer.setMediaItem(
+            currentItem.withFfmpegExtraction(pipeline.reader == ExtractionReader.FFMPEG),
+            positionMs,
+        )
         exoPlayer.prepare()
         publishDecoderMode(session)
     }

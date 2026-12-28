@@ -23,7 +23,7 @@ import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.SubtitleRenderingMode
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.withFfmpegSubtitles
 
 internal const val EXTRA_FFMPEG_EXTRACTION = "com.mskd.flux.FFMPEG_EXTRACTION"
-private const val EXTRA_DECODER_MODE = "com.mskd.flux.DECODER_MODE"
+private const val EXTRA_CHOSEN_DECODER_MODE = "com.mskd.flux.DECODER_MODE"
 
 @OptIn(UnstableApi::class)
 internal fun MediaItem.usesFfmpegExtraction(): Boolean {
@@ -36,10 +36,10 @@ internal fun MediaItem.usesFfmpegExtraction(): Boolean {
 
 /** The Decoder mode chosen when this item was sent to the player, not the one in use after a fallback. */
 internal fun MediaItem.chosenDecoderMode(): DecoderMode =
-    DecoderMode.fromName(mediaMetadata.extras?.getString(EXTRA_DECODER_MODE))
+    DecoderMode.fromName(mediaMetadata.extras?.getString(EXTRA_CHOSEN_DECODER_MODE))
 
 internal fun MediaItem.withChosenDecoderMode(mode: DecoderMode): MediaItem =
-    withExtras { putString(EXTRA_DECODER_MODE, mode.name) }
+    withExtras { putString(EXTRA_CHOSEN_DECODER_MODE, mode.name) }
 
 internal fun MediaItem.withFfmpegExtraction(enabled: Boolean): MediaItem =
     withExtras { putBoolean(EXTRA_FFMPEG_EXTRACTION, enabled) }
@@ -56,20 +56,24 @@ private fun MediaItem.withExtras(put: Bundle.() -> Unit): MediaItem {
 }
 
 @OptIn(UnstableApi::class)
-internal fun MediaItem.playbackSourceCapabilities(context: Context): PlaybackSourceCapabilities {
+fun MediaItem.playbackSourceCapabilities(
+    context: Context,
+    isSoftwareDecoderAvailable: Boolean = true,
+): PlaybackSourceCapabilities {
     val config = localConfiguration ?: return PlaybackSourceCapabilities(
         isClearProgressive = false,
-        prefersStandardReaderForSoftware = false,
+        isSoftwareDecoderAvailable = isSoftwareDecoderAvailable,
     )
     val isClearProgressive = config.drmConfiguration == null &&
         Util.inferContentType(config.uri, config.mimeType) == C.CONTENT_TYPE_OTHER
 
-    val mimeType = containerMimeType(context)?.lowercase()
-    val prefersStandardReaderForSoftware = mimeType == "video/mp4" || mimeType == "video/webm"
-
     return PlaybackSourceCapabilities(
         isClearProgressive = isClearProgressive,
-        prefersStandardReaderForSoftware = prefersStandardReaderForSoftware,
+        isSoftwareDecoderAvailable = isSoftwareDecoderAvailable,
+        prefersStandardReaderForSoftware = {
+            val mimeType = containerMimeType(context)?.lowercase()
+            mimeType == "video/mp4" || mimeType == "video/webm"
+        },
     )
 }
 

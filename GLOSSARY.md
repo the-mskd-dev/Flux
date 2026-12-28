@@ -200,7 +200,7 @@ Way the Internal player reads and decodes the video of a Media: HW (Android deco
 _Avoid_: Decoder, Decoding mode, Codec
 
 **Settings sheet**:
-Player settings sheet, either general or dedicated to choosing an audio track, a subtitle track, a Chapter or a Playback speed.
+Player settings sheet, either general or dedicated to choosing an audio track, a subtitle track, a Chapter, a Playback speed or a Decoder mode.
 _Avoid_: Bottom sheet, menu
 
 **Playback speed**:

@@ -16,6 +16,7 @@ import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.mapper.toPlayerTrack
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.VideoChapter
@@ -184,6 +185,7 @@ class PlayerViewModel<out T>(
                     subtitleDelayMs = playerState.subtitleDelayMs,
                     subtitleStyle = subtitleStyle,
                     screenFormat = playerPrefs.screenFormat,
+                    decoderMode = playerState.decoderMode,
                 )
             )
         }
@@ -321,6 +323,7 @@ class PlayerViewModel<out T>(
             is PlayerIntent.SelectTrack -> selectTrack(track = intent.track)
             is PlayerIntent.SelectChapter -> selectChapter(chapter = intent.chapter)
             is PlayerIntent.SetPlaybackSpeed -> playerManager.setPlaybackSpeed(speed = intent.speed)
+            is PlayerIntent.SelectDecoderMode -> selectDecoderMode(mode = intent.mode)
             is PlayerIntent.OnVolumeChange -> onVolumeChange(delta = intent.delta)
             is PlayerIntent.OnChapterButtonTap -> onChapterButtonTap(button = intent.button)
             PlayerIntent.CancelNextEpisodeCountdown -> cancelNextEpisodeCountdown()
@@ -361,6 +364,11 @@ class PlayerViewModel<out T>(
             externalSubtitles = externalSubtitles,
             decoderMode = playerDataStore.flow.first().decoderMode,
         )
+    }
+
+    private suspend fun selectDecoderMode(mode: DecoderMode) {
+        playerDataStore.setDecoderMode(mode)
+        playerManager.setDecoderMode(mode)
     }
 
     private suspend fun changeSubtitleDelay(deltaMs: Long) {

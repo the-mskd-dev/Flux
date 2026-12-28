@@ -66,7 +66,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class AndroidPlayerManager(
     private val context: Context,
     private val saveTrackLanguageUseCase: SaveTrackLanguageUseCase,
-) : Player.Listener, PlayerManager<Player> {
+) : Player.Listener, MediaController.Listener, PlayerManager<Player> {
 
     private companion object {
         const val TAG = "AndroidPlayerManager"
@@ -120,7 +120,7 @@ class AndroidPlayerManager(
         _state.value = PlayerManager.State.Connecting
 
         val sessionToken = SessionToken(context, ComponentName(context, PlayerService::class.java))
-        val future = MediaController.Builder(context, sessionToken).buildAsync()
+        val future = MediaController.Builder(context, sessionToken).setListener(this).buildAsync()
         controllerFuture = future
 
         future.addListener({
@@ -134,7 +134,10 @@ class AndroidPlayerManager(
 
                 controller.addListener(this@AndroidPlayerManager)
                 lastSeekPrecision = SeekPrecision.FAST
-                _state.value = PlayerManager.State.Ready(player = controller)
+                _state.value = PlayerManager.State.Ready(
+                    player = controller,
+                    decoderMode = PlayerService.decoderModeFrom(controller.sessionExtras),
+                )
             } catch (e: Exception) {
                 Trace.error(tag = TAG, message = "Failed to connect", throwable = e)
                 _state.value = PlayerManager.State.Error()
@@ -286,6 +289,12 @@ class AndroidPlayerManager(
 
     }
 
+    // The service owns the mode in use and ignores a switch to it, so the state only follows its report
+    override fun setDecoderMode(mode: DecoderMode) {
+        val controller = readyState?.player as? MediaController ?: return
+        controller.sendCustomCommand(PlayerService.setDecoderModeCommand(mode), Bundle.EMPTY)
+    }
+
     override fun selectTrack(track: PlayerTrack) {
         val player = readyState?.player ?: return
         val currentTracks = player.currentTracks
@@ -336,6 +345,13 @@ class AndroidPlayerManager(
     //endregion
 
     //region Player events
+
+    // Sent by the service whenever the mode in use changes, fallbacks included
+    override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+        _state.update { state ->
+            (state as? PlayerManager.State.Ready)?.copy(decoderMode = PlayerService.decoderModeFrom(extras)) ?: state
+        }
+    }
 
     override fun onEvents(player: Player, events: Player.Events) {
         if (_state.value !is PlayerManager.State.Ready) return

@@ -113,14 +113,23 @@ class PlaybackRecoveryCoordinator {
 
     /** Resets all failure state and starts the new Media from [chosenMode]. */
     fun onMediaChanged(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities) {
+        onViewerSwitch(chosenMode, capabilities)
+        currentAudioMode = AudioPlaybackMode.HW
+        audioSwAttempted = false
+    }
+
+    /**
+     * Starts the loaded Media over from [chosenMode] and returns the pipeline to apply. Only the video
+     * failure history is forgotten, so a mode that failed can be tried again: audio is left as it is.
+     */
+    fun onViewerSwitch(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities): VideoPipeline {
         val start = startingVideoPipeline(chosenMode, capabilities)
         this.chosenMode = chosenMode
         currentVideoMode = start.mode
         currentVideoReader = start.reader
-        currentAudioMode = AudioPlaybackMode.HW
         failedVideoModes.clear()
         rejectedReaders.clear()
-        audioSwAttempted = false
+        return start
     }
 
     /** Evaluates a failure and returns the next [RecoveryAction], or null when exhausted/unrecoverable. */

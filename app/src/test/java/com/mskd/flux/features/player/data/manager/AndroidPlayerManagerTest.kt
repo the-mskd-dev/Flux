@@ -3,6 +3,7 @@ package com.mskd.flux.features.player.data.manager
 import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Bundle
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
@@ -15,6 +16,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.core.model.artwork.Movie
@@ -25,6 +27,7 @@ import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleTextSpan
@@ -307,6 +310,31 @@ class AndroidPlayerManagerTest : FunSpec({
 
         verify { controller.sendCustomCommand(any(), any()) }
         (manager.flow.first() as PlayerManager.State.Ready).subtitleDelayMs shouldBe -300L
+    }
+
+    test("a viewer switch of Decoder mode is sent to the service") {
+        val command = mockk<SessionCommand>()
+        mockkObject(PlayerService.Companion)
+        every { PlayerService.setDecoderModeCommand(DecoderMode.SW) } returns command
+        val controller = mockk<MediaController>(relaxed = true)
+        setReady(controller)
+
+        manager.setDecoderMode(DecoderMode.SW)
+
+        verify { controller.sendCustomCommand(command, any()) }
+    }
+
+    test("the Decoder mode in use follows the service, after a switch and after a fallback") {
+        fun extrasWith(mode: DecoderMode) = mockk<Bundle> { every { getString(any()) } returns mode.name }
+        suspend fun modeInUse() = (manager.flow.first() as PlayerManager.State.Ready).decoderMode
+        val controller = mockk<MediaController>(relaxed = true)
+        setReady(controller)
+
+        manager.onExtrasChanged(controller, extrasWith(DecoderMode.SW))
+        modeInUse() shouldBe DecoderMode.SW
+
+        manager.onExtrasChanged(controller, extrasWith(DecoderMode.HW_PLUS))
+        modeInUse() shouldBe DecoderMode.HW_PLUS
     }
 
     test("chosen speed reaches the player and is exposed in state") {

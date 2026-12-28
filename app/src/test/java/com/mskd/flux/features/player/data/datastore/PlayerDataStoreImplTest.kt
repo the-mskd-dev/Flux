@@ -4,10 +4,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.mskd.flux.core.datastore.InMemoryPreferencesDataStore
 import com.mskd.flux.core.model.language.Language
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.ScreenFormat
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -104,6 +106,29 @@ class PlayerDataStoreImplTest : FunSpec({
         }
 
         playerDataStore.flow.first().screenFormat shouldBe ScreenFormat.FIT
+    }
+
+    test("Decoder mode is HW by default") {
+        playerDataStore.flow.first().decoderMode shouldBe DecoderMode.HW
+    }
+
+    test("saved Decoder mode is read back by a new store") {
+        DecoderMode.entries.forEach { mode ->
+            playerDataStore.setDecoderMode(mode)
+
+            val restartedStore = PlayerDataStoreImpl(playerDataStore = preferencesDataStore)
+            restartedStore.flow.first().decoderMode shouldBe mode
+        }
+    }
+
+    test("unknown stored decoder_mode falls back to HW") {
+        preferencesDataStore.updateData { prefs ->
+            prefs.toMutablePreferences().apply {
+                this[stringPreferencesKey("decoder_mode")] = "INVALID_MODE"
+            }
+        }
+
+        playerDataStore.flow.first().decoderMode shouldBe DecoderMode.HW
     }
 
 })

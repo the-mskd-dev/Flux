@@ -301,5 +301,10 @@
     <string name="auto_play_next_episode_desc">Reproduce automáticamente el siguiente episodio al terminar el actual</string>
     <string name="auto_play_countdown">Cuenta regresiva</string>
     <string name="auto_play_countdown_none">Ninguna</string>
+
+    <string name="decoder_mode">Modo de decodificación</string>
+    <string name="decoder_mode_hw_desc">Decodificadores de Android</string>
+    <string name="decoder_mode_hw_plus_desc">Decodificadores de Android, archivo leído con FFmpeg</string>
+    <string name="decoder_mode_sw_desc">Decodificador FFmpeg, consume más batería</string>
     <string name="next_episode_countdown">Siguiente episodio (%1$dsec)</string>
 </resources>

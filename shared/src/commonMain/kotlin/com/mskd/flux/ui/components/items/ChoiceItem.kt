@@ -3,11 +3,13 @@ package com.mskd.flux.ui.components.items
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +38,7 @@ internal fun ChoiceItem(
     containerColor: Color = Color.Transparent,
     textStyle: TextStyle = Text.Style.listBody(),
     leading: @Composable (() -> Unit)? = null,
+    supportingText: String? = null,
     indicator: @Composable (Modifier) -> Unit,
 ) {
     val selectionModifier = when (type) {
@@ -92,12 +95,28 @@ internal fun ChoiceItem(
             }
         }
 
-        Text.Adaptive(
-            modifier = Modifier
-                .expressiveSideBounce(ref = content)
-                .weight(1f),
-            text = text,
-            style = textStyle,
-        )
+        val contentModifier = Modifier
+            .expressiveSideBounce(ref = content)
+            .weight(1f)
+
+        if (supportingText == null) {
+            Text.Adaptive(
+                modifier = contentModifier,
+                text = text,
+                style = textStyle,
+            )
+        } else {
+            Column(modifier = contentModifier) {
+                Text.Adaptive(
+                    text = text,
+                    style = textStyle,
+                )
+                Text.Adaptive(
+                    text = supportingText,
+                    style = Text.Style.cardLabel(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }

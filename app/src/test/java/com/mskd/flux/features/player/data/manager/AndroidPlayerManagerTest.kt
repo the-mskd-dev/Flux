@@ -1027,4 +1027,276 @@ class AndroidPlayerManagerTest : FunSpec({
             unmockkStatic(MediaController::class)
         }
     }
+
+    // region Keeping Tracks across a switch
+
+    /** A service-side player: its Tracks and parameters change like the ones a controller mirrors. */
+    class SwitchingPlayer {
+        var tracks: Tracks = Tracks.EMPTY
+            private set
+        var parameters: TrackSelectionParameters = TrackSelectionParameters.DEFAULT
+        var parameterWrites = 0
+            private set
+        val controller: MediaController = mockk(relaxed = true) {
+            every { currentTracks } answers { tracks }
+            every { trackSelectionParameters } answers { parameters }
+            every { trackSelectionParameters = any() } answers {
+                parameters = firstArg()
+                parameterWrites++
+            }
+        }
+
+        fun report(manager: AndroidPlayerManager, vararg groups: Tracks.Group) {
+            tracks = if (groups.isEmpty()) Tracks.EMPTY else Tracks(groups.toList())
+            manager.onTracksChanged(tracks)
+        }
+    }
+
+    fun switchingPlayer(): SwitchingPlayer {
+        mockkObject(PlayerService.Companion)
+        every { PlayerService.setDecoderModeCommand(any()) } returns mockk()
+        return SwitchingPlayer().also { setReady(it.controller) }
+    }
+
+    suspend fun ready() = manager.flow.first() as PlayerManager.State.Ready
+
+    fun video(id: String) = trackGroup(Format.Builder().setId(id).setSampleMimeType(MimeTypes.VIDEO_H264).build())
+
+    fun audio(id: String, language: String?, selected: Boolean = false) = trackGroup(
+        Format.Builder().setId(id).setSampleMimeType(MimeTypes.AUDIO_AAC).setLanguage(language).build(),
+        selected = selected,
+    )
+
+    fun subtitle(id: String, language: String?, label: String? = null, selected: Boolean = false) = subtitleGroup(
+        subtitleFormat(id = id, mimeType = MimeTypes.APPLICATION_SUBRIP, language = language, label = label),
+        selectedIndex = if (selected) 0 else null,
+    )
+
+    /** The Tracks as the Media3 reader gives them: with the names of the file. */
+    fun standardReaderTracks(selectedSubtitle: Int? = null) = arrayOf(
+        video("1"),
+        audio("2", "ja", selected = true),
+        subtitle("3", "en", "English", selected = selectedSubtitle == 0),
+        subtitle("4", "fr", "Full", selected = selectedSubtitle == 1),
+        subtitle("5", "fr", "Forced", selected = selectedSubtitle == 2),
+    )
+
+    /** The same file through the FFmpeg reader: other IDs and no names. */
+    fun ffmpegReaderTracks(selectedSubtitle: Int? = null) = arrayOf(
+        video("0"),
+        audio("1", "ja", selected = true),
+        subtitle("2", "en", selected = selectedSubtitle == 0),
+        subtitle("3", "fr", selected = selectedSubtitle == 1),
+        subtitle("4", "fr", selected = selectedSubtitle == 2),
+    )
+
+    fun SwitchingPlayer.overriddenIn(groups: Array<Tracks.Group>, type: Int): List<Int> =
+        groups.indices.filter { groups[it].type == type && groups[it].mediaTrackGroup in parameters.overrides }
+
+    test("the forced subtitle stays after a switch that changes the reader") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.report(manager)
+        val reloaded = ffmpegReaderTracks()
+        player.report(manager, *reloaded)
+
+        ready().keepsTrackSelection shouldBe true
+        player.overriddenIn(reloaded, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(4)
+        ready().selectedSubtitles shouldBe ready().tracks.last()
+    }
+
+    test("the forced subtitle stays after a switch that keeps the reader") {
+        val player = switchingPlayer()
+        val tracks = standardReaderTracks(selectedSubtitle = 2)
+        player.report(manager, *tracks)
+
+        manager.setDecoderMode(DecoderMode.SW)
+        // Every switch reloads the item: no Tracks first, then the same ones
+        player.report(manager)
+        player.report(manager, *tracks)
+
+        player.overriddenIn(tracks, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(4)
+        ready().selectedSubtitles?.label shouldBe "Forced"
+    }
+
+    test("a Track picked just before the switch is held, even if the Tracks do not show it yet") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 1))
+
+        manager.selectTrack(ready().tracks.single { it.label == "Forced" })
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        val reloaded = ffmpegReaderTracks()
+        player.report(manager, *reloaded)
+
+        player.overriddenIn(reloaded, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(4)
+    }
+
+    test("the names of the file find the Track again when the first reader is back") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.report(manager, *ffmpegReaderTracks())
+        manager.setDecoderMode(DecoderMode.HW)
+        // Listed in another order: only the name can tell the two French Tracks apart
+        val reloaded = arrayOf(subtitle("9", "fr", "Forced"), subtitle("8", "fr", "Full"))
+        player.report(manager, *reloaded)
+
+        player.overriddenIn(reloaded, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(0)
+    }
+
+    test("an untagged Track is found again, whichever way the reader reports it") {
+        val player = switchingPlayer()
+        player.report(manager, audio("1", "und"), audio("2", "und", selected = true))
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        val reloaded = arrayOf(audio("0", null, selected = true), audio("1", null))
+        player.report(manager, *reloaded)
+
+        player.overriddenIn(reloaded, C.TRACK_TYPE_AUDIO) shouldContainExactly listOf(1)
+    }
+
+    test("an external subtitle file stays selected wherever the reader lists it") {
+        val player = switchingPlayer()
+        player.report(
+            manager,
+            video("1"),
+            subtitle("2", "fr", "Full"),
+            subtitle("1:flux-ext-0", "fr", "Français (SRT)"),
+            subtitle("2:flux-ext-1", "fr", "Français (ASS)", selected = true),
+        )
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        val reloaded = arrayOf(
+            video("0"),
+            subtitle("2:flux-ext-1", "fr", "Français (ASS)"),
+            subtitle("1", "fr"),
+            subtitle("1:flux-ext-0", "fr", "Français (SRT)"),
+        )
+        player.report(manager, *reloaded)
+
+        player.overriddenIn(reloaded, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(1)
+        ready().selectedSubtitles?.label shouldBe "Français (ASS)"
+    }
+
+    test("subtitles turned off stay off") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks())
+        manager.selectTrack(PlayerTrack.NO_SUBTITLES)
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.parameters = TrackSelectionParameters.DEFAULT
+        val reloaded = ffmpegReaderTracks(selectedSubtitle = 1)
+        player.report(manager, *reloaded)
+
+        player.parameters.disabledTrackTypes shouldContain C.TRACK_TYPE_TEXT
+        ready().selectedSubtitles shouldBe PlayerTrack.NO_SUBTITLES
+    }
+
+    test("subtitles left on with none showing are not turned off") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks())
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.report(manager, *ffmpegReaderTracks())
+
+        player.parameters.disabledTrackTypes shouldNotContain C.TRACK_TYPE_TEXT
+    }
+
+    test("the held Tracks survive a switch to a mode without picture, and the fallback that follows") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+
+        manager.setDecoderMode(DecoderMode.SW)
+        // SW cannot play the video, then the service falls back to HW and prepares again
+        player.report(manager)
+        player.report(manager, *ffmpegReaderTracks())
+        player.report(manager)
+        val fallback = standardReaderTracks()
+        player.report(manager, *fallback)
+
+        player.overriddenIn(fallback, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(4)
+        ready().selectedSubtitles?.label shouldBe "Forced"
+    }
+
+    test("a pick made after a switch is the one kept from then on, the other type staying held") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.report(manager, *ffmpegReaderTracks())
+
+        manager.selectTrack(ready().tracks.filter { it.type == PlayerTrack.Type.SUBTITLES }[1])
+        // Later fallback
+        val fallback = standardReaderTracks()
+        player.report(manager, *fallback)
+
+        player.overriddenIn(fallback, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(3)
+        player.overriddenIn(fallback, C.TRACK_TYPE_AUDIO) shouldContainExactly listOf(1)
+    }
+
+    test("a switch before any Track arrived holds nothing") {
+        val player = switchingPlayer()
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.report(manager, *ffmpegReaderTracks(selectedSubtitle = 0))
+
+        ready().keepsTrackSelection shouldBe false
+        player.parameterWrites shouldBe 0
+    }
+
+    test("two switches in a row keep the first selection") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        player.report(manager)
+        manager.setDecoderMode(DecoderMode.SW)
+        val reloaded = ffmpegReaderTracks(selectedSubtitle = 0)
+        player.report(manager, *reloaded)
+
+        player.overriddenIn(reloaded, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(4)
+    }
+
+    test("the same Tracks reported again do not rewrite the selection") {
+        val player = switchingPlayer()
+        val tracks = standardReaderTracks(selectedSubtitle = 2)
+        player.report(manager, *tracks)
+        manager.setDecoderMode(DecoderMode.SW)
+
+        player.report(manager, *tracks)
+        player.report(manager, *tracks)
+
+        player.parameterWrites shouldBe 1
+    }
+
+    test("the next Media starts with nothing held") {
+        stubAndroidUriAndResources()
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+        manager.setDecoderMode(DecoderMode.HW_PLUS)
+
+        manager.playMedia(
+            Movie(
+                artworkId = 1L,
+                title = "Next",
+                releaseDateString = "2025-01-01",
+                description = "",
+                voteAverage = 8f,
+                voteCount = 10,
+                duration = 120.minToMs,
+                currentTime = 0L,
+                file = UserFile(name = "Next.mkv", path = "content://next", source = FileSource.SAF),
+                isAvailable = true,
+            )
+        )
+        val writes = player.parameterWrites
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 0))
+
+        ready().keepsTrackSelection shouldBe false
+        player.parameterWrites shouldBe writes
+    }
+
+    // endregion
 })

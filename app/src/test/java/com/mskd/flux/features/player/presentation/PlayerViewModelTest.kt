@@ -44,6 +44,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -164,6 +165,49 @@ class PlayerViewModelTest : FunSpec({
         // Then
         coVerify { playerManager.selectTrack(track = PlayerTrack.NO_SUBTITLES) }
         coVerify(exactly = 0) { playerManager.selectTrack(track = match { it.type == PlayerTrack.Type.SUBTITLES && it != PlayerTrack.NO_SUBTITLES }) }
+
+    }
+
+    context("held Tracks") {
+
+        fun tracksFlow(): MutableStateFlow<PlayerManager.State<Player>> {
+            val flow = MutableStateFlow<PlayerManager.State<Player>>(PlayerManager.State.Ready(player = player))
+            every { playerManager.flow } returns flow
+            return flow
+        }
+
+        test("no automatic selection while the Tracks are held") {
+            coEvery { saveTrackLanguageUseCase.subtitlesEnabled() } returns false
+            val flow = tracksFlow()
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+            clearMocks(playerManager, answers = false)
+
+            flow.value = PlayerManager.State.Ready(
+                player = player,
+                tracks = listOf(PlayerMockups.Subtitles.english),
+                keepsTrackSelection = true,
+            )
+            testDispatcher.scheduler.runCurrent()
+
+            coVerify(exactly = 0) { playerManager.selectTrack(any()) }
+        }
+
+        test("a switch made while the saved languages are read is not overridden by them") {
+            val audioLanguage = CompletableDeferred<String>()
+            coEvery { saveTrackLanguageUseCase.getAudioLanguage() } coAnswers { audioLanguage.await() }
+            val flow = tracksFlow()
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+            clearMocks(playerManager, answers = false)
+
+            flow.value = PlayerManager.State.Ready(player = player, keepsTrackSelection = true)
+            testDispatcher.scheduler.runCurrent()
+            audioLanguage.complete(Language.ENGLISH.code)
+            testDispatcher.scheduler.runCurrent()
+
+            coVerify(exactly = 0) { playerManager.selectTrack(any()) }
+        }
 
     }
 

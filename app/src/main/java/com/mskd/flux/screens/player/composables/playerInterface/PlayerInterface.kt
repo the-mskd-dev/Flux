@@ -76,6 +76,7 @@ fun PlayerInterface(
     val showInterface by interfaceState.collectSelectedAsState { it.showInterface }
     val isPlayingState = isPlaying.collectAsStateWithLifecycle()
     val chapterButton = overlays.collectSelectedAsState { it.chapterButton }
+    val isLoading by overlays.collectSelectedAsState { it.isLoading }
     var bottomControlsHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
 
@@ -155,6 +156,8 @@ fun PlayerInterface(
                         }
                     },
                 isPlaying = isPlayingState.value,
+                // Not composed in the hidden Interface, so that nothing animates there
+                isLoading = isLoading && isActive,
                 rewindAndForward = session.playerRewind to session.playerForward,
                 slide = { buttonsSlide.value },
                 sendIntent = sendIntent

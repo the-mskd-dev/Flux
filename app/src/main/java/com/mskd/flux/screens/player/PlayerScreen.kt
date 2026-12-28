@@ -69,10 +69,10 @@ import com.mskd.flux.screens.player.composables.playerInterface.PlayerAmbientOve
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerBoostPill
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerInterface
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerLoadingSpinner
-import com.mskd.flux.screens.player.composables.playerInterface.PlayerOpeningScreen
 import com.mskd.flux.screens.player.composables.playerInterface.PlayerSeekOverlay
 import com.mskd.flux.screens.player.composables.settings.PlayerSettings
 import com.mskd.flux.ui.components.ErrorScreen
+import com.mskd.flux.ui.components.LoadingScreen
 import com.mskd.flux.ui.global.BackGesture
 import com.mskd.flux.utils.extensions.description
 import flux.shared.generated.resources.Res
@@ -142,7 +142,7 @@ fun PlayerScreen(
         }
     ) { state ->
         when (state) {
-            is State.Loading -> PlayerOpeningScreen()
+            is State.Loading -> LoadingScreen()
             is State.Error -> {
 
                 ErrorScreen(

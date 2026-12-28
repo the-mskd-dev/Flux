@@ -1113,7 +1113,8 @@ class AndroidPlayerManagerTest : FunSpec({
         player.report(manager, *tracks)
 
         manager.setDecoderMode(DecoderMode.SW)
-        // The player reports nothing when the Tracks come back as they were
+        // Every switch reloads the item: no Tracks first, then the same ones
+        player.report(manager)
         player.report(manager, *tracks)
 
         player.overriddenIn(tracks, C.TRACK_TYPE_TEXT) shouldContainExactly listOf(4)

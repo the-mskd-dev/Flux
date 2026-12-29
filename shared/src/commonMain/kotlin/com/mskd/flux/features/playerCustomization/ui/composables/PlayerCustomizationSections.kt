@@ -14,7 +14,7 @@ import flux.shared.generated.resources.auto_play_next_episode
 import flux.shared.generated.resources.auto_play_next_episode_desc
 import flux.shared.generated.resources.button_forward
 import flux.shared.generated.resources.button_rewind
-import flux.shared.generated.resources.decoder_mode
+import flux.shared.generated.resources.decoder_order
 import flux.shared.generated.resources.external_player
 import flux.shared.generated.resources.picture_in_picture
 import flux.shared.generated.resources.watch_on_external_player
@@ -73,9 +73,9 @@ fun PlayerCustomizationBehaviorSection(
         )
 
         SettingsItem(
-            text = stringResource(Res.string.decoder_mode),
-            subText = state.decoderOrder.first().label,
-            onClick = { sendIntent(PlayerCustomizationIntent.ShowDecoderModeDialog) }
+            text = stringResource(Res.string.decoder_order),
+            subText = state.decoderOrder.joinToString(" → ") { it.label },
+            onClick = { sendIntent(PlayerCustomizationIntent.ShowDecoderOrderDialog) }
         )
 
     }

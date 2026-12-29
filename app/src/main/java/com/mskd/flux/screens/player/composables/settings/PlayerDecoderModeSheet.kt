@@ -51,7 +51,7 @@ fun PlayerDecoderModeSheet(
 
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
 
-            items(DecoderMode.entries) { mode ->
+            items(decoderOrder) { mode ->
 
                 RadioListItem(
                     text = mode.label,

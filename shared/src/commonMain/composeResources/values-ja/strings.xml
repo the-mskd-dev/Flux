@@ -302,9 +302,14 @@
     <string name="auto_play_countdown_none">なし</string>
 
     <string name="decoder_mode">デコーダーモード</string>
-    <string name="decoder_mode_hw_desc">Android のデコーダー（デフォルト）</string>
+    <string name="decoder_mode_hw_desc">Android のデコーダー</string>
     <string name="decoder_mode_hw_plus_desc">Android のデコーダー、FFmpeg でファイルを読み込み</string>
     <string name="decoder_mode_sw_desc">FFmpeg デコーダー、バッテリー消費が増えます</string>
-    <string name="decoder_mode_fallback_note">選択したモードで動画を再生できない場合、Flux は自動的に別のモードに切り替えます。</string>
+    <string name="decoder_mode_fallback_note">Flux はこの順番でモードを試します。動画を再生できないモードがあれば、次のモードに切り替えます。</string>
+    <string name="decoder_order">デコーダーの順序</string>
+    <string name="decoder_order_move_up">上へ移動</string>
+    <string name="decoder_order_move_down">下へ移動</string>
+    <string name="decoder_order_drag_handle">ドラッグして並べ替え</string>
+    <string name="decoder_order_in_use">使用中</string>
     <string name="next_episode_countdown">次のエピソード (%1$d秒)</string>
 </resources>

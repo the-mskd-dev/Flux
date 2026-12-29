@@ -13,11 +13,6 @@ import flux.shared.generated.resources.auto_play_countdown
 import flux.shared.generated.resources.auto_play_countdown_none
 import flux.shared.generated.resources.button_forward
 import flux.shared.generated.resources.button_rewind
-import flux.shared.generated.resources.decoder_mode
-import flux.shared.generated.resources.decoder_mode_fallback_note
-import flux.shared.generated.resources.decoder_mode_hw_desc
-import flux.shared.generated.resources.decoder_mode_hw_plus_desc
-import flux.shared.generated.resources.decoder_mode_sw_desc
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.mockk.coVerify
@@ -117,50 +112,32 @@ class PlayerCustomizationViewModelTest : FunSpec({
         }
     }
 
-    test("ShowDecoderModeDialog opens the dialog on the first mode of the order with a description per option") {
-        playerFlow.value = PlayerDataStore.State(decoderOrder = DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
-
+    test("ShowDecoderOrderDialog and HideDialog show and hide the dialog") {
         viewModel.uiState.test {
-            awaitItem()
+            awaitItem().isDecoderOrderDialogVisible shouldBe false
 
-            viewModel.handleIntent(PlayerCustomizationIntent.ShowDecoderModeDialog)
-            val dialog = awaitItem().optionsDialog!!
-            dialog.titleResId shouldBe Res.string.decoder_mode
-            dialog.currentValue shouldBe DecoderMode.HW_PLUS
-            dialog.options.map { it.value } shouldBe listOf(DecoderMode.HW, DecoderMode.HW_PLUS, DecoderMode.SW)
-            dialog.options.map { it.label } shouldBe listOf("HW", "HW+", "SW").map { TextProvider.Static(it) }
-            dialog.options.map { it.description } shouldBe listOf(
-                TextProvider.Resource(Res.string.decoder_mode_hw_desc),
-                TextProvider.Resource(Res.string.decoder_mode_hw_plus_desc),
-                TextProvider.Resource(Res.string.decoder_mode_sw_desc),
-            )
-            dialog.note shouldBe TextProvider.Resource(Res.string.decoder_mode_fallback_note)
+            viewModel.handleIntent(PlayerCustomizationIntent.ShowDecoderOrderDialog)
+            awaitItem().isDecoderOrderDialogVisible shouldBe true
+
+            viewModel.handleIntent(PlayerCustomizationIntent.HideDialog)
+            awaitItem().isDecoderOrderDialogVisible shouldBe false
+            coVerify(exactly = 0) { playerDataStore.setDecoderOrder(any()) }
             cancelAndConsumeRemainingEvents()
         }
     }
 
-    test("SetDecoderMode moves the mode to the top of the saved order, even before the state is collected") {
-        playerFlow.value = PlayerDataStore.State(
-            decoderOrder = listOf(DecoderMode.HW_PLUS, DecoderMode.SW, DecoderMode.HW),
-        )
+    test("SetDecoderOrder saves the validated order and closes the dialog") {
+        val order = listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW)
 
-        viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderMode(DecoderMode.HW))
-
-        coVerify(timeout = 2000, exactly = 1) {
-            playerDataStore.setDecoderOrder(listOf(DecoderMode.HW, DecoderMode.HW_PLUS, DecoderMode.SW))
-        }
-    }
-
-    test("SetDecoderMode saves the order and closes dialog") {
         viewModel.uiState.test {
             awaitItem()
 
-            viewModel.handleIntent(PlayerCustomizationIntent.ShowDecoderModeDialog)
-            awaitItem().optionsDialog?.titleResId shouldBe Res.string.decoder_mode
+            viewModel.handleIntent(PlayerCustomizationIntent.ShowDecoderOrderDialog)
+            awaitItem().isDecoderOrderDialogVisible shouldBe true
 
-            viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderMode(DecoderMode.SW))
-            awaitItem().optionsDialog shouldBe null
-            coVerify(exactly = 1) { playerDataStore.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW)) }
+            viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderOrder(order))
+            awaitItem().isDecoderOrderDialogVisible shouldBe false
+            coVerify(exactly = 1) { playerDataStore.setDecoderOrder(order) }
             cancelAndConsumeRemainingEvents()
         }
     }

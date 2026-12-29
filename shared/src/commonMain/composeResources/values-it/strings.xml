@@ -304,9 +304,14 @@
     <string name="auto_play_countdown_none">Nessuno</string>
 
     <string name="decoder_mode">Modalità di decodifica</string>
-    <string name="decoder_mode_hw_desc">Decoder di Android (predefinito)</string>
+    <string name="decoder_mode_hw_desc">Decoder di Android</string>
     <string name="decoder_mode_hw_plus_desc">Decoder di Android, file letto con FFmpeg</string>
     <string name="decoder_mode_sw_desc">Decoder FFmpeg, consuma più batteria</string>
-    <string name="decoder_mode_fallback_note">Se la modalità scelta non funziona con un video, Flux passa automaticamente a un’altra.</string>
+    <string name="decoder_mode_fallback_note">Flux prova le modalità in quest’ordine: se una non funziona con un video, passa alla successiva.</string>
+    <string name="decoder_order">Ordine di decodifica</string>
+    <string name="decoder_order_move_up">Sposta su</string>
+    <string name="decoder_order_move_down">Sposta giù</string>
+    <string name="decoder_order_drag_handle">Trascina per riordinare</string>
+    <string name="decoder_order_in_use">In uso</string>
     <string name="next_episode_countdown">Prossimo episodio (%1$dsec)</string>
 </resources>

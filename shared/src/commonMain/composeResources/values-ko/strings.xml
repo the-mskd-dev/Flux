@@ -302,9 +302,14 @@
     <string name="auto_play_countdown_none">없음</string>
 
     <string name="decoder_mode">디코더 모드</string>
-    <string name="decoder_mode_hw_desc">Android 디코더 (기본값)</string>
+    <string name="decoder_mode_hw_desc">Android 디코더</string>
     <string name="decoder_mode_hw_plus_desc">Android 디코더, FFmpeg로 파일 읽기</string>
     <string name="decoder_mode_sw_desc">FFmpeg 디코더, 배터리를 더 많이 사용함</string>
-    <string name="decoder_mode_fallback_note">선택한 모드로 동영상이 재생되지 않으면 Flux가 자동으로 다른 모드로 전환합니다.</string>
+    <string name="decoder_mode_fallback_note">Flux는 이 순서대로 모드를 시도합니다. 동영상에서 한 모드가 작동하지 않으면 다음 모드로 전환합니다.</string>
+    <string name="decoder_order">디코더 순서</string>
+    <string name="decoder_order_move_up">위로 이동</string>
+    <string name="decoder_order_move_down">아래로 이동</string>
+    <string name="decoder_order_drag_handle">드래그하여 순서 변경</string>
+    <string name="decoder_order_in_use">사용 중</string>
     <string name="next_episode_countdown">다음 에피소드 (%1$d초)</string>
 </resources>

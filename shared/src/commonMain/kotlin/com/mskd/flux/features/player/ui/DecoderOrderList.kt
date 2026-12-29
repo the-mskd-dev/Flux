@@ -84,36 +84,50 @@ fun DecoderOrderList(
                 val moveDown = stringResource(Res.string.decoder_order_move_down)
                 val draggableState = rememberDraggableState { delta -> drag.dragBy(mode, delta, spacingPx) }
 
-                DecoderOrderRow(
-                    rank = index + 1,
-                    mode = mode,
-                    isInUse = mode == modeInUse,
-                    isDragged = isDragged,
-                    modifier = Modifier
-                        .onSizeChanged { drag.heights[mode] = it.height }
-                        .zIndex(if (isDragged) 1f else 0f)
-                        .graphicsLayer { translationY = if (drag.mode == mode) drag.offset else 0f }
-                        .semantics(mergeDescendants = true) {
-                            customActions = listOfNotNull(
-                                CustomAccessibilityAction(moveUp) {
-                                    onOrderChange(order.moved(from = index, to = index - 1))
-                                    true
-                                }.takeIf { index > 0 },
-                                CustomAccessibilityAction(moveDown) {
-                                    onOrderChange(order.moved(from = index, to = index + 1))
-                                    true
-                                }.takeIf { index < shownOrder.lastIndex },
-                            )
-                        },
-                    handleModifier = Modifier.draggable(
-                        state = draggableState,
-                        orientation = Orientation.Vertical,
-                        // At once, so that the surrounding scroll never takes the gesture
-                        startDragImmediately = true,
-                        onDragStarted = { drag.start(mode, order) },
-                        onDragStopped = { drag.stop(mode)?.let(onOrderChange) },
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)
+                ) {
+
+                    Text.Adaptive(
+                        text = "${index + 1}",
+                        style = Text.Style.listBody(),
                     )
-                )
+
+                    DecoderItem(
+                        rank = index + 1,
+                        mode = mode,
+                        isInUse = mode == modeInUse,
+                        isDragged = isDragged,
+                        modifier = Modifier
+                            .onSizeChanged { drag.heights[mode] = it.height }
+                            .zIndex(if (isDragged) 1f else 0f)
+                            .graphicsLayer { translationY = if (drag.mode == mode) drag.offset else 0f }
+                            .semantics(mergeDescendants = true) {
+                                customActions = listOfNotNull(
+                                    CustomAccessibilityAction(moveUp) {
+                                        onOrderChange(order.moved(from = index, to = index - 1))
+                                        true
+                                    }.takeIf { index > 0 },
+                                    CustomAccessibilityAction(moveDown) {
+                                        onOrderChange(order.moved(from = index, to = index + 1))
+                                        true
+                                    }.takeIf { index < shownOrder.lastIndex },
+                                )
+                            },
+                        handleModifier = Modifier.draggable(
+                            state = draggableState,
+                            orientation = Orientation.Vertical,
+                            // At once, so that the surrounding scroll never takes the gesture
+                            startDragImmediately = true,
+                            onDragStarted = { drag.start(mode, order) },
+                            onDragStopped = { drag.stop(mode)?.let(onOrderChange) },
+                        )
+                    )
+
+
+                }
 
             }
 
@@ -178,86 +192,6 @@ private class DecoderOrderDrag {
 
 private fun List<DecoderMode>.moved(from: Int, to: Int): List<DecoderMode> =
     toMutableList().apply { add(to, removeAt(from)) }
-
-@Composable
-private fun DecoderOrderRow(
-    rank: Int,
-    mode: DecoderMode,
-    isInUse: Boolean,
-    isDragged: Boolean,
-    modifier: Modifier,
-    handleModifier: Modifier,
-) {
-
-    val containerColor = if (isDragged) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Design.shapes.listItem))
-            .background(containerColor)
-            .padding(start = Design.Space.medium, top = Design.Space.extraSmall, bottom = Design.Space.extraSmall),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
-    ) {
-
-        Text.Adaptive(
-            text = rank.toString(),
-            style = Text.Style.listBody(),
-            color = MaterialTheme.colorScheme.primary,
-        )
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = Design.Space.small)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
-            ) {
-
-                Text.Adaptive(
-                    text = mode.label,
-                    style = Text.Style.listBody(),
-                )
-
-                if (isInUse) {
-                    InfoTag(
-                        text = stringResource(Res.string.decoder_order_in_use),
-                        style = InfoTagStyle.Small,
-                    )
-                }
-
-            }
-
-            Text.Adaptive(
-                text = stringResource(mode.descriptionResource),
-                style = Text.Style.cardLabel(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-        }
-
-        Box(
-            modifier = handleModifier.size(48.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_drag_handle),
-                contentDescription = stringResource(Res.string.decoder_order_drag_handle),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-    }
-
-}
 
 @FluxPreview
 @Composable

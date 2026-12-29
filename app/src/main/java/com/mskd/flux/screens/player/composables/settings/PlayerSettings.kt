@@ -62,9 +62,9 @@ fun PlayerSettings(
                     sendIntent = sendIntent
                 )
             }
-            SettingsSheet.DecoderMode -> {
-                PlayerDecoderModeSheet(
-                    selectedMode = session.decoderMode,
+            SettingsSheet.DecoderOrder -> {
+                PlayerDecoderOrderSheet(
+                    modeInUse = session.decoderMode,
                     decoderOrder = session.decoderOrder,
                     sendIntent = sendIntent
                 )

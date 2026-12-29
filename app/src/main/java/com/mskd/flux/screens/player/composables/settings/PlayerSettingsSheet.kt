@@ -99,7 +99,7 @@ fun PlayerSettingsSheet(
             PlayerSettingsItem(
                 label = stringResource(Res.string.decoder_mode),
                 value = decoderMode.label,
-                onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.DecoderMode)) }
+                onClick = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.DecoderOrder)) }
             )
 
             PlayerSettingsItem(

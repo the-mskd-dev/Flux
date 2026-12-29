@@ -78,7 +78,7 @@ sealed class SettingsSheet {
     data class Tracks(val type: PlayerTrack.Type) : SettingsSheet()
     data object Chapters : SettingsSheet()
     data object PlaybackSpeed : SettingsSheet()
-    data object DecoderMode : SettingsSheet()
+    data object DecoderOrder : SettingsSheet()
     data object SubtitleDelay : SettingsSheet()
     data object SubtitleStyle : SettingsSheet()
     data object MediaInfo : SettingsSheet()

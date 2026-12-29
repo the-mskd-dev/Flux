@@ -17,13 +17,14 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.mp4.Mp4Extractor
 import com.mskd.flux.features.player.data.recovery.PlaybackSourceCapabilities
 import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.toStoredOrder
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegMediaSourceFactory
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegSubtitleExtractorsFactory
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.SubtitleRenderingMode
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.withFfmpegSubtitles
 
 internal const val EXTRA_FFMPEG_EXTRACTION = "com.mskd.flux.FFMPEG_EXTRACTION"
-private const val EXTRA_CHOSEN_DECODER_MODE = "com.mskd.flux.DECODER_MODE"
+private const val EXTRA_DECODER_ORDER = "com.mskd.flux.DECODER_ORDER"
 
 @OptIn(UnstableApi::class)
 internal fun MediaItem.usesFfmpegExtraction(): Boolean {
@@ -34,12 +35,12 @@ internal fun MediaItem.usesFfmpegExtraction(): Boolean {
         Util.inferContentType(config.uri, config.mimeType) == C.CONTENT_TYPE_OTHER
 }
 
-/** The Decoder mode chosen when this item was sent to the player, not the one in use after a fallback. */
-internal fun MediaItem.chosenDecoderMode(): DecoderMode =
-    DecoderMode.fromName(mediaMetadata.extras?.getString(EXTRA_CHOSEN_DECODER_MODE))
+/** The Decoder order when this item was sent to the player: a later change does not update it. */
+internal fun MediaItem.decoderOrder(): List<DecoderMode> =
+    DecoderMode.orderFrom(mediaMetadata.extras?.getString(EXTRA_DECODER_ORDER))
 
-internal fun MediaItem.withChosenDecoderMode(mode: DecoderMode): MediaItem =
-    withExtras { putString(EXTRA_CHOSEN_DECODER_MODE, mode.name) }
+internal fun MediaItem.withDecoderOrder(order: List<DecoderMode>): MediaItem =
+    withExtras { putString(EXTRA_DECODER_ORDER, order.toStoredOrder()) }
 
 internal fun MediaItem.withFfmpegExtraction(enabled: Boolean): MediaItem =
     withExtras { putBoolean(EXTRA_FFMPEG_EXTRACTION, enabled) }

@@ -26,7 +26,7 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.player.data.mapper.toSubtitleCue
-import com.mskd.flux.features.player.data.source.withChosenDecoderMode
+import com.mskd.flux.features.player.data.source.withDecoderOrder
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.DecoderMode
@@ -230,7 +230,7 @@ class AndroidPlayerManager(
         return (newVolume * 100).roundToInt()
     }
 
-    override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>, decoderMode: DecoderMode) {
+    override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>, decoderOrder: List<DecoderMode>) {
         val player = readyState?.player ?: return
 
         if (defaultTrackLabel == null) defaultTrackLabel = getString(Res.string.track)
@@ -261,7 +261,7 @@ class AndroidPlayerManager(
                 mediaItemBuilder.setSubtitleConfigurations(subtitleConfigurations)
             }
 
-            val mediaItem = mediaItemBuilder.build().withChosenDecoderMode(decoderMode)
+            val mediaItem = mediaItemBuilder.build().withDecoderOrder(decoderOrder)
 
             heldTracks.clear()
             player.stop()
@@ -302,15 +302,17 @@ class AndroidPlayerManager(
 
     }
 
-    // The service owns the mode in use and ignores a switch to it, so the state only follows its report
-    override fun setDecoderMode(mode: DecoderMode) {
+    // The service owns the mode in use and decides whether to switch, so the state only follows its report
+    override fun setDecoderOrder(order: List<DecoderMode>) {
         val ready = readyState ?: return
         val controller = ready.player as? MediaController ?: return
         // Before the service stops the player: a reload replaces the Tracks and their IDs. Nothing is
-        // held for the mode in use, which is not switched to. The command is sent anyway, as the state
-        // can lag behind the service; a second tap in quick succession still finds the first hold.
-        if (mode != ready.decoderMode) holdSelectedTracks()
-        controller.sendCustomCommand(PlayerService.setDecoderModeCommand(mode), Bundle.EMPTY)
+        // held when the mode in use comes first, as nothing is reloaded. A first mode that cannot apply
+        // holds Tracks without a reload, which does no harm. The command is sent anyway, as the service
+        // needs the order for later fallbacks and the state can lag behind it; a second change in quick
+        // succession still finds the first hold.
+        if (order.first() != ready.decoderMode) holdSelectedTracks()
+        controller.sendCustomCommand(PlayerService.setDecoderOrderCommand(order), Bundle.EMPTY)
     }
 
     override fun selectTrack(track: PlayerTrack) {

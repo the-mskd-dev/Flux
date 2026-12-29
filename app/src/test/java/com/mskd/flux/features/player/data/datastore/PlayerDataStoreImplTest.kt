@@ -108,27 +108,34 @@ class PlayerDataStoreImplTest : FunSpec({
         playerDataStore.flow.first().screenFormat shouldBe ScreenFormat.FIT
     }
 
-    test("Decoder mode is HW by default") {
-        playerDataStore.flow.first().decoderMode shouldBe DecoderMode.HW
+    test("Decoder order is HW, HW+, SW by default") {
+        playerDataStore.flow.first().decoderOrder shouldBe listOf(DecoderMode.HW, DecoderMode.HW_PLUS, DecoderMode.SW)
     }
 
-    test("saved Decoder mode is read back by a new store") {
-        DecoderMode.entries.forEach { mode ->
-            playerDataStore.setDecoderMode(mode)
+    test("saved Decoder order is read back by a new store") {
+        val order = listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW)
 
-            val restartedStore = PlayerDataStoreImpl(playerDataStore = preferencesDataStore)
-            restartedStore.flow.first().decoderMode shouldBe mode
-        }
+        playerDataStore.setDecoderOrder(order)
+
+        val restartedStore = PlayerDataStoreImpl(playerDataStore = preferencesDataStore)
+        restartedStore.flow.first().decoderOrder shouldBe order
     }
 
-    test("unknown stored decoder_mode falls back to HW") {
-        preferencesDataStore.updateData { prefs ->
-            prefs.toMutablePreferences().apply {
-                this[stringPreferencesKey("decoder_mode")] = "INVALID_MODE"
+    listOf(
+        "SW,INVALID_MODE,HW_PLUS" to listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW),
+        "SW" to listOf(DecoderMode.SW, DecoderMode.HW, DecoderMode.HW_PLUS),
+        "SW,SW,HW" to listOf(DecoderMode.SW, DecoderMode.HW, DecoderMode.HW_PLUS),
+        "" to DecoderMode.entries.toList(),
+    ).forEach { (stored, expected) ->
+        test("stored decoder_order '$stored' is read as $expected") {
+            preferencesDataStore.updateData { prefs ->
+                prefs.toMutablePreferences().apply {
+                    this[stringPreferencesKey("decoder_order")] = stored
+                }
             }
-        }
 
-        playerDataStore.flow.first().decoderMode shouldBe DecoderMode.HW
+            playerDataStore.flow.first().decoderOrder shouldBe expected
+        }
     }
 
 })

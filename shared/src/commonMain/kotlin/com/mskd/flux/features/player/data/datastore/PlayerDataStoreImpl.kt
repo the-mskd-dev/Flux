@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.ScreenFormat
+import com.mskd.flux.features.player.domain.model.toStoredOrder
 import com.mskd.flux.system.systemLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -33,7 +34,7 @@ class PlayerDataStoreImpl(
         val AUTO_PLAY_COUNTDOWN = intPreferencesKey("auto_play_countdown")
         val WAVE_PROGRESS = booleanPreferencesKey("wave_progress")
         val SCREEN_FORMAT = stringPreferencesKey("screen_format")
-        val DECODER_MODE = stringPreferencesKey("decoder_mode")
+        val DECODER_ORDER = stringPreferencesKey("decoder_order")
     }
 
     override val flow: Flow<PlayerDataStore.State> = playerDataStore.data
@@ -51,7 +52,7 @@ class PlayerDataStoreImpl(
                 autoPlayCountdown = preferences[Keys.AUTO_PLAY_COUNTDOWN] ?: 10,
                 waveProgress = preferences[Keys.WAVE_PROGRESS] ?: true,
                 screenFormat = ScreenFormat.fromName(preferences[Keys.SCREEN_FORMAT]),
-                decoderMode = DecoderMode.fromName(preferences[Keys.DECODER_MODE]),
+                decoderOrder = DecoderMode.orderFrom(preferences[Keys.DECODER_ORDER]),
             )
         }
 
@@ -103,8 +104,8 @@ class PlayerDataStoreImpl(
         playerDataStore.edit { it[Keys.SCREEN_FORMAT] = screenFormat.name }
     }
 
-    override suspend fun setDecoderMode(mode: DecoderMode) {
-        playerDataStore.edit { it[Keys.DECODER_MODE] = mode.name }
+    override suspend fun setDecoderOrder(order: List<DecoderMode>) {
+        playerDataStore.edit { it[Keys.DECODER_ORDER] = order.toStoredOrder() }
     }
 
 }

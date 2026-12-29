@@ -29,8 +29,10 @@ data class PlayerSession<out T>(
     val subtitleDelayMs: Long = 0L,
     val subtitleStyle: SubtitleStyle = SubtitleStyle(),
     val screenFormat: ScreenFormat = ScreenFormat.FIT,
-    /** The Decoder mode in use, which a fallback can move away from the saved one. */
+    /** The Decoder mode in use, which a fallback can move away from the first of [decoderOrder]. */
     val decoderMode: DecoderMode = DecoderMode.HW,
+    /** The saved Decoder order. */
+    val decoderOrder: List<DecoderMode> = DecoderMode.entries,
 ) {
     /** A single Chapter is the whole file: the Chapters row is only worth showing from 2. */
     val showChapters: Boolean get() = chapters.size >= 2
@@ -110,7 +112,7 @@ sealed class PlayerIntent {
     data class SelectTrack(val track: PlayerTrack) : PlayerIntent()
     data class SelectChapter(val chapter: VideoChapter) : PlayerIntent()
     data class SetPlaybackSpeed(val speed: Float) : PlayerIntent()
-    data class SelectDecoderMode(val mode: DecoderMode) : PlayerIntent()
+    data class SetDecoderOrder(val order: List<DecoderMode>) : PlayerIntent()
     data object StartBoostSpeed : PlayerIntent()
     data object EndBoostSpeed : PlayerIntent()
     data class ChangeSubtitleDelay(val deltaMs: Long) : PlayerIntent()

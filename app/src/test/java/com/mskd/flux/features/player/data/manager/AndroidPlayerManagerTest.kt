@@ -28,6 +28,7 @@ import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
 import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.withFirst
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.SubtitleTextSpan
@@ -315,11 +316,11 @@ class AndroidPlayerManagerTest : FunSpec({
     test("a viewer switch of Decoder mode is sent to the service") {
         val command = mockk<SessionCommand>()
         mockkObject(PlayerService.Companion)
-        every { PlayerService.setDecoderModeCommand(DecoderMode.SW) } returns command
+        every { PlayerService.setDecoderOrderCommand(DecoderMode.entries.withFirst(DecoderMode.SW)) } returns command
         val controller = mockk<MediaController>(relaxed = true)
         setReady(controller)
 
-        manager.setDecoderMode(DecoderMode.SW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW))
 
         verify { controller.sendCustomCommand(command, any()) }
     }
@@ -1054,7 +1055,7 @@ class AndroidPlayerManagerTest : FunSpec({
 
     fun switchingPlayer(): SwitchingPlayer {
         mockkObject(PlayerService.Companion)
-        every { PlayerService.setDecoderModeCommand(any()) } returns mockk()
+        every { PlayerService.setDecoderOrderCommand(any()) } returns mockk()
         return SwitchingPlayer().also { setReady(it.controller) }
     }
 
@@ -1090,6 +1091,26 @@ class AndroidPlayerManagerTest : FunSpec({
         subtitle("4", "fr", selected = selectedSubtitle == 2),
     )
 
+    test("an unchanged order sent after a fallback holds the Tracks, as HW is retried") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+        manager.onExtrasChanged(player.controller, mockk { every { getString(any()) } returns DecoderMode.SW.name })
+
+        manager.setDecoderOrder(DecoderMode.entries)
+
+        ready().keepsTrackSelection shouldBe true
+    }
+
+    test("an order keeping the mode in use first holds nothing, and is still sent") {
+        val player = switchingPlayer()
+        player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
+
+        manager.setDecoderOrder(listOf(DecoderMode.HW, DecoderMode.SW, DecoderMode.HW_PLUS))
+
+        ready().keepsTrackSelection shouldBe false
+        verify { player.controller.sendCustomCommand(any(), any()) }
+    }
+
     fun SwitchingPlayer.overriddenIn(groups: Array<Tracks.Group>, type: Int): List<Int> =
         groups.indices.filter { groups[it].type == type && groups[it].mediaTrackGroup in parameters.overrides }
 
@@ -1097,7 +1118,7 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.report(manager)
         val reloaded = ffmpegReaderTracks()
         player.report(manager, *reloaded)
@@ -1112,7 +1133,7 @@ class AndroidPlayerManagerTest : FunSpec({
         val tracks = standardReaderTracks(selectedSubtitle = 2)
         player.report(manager, *tracks)
 
-        manager.setDecoderMode(DecoderMode.SW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW))
         // Every switch reloads the item: no Tracks first, then the same ones
         player.report(manager)
         player.report(manager, *tracks)
@@ -1126,7 +1147,7 @@ class AndroidPlayerManagerTest : FunSpec({
         player.report(manager, *standardReaderTracks(selectedSubtitle = 1))
 
         manager.selectTrack(ready().tracks.single { it.label == "Forced" })
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         val reloaded = ffmpegReaderTracks()
         player.report(manager, *reloaded)
 
@@ -1137,9 +1158,9 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.report(manager, *ffmpegReaderTracks())
-        manager.setDecoderMode(DecoderMode.HW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW))
         // Listed in another order: only the name can tell the two French Tracks apart
         val reloaded = arrayOf(subtitle("9", "fr", "Forced"), subtitle("8", "fr", "Full"))
         player.report(manager, *reloaded)
@@ -1151,7 +1172,7 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         player.report(manager, audio("1", "und"), audio("2", "und", selected = true))
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         val reloaded = arrayOf(audio("0", null, selected = true), audio("1", null))
         player.report(manager, *reloaded)
 
@@ -1168,7 +1189,7 @@ class AndroidPlayerManagerTest : FunSpec({
             subtitle("2:flux-ext-1", "fr", "Français (ASS)", selected = true),
         )
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         val reloaded = arrayOf(
             video("0"),
             subtitle("2:flux-ext-1", "fr", "Français (ASS)"),
@@ -1186,7 +1207,7 @@ class AndroidPlayerManagerTest : FunSpec({
         player.report(manager, *standardReaderTracks())
         manager.selectTrack(PlayerTrack.NO_SUBTITLES)
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.parameters = TrackSelectionParameters.DEFAULT
         val reloaded = ffmpegReaderTracks(selectedSubtitle = 1)
         player.report(manager, *reloaded)
@@ -1199,7 +1220,7 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks())
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.report(manager, *ffmpegReaderTracks())
 
         player.parameters.disabledTrackTypes shouldNotContain C.TRACK_TYPE_TEXT
@@ -1209,7 +1230,7 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
 
-        manager.setDecoderMode(DecoderMode.SW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW))
         // SW cannot play the video, then the service falls back to HW and prepares again
         player.report(manager)
         player.report(manager, *ffmpegReaderTracks())
@@ -1224,7 +1245,7 @@ class AndroidPlayerManagerTest : FunSpec({
     test("a pick made after a switch is the one kept from then on, the other type staying held") {
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.report(manager, *ffmpegReaderTracks())
 
         manager.selectTrack(ready().tracks.filter { it.type == PlayerTrack.Type.SUBTITLES }[1])
@@ -1241,7 +1262,7 @@ class AndroidPlayerManagerTest : FunSpec({
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
 
         // The state can lag behind the service, which decides whether there is something to switch
-        manager.setDecoderMode(DecoderMode.HW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW))
         player.report(manager, *ffmpegReaderTracks(selectedSubtitle = 0))
 
         verify { player.controller.sendCustomCommand(any(), any()) }
@@ -1252,7 +1273,7 @@ class AndroidPlayerManagerTest : FunSpec({
     test("a switch before any Track arrived holds nothing") {
         val player = switchingPlayer()
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.report(manager, *ffmpegReaderTracks(selectedSubtitle = 0))
 
         ready().keepsTrackSelection shouldBe false
@@ -1263,9 +1284,9 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
 
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
         player.report(manager)
-        manager.setDecoderMode(DecoderMode.SW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW))
         val reloaded = ffmpegReaderTracks(selectedSubtitle = 0)
         player.report(manager, *reloaded)
 
@@ -1276,7 +1297,7 @@ class AndroidPlayerManagerTest : FunSpec({
         val player = switchingPlayer()
         val tracks = standardReaderTracks(selectedSubtitle = 2)
         player.report(manager, *tracks)
-        manager.setDecoderMode(DecoderMode.SW)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW))
 
         player.report(manager, *tracks)
         player.report(manager, *tracks)
@@ -1288,7 +1309,7 @@ class AndroidPlayerManagerTest : FunSpec({
         stubAndroidUriAndResources()
         val player = switchingPlayer()
         player.report(manager, *standardReaderTracks(selectedSubtitle = 2))
-        manager.setDecoderMode(DecoderMode.HW_PLUS)
+        manager.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
 
         manager.playMedia(
             Movie(

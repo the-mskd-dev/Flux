@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.withFirst
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.SettingsSheet
 import com.mskd.flux.features.player.presentation.descriptionResource
@@ -24,10 +25,14 @@ import flux.shared.generated.resources.decoder_mode
 import flux.shared.generated.resources.decoder_mode_fallback_note
 import org.jetbrains.compose.resources.stringResource
 
-/** [selectedMode] is the mode in use, which can differ from the saved one after a fallback. */
+/**
+ * [selectedMode] is the mode in use, which can differ from the first of [decoderOrder] after a fallback.
+ * Picking a mode moves it to the top of the order.
+ */
 @Composable
 fun PlayerDecoderModeSheet(
     selectedMode: DecoderMode,
+    decoderOrder: List<DecoderMode>,
     sendIntent: (PlayerIntent) -> Unit
 ) {
 
@@ -53,7 +58,7 @@ fun PlayerDecoderModeSheet(
                     supportingText = stringResource(mode.descriptionResource),
                     selected = mode == selectedMode,
                     onClick = {
-                        sendIntent(PlayerIntent.SelectDecoderMode(mode = mode))
+                        sendIntent(PlayerIntent.SetDecoderOrder(order = decoderOrder.withFirst(mode)))
                         sendIntent(PlayerIntent.ShowSettings(sheet = null))
                     }
                 )
@@ -80,6 +85,6 @@ fun PlayerDecoderModeSheet(
 @Composable
 fun PlayerDecoderModeSheet_Preview() {
     FluxTheme {
-        PlayerDecoderModeSheet(selectedMode = DecoderMode.HW, sendIntent = {})
+        PlayerDecoderModeSheet(selectedMode = DecoderMode.HW, decoderOrder = DecoderMode.entries, sendIntent = {})
     }
 }

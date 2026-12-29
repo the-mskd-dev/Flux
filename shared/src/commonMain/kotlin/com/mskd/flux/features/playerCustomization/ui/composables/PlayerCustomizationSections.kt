@@ -74,7 +74,7 @@ fun PlayerCustomizationBehaviorSection(
 
         SettingsItem(
             text = stringResource(Res.string.decoder_mode),
-            subText = state.decoderMode.label,
+            subText = state.decoderOrder.first().label,
             onClick = { sendIntent(PlayerCustomizationIntent.ShowDecoderModeDialog) }
         )
 

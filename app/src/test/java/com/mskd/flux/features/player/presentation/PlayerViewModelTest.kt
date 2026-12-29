@@ -2174,34 +2174,36 @@ class PlayerViewModelTest : FunSpec({
 
     }
 
-    context("decoder mode") {
+    context("decoder order") {
 
-        test("the saved mode starts the Media and the Next Episode") {
-            every { playerDataStore.flow } returns MutableStateFlow(PlayerDataStore.State(decoderMode = DecoderMode.SW))
+        val order = listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW)
+
+        test("the saved order starts the Media and the Next Episode") {
+            every { playerDataStore.flow } returns MutableStateFlow(PlayerDataStore.State(decoderOrder = order))
             updateVm()
 
             viewModel.session.test {
                 awaitItem()
-                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode1, any(), DecoderMode.SW) }
+                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode1, any(), order) }
 
                 viewModel.handleIntent(PlayerIntent.OnMediaNext)
 
-                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode2, any(), DecoderMode.SW) }
+                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode2, any(), order) }
                 cancelAndIgnoreRemainingEvents()
             }
         }
 
-        test("selecting a mode saves it, then switches the Media to it") {
-            viewModel.handleIntent(PlayerIntent.SelectDecoderMode(DecoderMode.SW))
+        test("setting the order saves it, then hands it to the player") {
+            viewModel.handleIntent(PlayerIntent.SetDecoderOrder(order))
             testDispatcher.scheduler.runCurrent()
 
             coVerifyOrder {
-                playerDataStore.setDecoderMode(DecoderMode.SW)
-                playerManager.setDecoderMode(DecoderMode.SW)
+                playerDataStore.setDecoderOrder(order)
+                playerManager.setDecoderOrder(order)
             }
         }
 
-        test("the session shows the mode in use, and a fallback does not save it") {
+        test("the session shows the saved order and the mode in use, and a fallback saves nothing") {
             val playerFlow = MutableStateFlow(PlayerManager.State.Ready(player = player))
             every { playerManager.flow } returns playerFlow
             updateVm()
@@ -2210,12 +2212,14 @@ class PlayerViewModelTest : FunSpec({
                 testDispatcher.scheduler.runCurrent()
                 (expectMostRecentItem() as State.Content).content.decoderMode shouldBe DecoderMode.HW
 
-                // The service falls back while HW stays saved
+                // The service falls back while HW stays first
                 playerFlow.value = playerFlow.value.copy(decoderMode = DecoderMode.SW)
                 testDispatcher.scheduler.runCurrent()
 
-                (expectMostRecentItem() as State.Content).content.decoderMode shouldBe DecoderMode.SW
-                coVerify(exactly = 0) { playerDataStore.setDecoderMode(any()) }
+                val content = (expectMostRecentItem() as State.Content).content
+                content.decoderMode shouldBe DecoderMode.SW
+                content.decoderOrder shouldBe DecoderMode.entries
+                coVerify(exactly = 0) { playerDataStore.setDecoderOrder(any()) }
                 cancelAndIgnoreRemainingEvents()
             }
         }

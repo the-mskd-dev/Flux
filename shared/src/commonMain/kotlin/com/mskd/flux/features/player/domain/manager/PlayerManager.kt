@@ -27,7 +27,7 @@ interface PlayerManager<out T> {
             val subtitleDelayMs: Long = 0L,
             /** The player waits for data before it can show the picture: start, seek or new preparation. */
             val isBuffering: Boolean = false,
-            /** The Decoder mode in use, which a fallback can move away from the one asked for. */
+            /** The Decoder mode in use, which a fallback can move away from the first of the order. */
             val decoderMode: DecoderMode = DecoderMode.HW,
             /**
              * The viewer's Tracks are held since a switch and put back by the manager, until the next
@@ -63,15 +63,21 @@ interface PlayerManager<out T> {
 
     fun changeVolume(delta: Float): Int
 
-    /** Loads [media] and plays it, starting in [decoderMode]: the saved mode, from which a fallback may move away. */
+    /**
+     * Loads [media] and plays it following [decoderOrder]: it starts in the first mode that applies to the
+     * file, and a fallback moves down the order.
+     */
     suspend fun playMedia(
         media: Media,
         externalSubtitles: List<ExternalSubtitle> = emptyList(),
-        decoderMode: DecoderMode = DecoderMode.HW,
+        decoderOrder: List<DecoderMode> = DecoderMode.entries,
     )
 
-    /** Switches the loaded Media to [mode] on the viewer's request. Does nothing if it is already in use. */
-    fun setDecoderMode(mode: DecoderMode)
+    /**
+     * Applies the viewer's new [order] to the loaded Media: switches to the first mode that applies to it,
+     * without reloading if that mode is already in use.
+     */
+    fun setDecoderOrder(order: List<DecoderMode>)
 
     fun selectTrack(track: PlayerTrack)
 

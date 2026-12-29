@@ -33,7 +33,7 @@ interface PlayerDataStore {
 
     suspend fun setScreenFormat(screenFormat: ScreenFormat)
 
-    suspend fun setDecoderMode(mode: DecoderMode)
+    suspend fun setDecoderOrder(order: List<DecoderMode>)
 
     data class State(
         val rewindValue: Int = 10,
@@ -47,7 +47,7 @@ interface PlayerDataStore {
         val autoPlayCountdown: Int = 10,
         val waveProgress: Boolean = true,
         val screenFormat: ScreenFormat = ScreenFormat.FIT,
-        val decoderMode: DecoderMode = DecoderMode.HW,
+        val decoderOrder: List<DecoderMode> = DecoderMode.entries,
     )
 
 }

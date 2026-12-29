@@ -40,11 +40,12 @@ import com.mskd.flux.features.player.data.recovery.RecoveryAction
 import com.mskd.flux.features.player.data.recovery.VideoPipeline
 import com.mskd.flux.features.player.data.recovery.hasUnplayableVideo
 import com.mskd.flux.features.player.data.recovery.startingVideoPipeline
-import com.mskd.flux.features.player.data.source.chosenDecoderMode
+import com.mskd.flux.features.player.data.source.decoderOrder
 import com.mskd.flux.features.player.data.source.playbackSourceCapabilities
 import com.mskd.flux.features.player.data.source.withFfmpegExtraction
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.toStoredOrder
 import com.mskd.flux.report.Trace
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode as NextLibDecoderMode
@@ -61,10 +62,10 @@ class PlayerService : MediaSessionService() {
         private const val EXTRA_FAST = "fast"
         private const val ACTION_SET_SUBTITLE_DELAY = "com.mskd.flux.SET_SUBTITLE_DELAY"
         private const val EXTRA_DELAY_MS = "delayMs"
-        private const val ACTION_SET_DECODER_MODE = "com.mskd.flux.SET_DECODER_MODE"
-        // In the session extras the mode in use, in the switch command the mode asked for
+        private const val ACTION_SET_DECODER_ORDER = "com.mskd.flux.SET_DECODER_ORDER"
+        // The session extras carry the mode in use, the command the order asked for
         private const val EXTRA_DECODER_MODE_IN_USE = "decoderMode"
-        private const val EXTRA_REQUESTED_DECODER_MODE = "requestedDecoderMode"
+        private const val EXTRA_REQUESTED_DECODER_ORDER = "requestedDecoderOrder"
         private const val FOREGROUND_SERVICE_TIMEOUT_MS = 30_000L
         private const val SHUTDOWN_GUARD_NOTIFICATION_ID = 20939
 
@@ -83,8 +84,8 @@ class PlayerService : MediaSessionService() {
         fun setSubtitleDelayCommand(delayMs: Long): SessionCommand =
             SessionCommand(ACTION_SET_SUBTITLE_DELAY, bundleOf(EXTRA_DELAY_MS to delayMs))
 
-        fun setDecoderModeCommand(mode: DecoderMode): SessionCommand =
-            SessionCommand(ACTION_SET_DECODER_MODE, bundleOf(EXTRA_REQUESTED_DECODER_MODE to mode.name))
+        fun setDecoderOrderCommand(order: List<DecoderMode>): SessionCommand =
+            SessionCommand(ACTION_SET_DECODER_ORDER, bundleOf(EXTRA_REQUESTED_DECODER_ORDER to order.toStoredOrder()))
 
         /** The Decoder mode in use, read from the session extras. */
         fun decoderModeFrom(extras: Bundle): DecoderMode =
@@ -130,7 +131,7 @@ class PlayerService : MediaSessionService() {
             // Null when the playlist is cleared: there is nothing to play yet
             val item = mediaItem ?: return
             session.recoveryCoordinator.onMediaChanged(
-                chosenMode = item.chosenDecoderMode(),
+                order = item.decoderOrder(),
                 capabilities = capabilitiesOf(item),
             )
             publishDecoderMode(session)
@@ -204,7 +205,7 @@ class PlayerService : MediaSessionService() {
                     MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                         .add(SessionCommand(ACTION_SET_SEEK_PRECISION, Bundle.EMPTY))
                         .add(SessionCommand(ACTION_SET_SUBTITLE_DELAY, Bundle.EMPTY))
-                        .add(SessionCommand(ACTION_SET_DECODER_MODE, Bundle.EMPTY))
+                        .add(SessionCommand(ACTION_SET_DECODER_ORDER, Bundle.EMPTY))
                         .build()
                 )
                 .build()
@@ -239,9 +240,9 @@ class PlayerService : MediaSessionService() {
                 (session.player as? ExoPlayer)?.subtitleDelayMilliseconds = delayMs
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
-            if (customCommand.customAction == ACTION_SET_DECODER_MODE) {
-                val requested = customCommand.customExtras.getString(EXTRA_REQUESTED_DECODER_MODE)
-                switchDecoderMode(DecoderMode.fromName(requested))
+            if (customCommand.customAction == ACTION_SET_DECODER_ORDER) {
+                val requested = customCommand.customExtras.getString(EXTRA_REQUESTED_DECODER_ORDER)
+                applyDecoderOrder(DecoderMode.orderFrom(requested))
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
             return super.onCustomCommand(session, controller, customCommand, args)
@@ -272,7 +273,7 @@ class PlayerService : MediaSessionService() {
     )
 
     private fun MediaItem.withStartingReader(): MediaItem =
-        withReader(startingVideoPipeline(chosenDecoderMode(), capabilitiesOf(this)).reader)
+        withReader(startingVideoPipeline(decoderOrder(), capabilitiesOf(this)).reader)
 
     private fun MediaItem.withReader(reader: ExtractionReader): MediaItem =
         withFfmpegExtraction(reader == ExtractionReader.FFMPEG)
@@ -538,7 +539,7 @@ class PlayerService : MediaSessionService() {
     private fun resumePosition(exoPlayer: ExoPlayer, action: RecoveryAction): Long =
         if (action.restartFromStart) 0L else exoPlayer.currentPosition.coerceAtLeast(0L)
 
-    /** An automatic switch to the next video pipeline: the saved mode and the failure history stay. */
+    /** An automatic switch to the next video pipeline: the saved order and the failure history stay. */
     private fun fallBackVideo(
         session: ActiveSession,
         exoPlayer: ExoPlayer,
@@ -551,22 +552,22 @@ class PlayerService : MediaSessionService() {
         Trace.info(TAG, "Recovered from $cause via video=${action.mode} reader=${action.reader} at $positionMs ms")
     }
 
-    /** The viewer's switch of the loaded Media, at the exact position, with play or pause kept. */
-    private fun switchDecoderMode(mode: DecoderMode) {
+    /**
+     * The viewer's new Decoder order for the loaded Media. A switch of mode, when it calls for one, is made
+     * at the exact position, with play or pause kept.
+     */
+    private fun applyDecoderOrder(order: List<DecoderMode>) {
         val session = activeSession ?: return
         val exoPlayer = session.player as? ExoPlayer ?: return
         // With nothing loaded, preparing the empty playlist would report the end of playback
         val currentItem = exoPlayer.currentMediaItem ?: return
-        if (mode == session.recoveryCoordinator.currentVideoMode) return
-        // Playback goes on as it is rather than restarting in a mode that was not asked for
-        if (mode == DecoderMode.SW && !session.canSelectDecoder) return
 
         try {
             val positionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
-            val pipeline = session.recoveryCoordinator.onViewerSwitch(
-                chosenMode = mode,
+            val pipeline = session.recoveryCoordinator.onViewerOrderChange(
+                order = order,
                 capabilities = capabilitiesOf(currentItem),
-            )
+            ) ?: return
             restartVideo(session, exoPlayer, currentItem, pipeline, positionMs)
             Trace.info(TAG, "Switched to video=${pipeline.mode} reader=${pipeline.reader} at $positionMs ms")
         } catch (e: Exception) {

@@ -13,7 +13,7 @@ data class PlayerCustomizationUiState(
     val pipIsEnabled: Boolean = true,
     val autoPlayNextEpisode: Boolean = true,
     val autoPlayCountdown: Int = 10,
-    val decoderMode: DecoderMode = DecoderMode.HW,
+    val decoderOrder: List<DecoderMode> = DecoderMode.entries,
     val optionsDialog: FluxOptionsDialogState<*, PlayerCustomizationIntent>? = null
 )
 

@@ -64,14 +64,10 @@ fun videoPipeline(
         ?.let { VideoPipeline(mode, it) }
 }
 
-/** The chosen mode, then the others in the order HW, HW+, SW. */
-private fun fallbackOrder(chosenMode: DecoderMode): List<DecoderMode> =
-    (listOf(chosenMode) + DecoderMode.entries).distinct()
-
-/** The pipeline a Media starts with: [chosenMode], or the next mode able to apply to the item. */
-fun startingVideoPipeline(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities): VideoPipeline =
-    // HW applies to every item, so there is always one
-    fallbackOrder(chosenMode).firstNotNullOf { videoPipeline(it, capabilities) }
+/** The pipeline a Media starts with: the first mode of the Decoder [order] able to apply to the item. */
+fun startingVideoPipeline(order: List<DecoderMode>, capabilities: PlaybackSourceCapabilities): VideoPipeline =
+    // HW applies to every item and an order holds every mode, so there is always one
+    order.firstNotNullOf { videoPipeline(it, capabilities) }
 
 /** Recovery action returned by [PlaybackRecoveryCoordinator] for a single failure. */
 sealed interface RecoveryAction {
@@ -93,7 +89,7 @@ sealed interface RecoveryAction {
  * State machine, independent of the player, governing the automatic video fallback and the independent
  * `HW -> SW` audio fallback per Media.
  *
- * Video starts from the chosen [DecoderMode]; the others follow in the order HW, HW+, SW. A decoder
+ * Video follows the viewer's Decoder order, a list holding every [DecoderMode]. A decoder
  * failure, raised as an error or seen in the Tracks, rules out the mode. A reader rejection rules out
  * the reader only, so SW tries its other reader before giving way. Rejections are expected: NextLib's
  * FFmpeg reader refuses a whole file, not just a Track, when a codec is unknown to it (VC-1) or the
@@ -105,7 +101,7 @@ class PlaybackRecoveryCoordinator {
         const val RESTART_THRESHOLD_MS = 5_000L
     }
 
-    private var chosenMode = DecoderMode.HW
+    private var order: List<DecoderMode> = DecoderMode.entries
 
     var currentVideoMode: DecoderMode = DecoderMode.HW
         private set
@@ -126,23 +122,30 @@ class PlaybackRecoveryCoordinator {
     /** The last attempt that failed only because of its video: it was still playing the audio. */
     private var audioOnlyPipeline: VideoPipeline? = null
 
-    /** Resets all failure state and starts the new Media from [chosenMode]. */
-    fun onMediaChanged(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities) {
-        restartVideoFrom(chosenMode, capabilities)
+    /** Resets all failure state and starts the new Media from the top of [order]. */
+    fun onMediaChanged(order: List<DecoderMode>, capabilities: PlaybackSourceCapabilities) {
+        restartVideo(order, capabilities)
         currentAudioMode = AudioPlaybackMode.HW
         audioSwAttempted = false
     }
 
     /**
-     * Starts the loaded Media over from [chosenMode] and returns the pipeline to apply. Only the video
-     * failure history is forgotten, so a mode that failed can be tried again: audio is left as it is.
+     * Takes the viewer's new [order] for the loaded Media. When the first mode able to apply is not the one
+     * in use, the video starts over and its pipeline is returned: the video failure history is forgotten, so
+     * a mode that failed can be tried again, and audio is left as it is. Otherwise returns null: playback
+     * goes on, the history is kept and later fallbacks follow [order].
      */
-    fun onViewerSwitch(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities): VideoPipeline =
-        restartVideoFrom(chosenMode, capabilities)
+    fun onViewerOrderChange(order: List<DecoderMode>, capabilities: PlaybackSourceCapabilities): VideoPipeline? {
+        if (startingVideoPipeline(order, capabilities).mode == currentVideoMode) {
+            this.order = order
+            return null
+        }
+        return restartVideo(order, capabilities)
+    }
 
-    private fun restartVideoFrom(chosenMode: DecoderMode, capabilities: PlaybackSourceCapabilities): VideoPipeline {
-        val start = startingVideoPipeline(chosenMode, capabilities)
-        this.chosenMode = chosenMode
+    private fun restartVideo(order: List<DecoderMode>, capabilities: PlaybackSourceCapabilities): VideoPipeline {
+        val start = startingVideoPipeline(order, capabilities)
+        this.order = order
         currentVideoMode = start.mode
         currentVideoReader = start.reader
         failedVideoModes.clear()
@@ -214,7 +217,7 @@ class PlaybackRecoveryCoordinator {
         capabilities: PlaybackSourceCapabilities,
     ): RecoveryAction.RetryVideo? {
         val failed = VideoPipeline(currentVideoMode, currentVideoReader)
-        val next = fallbackOrder(chosenMode)
+        val next = order
             .filterNot { it in failedVideoModes }
             .firstNotNullOfOrNull { videoPipeline(it, capabilities, rejectedReaders) }
             // Nothing left to try: audio without a picture is better than the error screen

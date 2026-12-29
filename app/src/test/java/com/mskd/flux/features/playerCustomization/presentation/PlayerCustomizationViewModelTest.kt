@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.withFirst
 import com.mskd.flux.system.Permission
 import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.ui.text.TextProvider
@@ -54,7 +55,7 @@ class PlayerCustomizationViewModelTest : FunSpec({
             pipIsEnabled = false,
             autoPlayNextEpisode = false,
             autoPlayCountdown = 15,
-            decoderMode = DecoderMode.SW,
+            decoderOrder = DecoderMode.entries.withFirst(DecoderMode.SW),
         )
 
         viewModel.uiState.test {
@@ -66,7 +67,7 @@ class PlayerCustomizationViewModelTest : FunSpec({
             state.pipIsEnabled shouldBe false
             state.autoPlayNextEpisode shouldBe false
             state.autoPlayCountdown shouldBe 15
-            state.decoderMode shouldBe DecoderMode.SW
+            state.decoderOrder shouldBe listOf(DecoderMode.SW, DecoderMode.HW, DecoderMode.HW_PLUS)
             state.optionsDialog shouldBe null
             cancelAndConsumeRemainingEvents()
         }
@@ -116,8 +117,8 @@ class PlayerCustomizationViewModelTest : FunSpec({
         }
     }
 
-    test("ShowDecoderModeDialog opens the dialog on the saved mode with a description per option") {
-        playerFlow.value = PlayerDataStore.State(decoderMode = DecoderMode.HW_PLUS)
+    test("ShowDecoderModeDialog opens the dialog on the first mode of the order with a description per option") {
+        playerFlow.value = PlayerDataStore.State(decoderOrder = DecoderMode.entries.withFirst(DecoderMode.HW_PLUS))
 
         viewModel.uiState.test {
             awaitItem()
@@ -138,7 +139,19 @@ class PlayerCustomizationViewModelTest : FunSpec({
         }
     }
 
-    test("SetDecoderMode saves the mode and closes dialog") {
+    test("SetDecoderMode moves the mode to the top of the saved order, even before the state is collected") {
+        playerFlow.value = PlayerDataStore.State(
+            decoderOrder = listOf(DecoderMode.HW_PLUS, DecoderMode.SW, DecoderMode.HW),
+        )
+
+        viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderMode(DecoderMode.HW))
+
+        coVerify(timeout = 2000, exactly = 1) {
+            playerDataStore.setDecoderOrder(listOf(DecoderMode.HW, DecoderMode.HW_PLUS, DecoderMode.SW))
+        }
+    }
+
+    test("SetDecoderMode saves the order and closes dialog") {
         viewModel.uiState.test {
             awaitItem()
 
@@ -147,7 +160,7 @@ class PlayerCustomizationViewModelTest : FunSpec({
 
             viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderMode(DecoderMode.SW))
             awaitItem().optionsDialog shouldBe null
-            coVerify(exactly = 1) { playerDataStore.setDecoderMode(DecoderMode.SW) }
+            coVerify(exactly = 1) { playerDataStore.setDecoderOrder(DecoderMode.entries.withFirst(DecoderMode.SW)) }
             cancelAndConsumeRemainingEvents()
         }
     }

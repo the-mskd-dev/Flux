@@ -6,6 +6,7 @@ import com.mskd.flux.core.model.core.FluxOptionsDialogItem
 import com.mskd.flux.core.model.core.FluxOptionsDialogState
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
 import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.withFirst
 import com.mskd.flux.features.player.presentation.descriptionResource
 import com.mskd.flux.features.player.presentation.label
 import com.mskd.flux.system.Permission
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,7 +50,7 @@ class PlayerCustomizationViewModel(
             pipIsEnabled = player.pipIsEnabled,
             autoPlayNextEpisode = player.autoPlayNextEpisode,
             autoPlayCountdown = player.autoPlayCountdown,
-            decoderMode = player.decoderMode,
+            decoderOrder = player.decoderOrder,
             optionsDialog = dialog,
         )
     }.stateIn(
@@ -98,7 +100,9 @@ class PlayerCustomizationViewModel(
                 hideDialog()
             }
             is PlayerCustomizationIntent.SetDecoderMode -> {
-                playerDataStore.setDecoderMode(intent.value)
+                // Read from the store: the UI state holds the default order while nothing collects it
+                val order = playerDataStore.flow.first().decoderOrder
+                playerDataStore.setDecoderOrder(order.withFirst(intent.value))
                 hideDialog()
             }
 
@@ -138,7 +142,7 @@ class PlayerCustomizationViewModel(
     private fun showDecoderModeDialog() {
         val dialogState = FluxOptionsDialogState(
             titleResId = Res.string.decoder_mode,
-            currentValue = uiState.value.decoderMode,
+            currentValue = uiState.value.decoderOrder.first(),
             options = DecoderMode.entries.map { mode ->
                 FluxOptionsDialogItem(
                     value = mode,

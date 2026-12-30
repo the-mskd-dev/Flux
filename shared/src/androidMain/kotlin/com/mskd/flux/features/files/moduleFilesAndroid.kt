@@ -17,7 +17,8 @@ val moduleFilesAndroid = module {
     single<FilesDataSource>(MEDIASTORE_SOURCES) {
         MediaStoreFilesDataSource(
             context = get(),
-            userDataStore = get()
+            userDataStore = get(),
+            permissionsManager = get(),
         )
     }
 

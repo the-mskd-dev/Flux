@@ -8,11 +8,13 @@ import com.mskd.flux.core.model.files.FileSource
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.features.files.data.FileExtensions
 import com.mskd.flux.features.files.domain.datasource.FilesDataSource
+import com.mskd.flux.features.files.domain.datasource.SourceScanFailedException
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.model.ExternalSubtitleMatcher
 import com.mskd.flux.features.files.domain.model.SubtitleCandidate
 import com.mskd.flux.features.sources.domain.model.UserFolder
 import com.mskd.flux.report.Trace
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -98,8 +100,12 @@ class SafFilesDataSource(
                 relativePath = "",
                 acc = files
             )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SourceScanFailedException) {
+            throw e
         } catch (e: Exception) {
-            Trace.error(TAG, "Fail to traverse tree $treeUri", e)
+            throw SourceScanFailedException("Failed to traverse SAF tree $treeUri", e)
         }
         return files
     }
@@ -119,7 +125,7 @@ class SafFilesDataSource(
             null,
             null,
             null
-        ) ?: return
+        ) ?: throw SourceScanFailedException("SAF query returned no cursor for $childrenUri")
 
         cursor.use {
             val idCol = it.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)

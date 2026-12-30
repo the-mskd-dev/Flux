@@ -6,6 +6,12 @@ import com.mskd.flux.core.database.data.FluxDatabase
 import com.mskd.flux.core.database.data.dao.ArtworkDao
 import com.mskd.flux.core.database.data.dao.MediasDao
 import com.mskd.flux.core.database.data.dao.SeasonsDao
+import com.mskd.flux.core.database.data.dao.WatchRecordDao
+import com.mskd.flux.core.database.data.model.IdentityWatchRecordKeying
+import com.mskd.flux.core.database.data.model.MediaEntity
+import com.mskd.flux.core.database.data.model.WatchRecordEntity
+import com.mskd.flux.core.database.data.model.WatchRecordKeying
+import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.database.data.mappers.toDomain
 import com.mskd.flux.core.database.data.mappers.toEntity
 import com.mskd.flux.core.database.domain.repository.DatabaseRepository
@@ -27,11 +33,13 @@ import com.mskd.flux.features.people.data.mapper.toEntity as toPersonEntity
 
 class DatabaseRepositoryImpl(
     private val database: FluxDatabase,
+    private val watchKeying: WatchRecordKeying = IdentityWatchRecordKeying,
 ) : DatabaseRepository {
 
     private val artworksDao: ArtworkDao = database.artworkDao()
     private val mediasDao: MediasDao = database.mediasDao()
     private val seasonsDao: SeasonsDao = database.seasonsDao()
+    private val watchRecordDao: WatchRecordDao = database.watchRecordDao()
 
     override fun flowArtworks(includePrivates: Boolean): Flow<List<Artwork>> {
         return artworksDao.flowArtworks(includePrivates = includePrivates).map { entities -> entities.map { it.toDomain() } }
@@ -53,13 +61,34 @@ class DatabaseRepositoryImpl(
         return seasonsDao.flow(artworkId = artworkId).map { entities ->  entities.map { it.toDomain() }.sortedBy { s -> s.season } }
     }
 
+    /** Progress recording: the Watch record is written with the Media. The row keeps a copy so that reads and flows stay on `medias`. */
     override suspend fun saveMedias(medias: List<Media>) {
-        mediasDao.insertOrUpdate(medias = medias.map { it.toEntity() })
+        val entities = medias.map { it.toEntity() }
+        mediasDao.insertOrUpdate(medias = entities)
+        watchRecordDao.upsert(records = entities.mapNotNull { it.toWatchRecord() })
     }
 
+    /** A Media created by a Sync takes its Watch record, if there is one, before being saved. */
     override suspend fun saveSyncedMedias(medias: List<Media>) {
-        mediasDao.upsertFromSync(medias = medias.map { it.toEntity() })
+        val entities = medias.map { it.toEntity() }
+        val existingPaths = mediasDao.findByPaths(paths = entities.map { it.path }).mapTo(HashSet()) { it.path }
+        val records = watchRecordDao.getByKeys(keys = entities.mapNotNull { watchKeying.keyOf(it) }).associateBy { it.key }
+
+        mediasDao.upsertFromSync(
+            medias = entities.map { entity ->
+                // A row already on this path keeps its own state (see MediasDao.upsertFromSync)
+                val record = records[watchKeying.keyOf(entity)]
+                if (record != null && entity.path !in existingPaths) entity.copy(status = record.status, currentTime = record.currentTime) else entity
+            }
+        )
+
+        // A Media that carries a state without a record (renamed file keeping its path) gets one
+        val saved = mediasDao.findByPaths(paths = entities.map { it.path })
+        watchRecordDao.upsert(records = saved.filter { it.status != Status.TO_WATCH || it.currentTime != 0L }.mapNotNull { it.toWatchRecord() })
     }
+
+    private fun MediaEntity.toWatchRecord(): WatchRecordEntity? =
+        watchKeying.keyOf(this)?.let { WatchRecordEntity(key = it, status = status, currentTime = currentTime) }
 
     override suspend fun saveSeasons(seasons: List<Season>) {
         seasonsDao.insert(seasons.map { it.toEntity() })

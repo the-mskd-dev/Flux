@@ -1,8 +1,9 @@
 package com.mskd.flux.core.model.artwork
 
 /**
- * What the header of an Artwork page shows as Artwork image: the Backdrop, or the Poster with the blurred header.
- * A Movie page and a Show page use the blurred header when the user enabled it; a Season page always shows the Backdrop.
+ * How the header of an Artwork page renders its Poster: full-bleed ([NORMAL]), or framed over a
+ * blurred Poster background ([BLURRED]) when the user enabled the blurred header.
+ * Applies to Movie, Show, and Season pages alike.
  */
 enum class ArtworkHeaderMode {
     NORMAL,
@@ -10,10 +11,8 @@ enum class ArtworkHeaderMode {
 
     companion object {
 
-        fun of(pageType: ArtworkPageType, blurredHeader: Boolean): ArtworkHeaderMode = when (pageType) {
-            ArtworkPageType.MOVIE, ArtworkPageType.SHOW -> if (blurredHeader) BLURRED else NORMAL
-            ArtworkPageType.SEASON -> NORMAL
-        }
+        fun of(pageType: ArtworkPageType, blurredHeader: Boolean): ArtworkHeaderMode =
+            if (blurredHeader) BLURRED else NORMAL
 
     }
 }
@@ -27,8 +26,9 @@ val Artwork.shownPosterPath: String get() = customPosterPath ?: imagePath
 /** Logo shown for the Artwork: the custom Logo when there is one, otherwise the automatic one (null: never searched, empty: none). */
 val Artwork.shownLogoPath: String? get() = customLogoPath ?: logoPath
 
-/** Path of the Artwork image shown by the header in [mode]: the Custom image when there is one, otherwise the TMDB image. */
-fun Artwork.artworkImagePath(mode: ArtworkHeaderMode): String = when (mode) {
-    ArtworkHeaderMode.NORMAL -> shownBackdropPath
-    ArtworkHeaderMode.BLURRED -> shownPosterPath
-}
+/** Path of the Artwork image shown by the header in [mode]: always the Poster (custom Poster when there is one, otherwise the TMDB Poster). */
+fun Artwork.artworkImagePath(mode: ArtworkHeaderMode): String = shownPosterPath
+
+/** Poster path shown by the header: [seasonPosterPath] when non-blank (Season page), otherwise [shownPosterPath]. */
+fun Artwork.headerPosterPath(seasonPosterPath: String? = null): String =
+    seasonPosterPath?.takeIf { it.isNotBlank() } ?: shownPosterPath

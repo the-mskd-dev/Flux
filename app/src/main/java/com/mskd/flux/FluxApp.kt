@@ -2,6 +2,8 @@ package com.mskd.flux
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.ui.ComposeUiFlags
+import androidx.compose.ui.ExperimentalComposeUiApi
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.mskd.flux.di.moduleAndroidApp
@@ -20,7 +22,9 @@ class FluxApp : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: Context): ImageLoader = imageLoader
 
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate() {
+        ComposeUiFlags.isMediaQueryIntegrationEnabled = true
         super.onCreate()
 
         if (BuildConfig.DEBUG) {

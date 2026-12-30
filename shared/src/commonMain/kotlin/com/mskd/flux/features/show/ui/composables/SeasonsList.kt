@@ -43,8 +43,19 @@ fun SeasonsList(
     sendIntent: (ShowIntent) -> Unit
 ) {
 
-    var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
+    var containerWidthDp by remember { mutableStateOf<Dp?>(null) }
     val density = LocalDensity.current
+    val defaultColumns = Design.itemsPerRow.seasons
+    val itemWidth = containerWidthDp?.let { widthDp ->
+        val columns = seasonsColumnsForWidth(
+            containerWidthDp = widthDp,
+            defaultColumns = defaultColumns,
+        )
+        itemWidthFor(
+            screenWidthDp = widthDp,
+            columns = columns,
+        )
+    } ?: Design.Dimension.itemWidth
     val start = if (bleedStart) startPadding + Design.Space.medium else 0.dp
     val end = endPadding + Design.Space.medium
 
@@ -53,15 +64,7 @@ fun SeasonsList(
             .fillMaxWidth()
             .onSizeChanged { size ->
                 with(density) {
-                    val containerWidthDp = size.width.toDp()
-                    val columns = seasonsColumnsForWidth(
-                        containerWidthDp = containerWidthDp,
-                        defaultColumns = Design.itemsPerRow.seasons,
-                    )
-                    itemWidth = itemWidthFor(
-                        screenWidthDp = containerWidthDp,
-                        columns = columns,
-                    )
+                    containerWidthDp = size.width.toDp()
                 }
             },
         verticalArrangement = Arrangement.spacedBy(Design.Space.medium)

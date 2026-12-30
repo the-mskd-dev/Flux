@@ -10,9 +10,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.verticalDrag
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +44,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -62,6 +72,7 @@ import com.mskd.flux.features.player.presentation.WindowStateHolder
 import com.mskd.flux.features.player.presentation.calculatePlayerScale
 import com.mskd.flux.features.player.presentation.displayAspectRatio
 import com.mskd.flux.features.player.presentation.rememberWindowStateHolder
+import com.mskd.flux.features.player.presentation.resolveAmbientDragSide
 import com.mskd.flux.features.player.ui.PlayerBitmapSubtitles
 import com.mskd.flux.features.player.ui.PlayerTextSubtitles
 import com.mskd.flux.screens.player.composables.PlayerSideEffects
@@ -207,7 +218,7 @@ private class BrightnessGestureState(
     var isDragging: Boolean = false,
 )
 
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PlayerContent(
     session: PlayerSession<Player>,
@@ -277,6 +288,10 @@ private fun PlayerContent(
     val currentSendIntent by rememberUpdatedState(sendIntent)
     val currentWindowStateHolder by rememberUpdatedState(windowStateHolder)
     val currentIsInPip by rememberUpdatedState(isInPip)
+    val verticalExclusionInsets = WindowInsets.systemBarsIgnoringVisibility
+        .union(WindowInsets.displayCutout)
+        .union(WindowInsets.mandatorySystemGestures)
+    val currentVerticalExclusionInsets by rememberUpdatedState(verticalExclusionInsets)
     val seekOverlay by overlays.collectSelectedAsState { it.seekOverlay }
     val isBoosting by overlays.collectSelectedAsState { it.isBoosting }
     val isLoading by overlays.collectSelectedAsState { it.isLoading }
@@ -421,42 +436,60 @@ private fun PlayerContent(
                             flush()
                         }
                     }
-                    detectVerticalDragGestures(
-                        onDragStart = { offset ->
-                            pendingDelta = 0f
-                            brightnessAdjusted = false
-                            if (currentIsInPip) {
-                                side = null
-                                return@detectVerticalDragGestures
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        if (currentIsInPip) return@awaitEachGesture
+
+                        val resolvedSide = resolveAmbientDragSide(
+                            touchX = down.position.x,
+                            touchY = down.position.y,
+                            viewportWidth = size.width.toFloat(),
+                            viewportHeight = size.height.toFloat(),
+                            minVerticalMarginPx = AmbientVerticalExclusionMinMargin.toPx(),
+                            topInsetPx = currentVerticalExclusionInsets.getTop(this).toFloat(),
+                            bottomInsetPx = currentVerticalExclusionInsets.getBottom(this).toFloat(),
+                        ) ?: return@awaitEachGesture
+
+                        var overSlop = 0f
+                        val drag = awaitVerticalTouchSlopOrCancellation(down.id) { change, over ->
+                            change.consume()
+                            overSlop = over
+                        } ?: return@awaitEachGesture
+
+                        if (currentIsInPip) return@awaitEachGesture
+
+                        pendingDelta = 0f
+                        brightnessAdjusted = false
+                        side = resolvedSide
+                        when (resolvedSide) {
+                            Side.LEFT -> {
+                                brightnessState.isDragging = true
+                                brightnessStepper = AmbientLevelStepper(
+                                    initialPercent = currentWindowStateHolder.currentBrightnessPercent(),
+                                    minPercent = 1,
+                                    maxPercent = 100,
+                                )
                             }
-                            side = when {
-                                offset.x < size.width * .25f -> Side.LEFT
-                                offset.x > size.width * .75f -> Side.RIGHT
-                                else -> null
-                            }
-                            when (side) {
-                                Side.LEFT -> {
-                                    brightnessState.isDragging = true
-                                    brightnessStepper = AmbientLevelStepper(
-                                        initialPercent = currentWindowStateHolder.currentBrightnessPercent(),
-                                        minPercent = 1,
-                                        maxPercent = 100,
-                                    )
-                                }
-                                Side.RIGHT -> currentSendIntent(PlayerIntent.StartVolumeDrag)
-                                null -> {}
-                            }
-                        },
-                        onDragEnd = { finishDrag() },
-                        onDragCancel = { finishDrag() },
-                        onVerticalDrag = { change, dragAmount ->
-                            if (side != null && size.height > 0 && !currentIsInPip) {
-                                pendingDelta += -dragAmount / size.height
+                            Side.RIGHT -> currentSendIntent(PlayerIntent.StartVolumeDrag)
+                        }
+
+                        try {
+                            if (overSlop != 0f && size.height > 0 && !currentIsInPip) {
+                                pendingDelta += -overSlop / size.height
                                 frameRequests.trySend(Unit)
                             }
-                            change.consume()
-                        },
-                    )
+                            verticalDrag(drag.id) { change ->
+                                val dragAmount = change.positionChange().y
+                                if (dragAmount != 0f && size.height > 0 && !currentIsInPip) {
+                                    pendingDelta += -dragAmount / size.height
+                                    frameRequests.trySend(Unit)
+                                }
+                                change.consume()
+                            }
+                        } finally {
+                            finishDrag()
+                        }
+                    }
                 }
             },
         constraintSet = playerConstraintSet(
@@ -536,6 +569,8 @@ private fun PlayerContent(
     )
 
 }
+
+private val AmbientVerticalExclusionMinMargin = 48.dp
 
 @OptIn(UnstableApi::class)
 @Composable

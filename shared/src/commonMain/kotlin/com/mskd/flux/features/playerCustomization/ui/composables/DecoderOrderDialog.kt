@@ -37,18 +37,20 @@ fun DecoderOrderDialog(
             text = stringResource(Res.string.validate),
             action = { onValidate(draft) }
         ),
+        scrollable = false,
     ) {
 
         DecoderOrderList(
             order = draft,
-            onOrderChange = { draft = it }
-        )
-
-        Text.Adaptive(
-            modifier = Modifier.padding(top = Design.Space.medium, start = Design.Space.medium, end = Design.Space.medium),
-            text = stringResource(Res.string.decoder_mode_fallback_note),
-            style = Text.Style.cardLabel(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            onOrderChange = { draft = it },
+            footer = {
+                Text.Adaptive(
+                    modifier = Modifier.padding(top = Design.Space.small, start = Design.Space.medium, end = Design.Space.medium),
+                    text = stringResource(Res.string.decoder_mode_fallback_note),
+                    style = Text.Style.cardLabel(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         )
 
     }

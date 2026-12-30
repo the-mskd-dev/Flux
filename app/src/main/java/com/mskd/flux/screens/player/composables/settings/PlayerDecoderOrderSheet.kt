@@ -48,7 +48,8 @@ fun PlayerDecoderOrderSheet(
                 sendIntent(PlayerIntent.ShowSettings(sheet = null))
             }
         ),
-        onBack = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings)) }
+        onBack = { sendIntent(PlayerIntent.ShowSettings(sheet = SettingsSheet.Settings)) },
+        scrollable = false,
     ) {
 
         BackGesture {
@@ -58,14 +59,15 @@ fun PlayerDecoderOrderSheet(
         DecoderOrderList(
             order = draft,
             onOrderChange = { draft = it },
-            modeInUse = modeInUse
-        )
-
-        Text.Adaptive(
-            modifier = Modifier.padding(top = Design.Space.medium, start = Design.Space.medium, end = Design.Space.medium),
-            text = stringResource(Res.string.decoder_mode_fallback_note),
-            style = Text.Style.cardLabel(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modeInUse = modeInUse,
+            footer = {
+                Text.Adaptive(
+                    modifier = Modifier.padding(top = Design.Space.small, start = Design.Space.medium, end = Design.Space.medium),
+                    text = stringResource(Res.string.decoder_mode_fallback_note),
+                    style = Text.Style.cardLabel(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         )
 
     }

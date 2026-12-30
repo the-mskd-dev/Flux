@@ -45,7 +45,6 @@ import com.mskd.flux.ui.components.FluxSearchField
 import com.mskd.flux.ui.components.LoadingScreen
 import com.mskd.flux.ui.plus
 import com.mskd.flux.ui.text.Text
-import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.no_item
 import flux.shared.generated.resources.other_files

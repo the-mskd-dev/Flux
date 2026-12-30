@@ -2,17 +2,24 @@ package com.mskd.flux.screens.player.composables.playerInterface
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeExtendedFloatingActionButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
@@ -34,6 +41,7 @@ import org.jetbrains.compose.resources.painterResource
 fun PlayerControlButtons(
     modifier: Modifier,
     isPlaying: Boolean,
+    isLoading: Boolean,
     rewindAndForward: Pair<Int, Int>,
     slide: () -> Float,
     sendIntent: (PlayerIntent) -> Unit
@@ -77,11 +85,26 @@ fun PlayerControlButtons(
             onClick = { sendIntent(PlayerIntent.TogglePlayButton) },
             shape = FloatingActionButtonDefaults.largeExtendedFabShape
         ) {
-            Icon(
+            // The box keeps the icon's size, so that the button does not grow with the larger spinner
+            Box(
                 modifier = Modifier.size(FloatingActionButtonDefaults.LargeIconSize),
-                painter = painterResource(if (isPlaying) Res.drawable.ic_pause else Res.drawable.ic_play),
-                contentDescription = "play button"
-            )
+                contentAlignment = Alignment.Center
+            ) {
+                if (isLoading) {
+                    CircularWavyProgressIndicator(
+                        modifier = Modifier
+                            .wrapContentSize(unbounded = true)
+                            .semantics { contentDescription = "play button" },
+                        color = LocalContentColor.current,
+                    )
+                } else {
+                    Icon(
+                        modifier = Modifier.fillMaxSize(),
+                        painter = painterResource(if (isPlaying) Res.drawable.ic_pause else Res.drawable.ic_play),
+                        contentDescription = "play button"
+                    )
+                }
+            }
         }
 
         MediumFloatingActionButton(
@@ -121,6 +144,7 @@ fun PlayerControlButtons_Preview() {
             PlayerControlButtons(
                 modifier = Modifier,
                 isPlaying = it,
+                isLoading = false,
                 rewindAndForward = 5 to 10,
                 slide = { 1f },
                 sendIntent = {}

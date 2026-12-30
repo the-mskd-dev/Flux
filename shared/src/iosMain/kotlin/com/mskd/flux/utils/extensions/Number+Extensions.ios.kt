@@ -1,11 +1,11 @@
 package com.mskd.flux.utils.extensions
 
-import platform.Foundation.NSDateComponents
-import platform.Foundation.NSDateComponentsFormatter
-import platform.Foundation.NSDateComponentsFormatterUnitsStyleAbbreviated
 import platform.Foundation.NSCalendarUnitHour
 import platform.Foundation.NSCalendarUnitMinute
 import platform.Foundation.NSCalendarUnitSecond
+import platform.Foundation.NSDateComponents
+import platform.Foundation.NSDateComponentsFormatter
+import platform.Foundation.NSDateComponentsFormatterUnitsStyleAbbreviated
 
 internal actual fun formatTimeDescription(
     hours: Long,

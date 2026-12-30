@@ -4,10 +4,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.mskd.flux.core.datastore.InMemoryPreferencesDataStore
 import com.mskd.flux.core.model.language.Language
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.ScreenFormat
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -104,6 +106,36 @@ class PlayerDataStoreImplTest : FunSpec({
         }
 
         playerDataStore.flow.first().screenFormat shouldBe ScreenFormat.FIT
+    }
+
+    test("Decoder order is HW, HW+, SW by default") {
+        playerDataStore.flow.first().decoderOrder shouldBe listOf(DecoderMode.HW, DecoderMode.HW_PLUS, DecoderMode.SW)
+    }
+
+    test("saved Decoder order is read back by a new store") {
+        val order = listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW)
+
+        playerDataStore.setDecoderOrder(order)
+
+        val restartedStore = PlayerDataStoreImpl(playerDataStore = preferencesDataStore)
+        restartedStore.flow.first().decoderOrder shouldBe order
+    }
+
+    listOf(
+        "SW,INVALID_MODE,HW_PLUS" to listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW),
+        "SW" to listOf(DecoderMode.SW, DecoderMode.HW, DecoderMode.HW_PLUS),
+        "SW,SW,HW" to listOf(DecoderMode.SW, DecoderMode.HW, DecoderMode.HW_PLUS),
+        "" to DecoderMode.entries.toList(),
+    ).forEach { (stored, expected) ->
+        test("stored decoder_order '$stored' is read as $expected") {
+            preferencesDataStore.updateData { prefs ->
+                prefs.toMutablePreferences().apply {
+                    this[stringPreferencesKey("decoder_order")] = stored
+                }
+            }
+
+            playerDataStore.flow.first().decoderOrder shouldBe expected
+        }
     }
 
 })

@@ -36,6 +36,7 @@ fun PlayerSettings(
                     playbackSpeed = session.playbackSpeed,
                     subtitleDelayMs = session.subtitleDelayMs,
                     subtitleStyle = session.subtitleStyle,
+                    decoderMode = session.decoderMode,
                     sendIntent = sendIntent
                 )
             }
@@ -58,6 +59,13 @@ fun PlayerSettings(
             SettingsSheet.PlaybackSpeed -> {
                 PlayerPlaybackSpeedSheet(
                     selectedSpeed = session.playbackSpeed,
+                    sendIntent = sendIntent
+                )
+            }
+            SettingsSheet.DecoderOrder -> {
+                PlayerDecoderOrderSheet(
+                    modeInUse = session.decoderMode,
+                    decoderOrder = session.decoderOrder,
                     sendIntent = sendIntent
                 )
             }

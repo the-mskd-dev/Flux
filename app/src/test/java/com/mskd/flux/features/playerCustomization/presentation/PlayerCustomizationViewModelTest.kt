@@ -3,6 +3,8 @@ package com.mskd.flux.features.playerCustomization.presentation
 import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.features.player.domain.datastore.PlayerDataStore
+import com.mskd.flux.features.player.domain.model.DecoderMode
+import com.mskd.flux.features.player.domain.model.withFirst
 import com.mskd.flux.system.Permission
 import com.mskd.flux.system.PermissionsManager
 import com.mskd.flux.ui.text.TextProvider
@@ -48,6 +50,7 @@ class PlayerCustomizationViewModelTest : FunSpec({
             pipIsEnabled = false,
             autoPlayNextEpisode = false,
             autoPlayCountdown = 15,
+            decoderOrder = DecoderMode.entries.withFirst(DecoderMode.SW),
         )
 
         viewModel.uiState.test {
@@ -59,6 +62,7 @@ class PlayerCustomizationViewModelTest : FunSpec({
             state.pipIsEnabled shouldBe false
             state.autoPlayNextEpisode shouldBe false
             state.autoPlayCountdown shouldBe 15
+            state.decoderOrder shouldBe listOf(DecoderMode.SW, DecoderMode.HW, DecoderMode.HW_PLUS)
             state.optionsDialog shouldBe null
             cancelAndConsumeRemainingEvents()
         }
@@ -104,6 +108,36 @@ class PlayerCustomizationViewModelTest : FunSpec({
             dialog.options.map { it.value } shouldBe listOf(0, 5, 10, 15)
             dialog.options.first().label shouldBe TextProvider.Resource(Res.string.auto_play_countdown_none)
             dialog.options[1].label shouldBe TextProvider.Static("5sec")
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("ShowDecoderOrderDialog and HideDialog show and hide the dialog") {
+        viewModel.uiState.test {
+            awaitItem().isDecoderOrderDialogVisible shouldBe false
+
+            viewModel.handleIntent(PlayerCustomizationIntent.ShowDecoderOrderDialog)
+            awaitItem().isDecoderOrderDialogVisible shouldBe true
+
+            viewModel.handleIntent(PlayerCustomizationIntent.HideDialog)
+            awaitItem().isDecoderOrderDialogVisible shouldBe false
+            coVerify(exactly = 0) { playerDataStore.setDecoderOrder(any()) }
+            cancelAndConsumeRemainingEvents()
+        }
+    }
+
+    test("SetDecoderOrder saves the validated order and closes the dialog") {
+        val order = listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW)
+
+        viewModel.uiState.test {
+            awaitItem()
+
+            viewModel.handleIntent(PlayerCustomizationIntent.ShowDecoderOrderDialog)
+            awaitItem().isDecoderOrderDialogVisible shouldBe true
+
+            viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderOrder(order))
+            awaitItem().isDecoderOrderDialogVisible shouldBe false
+            coVerify(exactly = 1) { playerDataStore.setDecoderOrder(order) }
             cancelAndConsumeRemainingEvents()
         }
     }

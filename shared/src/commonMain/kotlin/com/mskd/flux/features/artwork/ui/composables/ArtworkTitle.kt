@@ -30,8 +30,8 @@ import com.mskd.flux.core.model.artwork.shownLogoPath
 import com.mskd.flux.features.images.domain.LOGO_REQUEST_SIZE
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
-import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.utils.extensions.tmdbLogo
 

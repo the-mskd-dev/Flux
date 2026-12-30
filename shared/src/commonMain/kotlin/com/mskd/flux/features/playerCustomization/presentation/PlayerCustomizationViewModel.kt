@@ -30,11 +30,13 @@ class PlayerCustomizationViewModel(
 ) : ViewModel() {
 
     private val _optionsDialogState = MutableStateFlow<FluxOptionsDialogState<*, PlayerCustomizationIntent>?>(null)
+    private val _isDecoderOrderDialogVisible = MutableStateFlow(false)
 
     val uiState: StateFlow<PlayerCustomizationUiState> = combine(
         playerDataStore.flow,
         _optionsDialogState,
-    ) { player, dialog ->
+        _isDecoderOrderDialogVisible,
+    ) { player, dialog, isDecoderOrderDialogVisible ->
         PlayerCustomizationUiState(
             rewindValue = player.rewindValue,
             forwardValue = player.forwardValue,
@@ -43,7 +45,9 @@ class PlayerCustomizationViewModel(
             pipIsEnabled = player.pipIsEnabled,
             autoPlayNextEpisode = player.autoPlayNextEpisode,
             autoPlayCountdown = player.autoPlayCountdown,
+            decoderOrder = player.decoderOrder,
             optionsDialog = dialog,
+            isDecoderOrderDialogVisible = isDecoderOrderDialogVisible,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -77,6 +81,7 @@ class PlayerCustomizationViewModel(
                 values = listOf(0, 5, 10, 15),
                 applyValue = PlayerCustomizationIntent::SetAutoPlayCountdown,
             )
+            PlayerCustomizationIntent.ShowDecoderOrderDialog -> _isDecoderOrderDialogVisible.update { true }
 
             is PlayerCustomizationIntent.SetRewindValue -> {
                 playerDataStore.setRewindValue(intent.value)
@@ -90,6 +95,10 @@ class PlayerCustomizationViewModel(
                 playerDataStore.setAutoPlayCountdown(intent.seconds)
                 hideDialog()
             }
+            is PlayerCustomizationIntent.SetDecoderOrder -> {
+                playerDataStore.setDecoderOrder(intent.value)
+                hideDialog()
+            }
 
             is PlayerCustomizationIntent.OnWaveProgressCheck -> playerDataStore.setWaveProgress(intent.checked)
             is PlayerCustomizationIntent.OnExternalPlayerCheck -> onExternalPlayerCheck(intent.checked)
@@ -100,6 +109,7 @@ class PlayerCustomizationViewModel(
 
     private fun hideDialog() {
         _optionsDialogState.update { null }
+        _isDecoderOrderDialogVisible.update { false }
     }
 
     private fun showSecondsDialog(

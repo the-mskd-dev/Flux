@@ -3,8 +3,6 @@ package com.mskd.flux.features.player.presentation
 import android.graphics.Bitmap
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
 import com.mskd.flux.core.model.artwork.Artwork
@@ -22,6 +20,7 @@ import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.model.CueAnchor
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.features.player.domain.model.ScreenFormat
@@ -43,12 +42,16 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.datatest.withData
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -162,6 +165,49 @@ class PlayerViewModelTest : FunSpec({
         // Then
         coVerify { playerManager.selectTrack(track = PlayerTrack.NO_SUBTITLES) }
         coVerify(exactly = 0) { playerManager.selectTrack(track = match { it.type == PlayerTrack.Type.SUBTITLES && it != PlayerTrack.NO_SUBTITLES }) }
+
+    }
+
+    context("held Tracks") {
+
+        fun tracksFlow(): MutableStateFlow<PlayerManager.State<Player>> {
+            val flow = MutableStateFlow<PlayerManager.State<Player>>(PlayerManager.State.Ready(player = player))
+            every { playerManager.flow } returns flow
+            return flow
+        }
+
+        test("no automatic selection while the Tracks are held") {
+            coEvery { saveTrackLanguageUseCase.subtitlesEnabled() } returns false
+            val flow = tracksFlow()
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+            clearMocks(playerManager, answers = false)
+
+            flow.value = PlayerManager.State.Ready(
+                player = player,
+                tracks = listOf(PlayerMockups.Subtitles.english),
+                keepsTrackSelection = true,
+            )
+            testDispatcher.scheduler.runCurrent()
+
+            coVerify(exactly = 0) { playerManager.selectTrack(any()) }
+        }
+
+        test("a switch made while the saved languages are read is not overridden by them") {
+            val audioLanguage = CompletableDeferred<String>()
+            coEvery { saveTrackLanguageUseCase.getAudioLanguage() } coAnswers { audioLanguage.await() }
+            val flow = tracksFlow()
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+            clearMocks(playerManager, answers = false)
+
+            flow.value = PlayerManager.State.Ready(player = player, keepsTrackSelection = true)
+            testDispatcher.scheduler.runCurrent()
+            audioLanguage.complete(Language.ENGLISH.code)
+            testDispatcher.scheduler.runCurrent()
+
+            coVerify(exactly = 0) { playerManager.selectTrack(any()) }
+        }
 
     }
 
@@ -1403,6 +1449,89 @@ class PlayerViewModelTest : FunSpec({
 
     }
 
+    context("loading spinner") {
+
+        fun bufferingVm(): MutableStateFlow<PlayerManager.State<Player>> {
+            val flow = MutableStateFlow<PlayerManager.State<Player>>(PlayerManager.State.Ready(player = player))
+            every { playerManager.flow } returns flow
+            updateVm()
+            return flow
+        }
+
+        fun ready(isBuffering: Boolean) = PlayerManager.State.Ready(player = player, isBuffering = isBuffering)
+
+        fun elapse(millis: Long) {
+            testDispatcher.scheduler.advanceTimeBy(millis)
+            testDispatcher.scheduler.runCurrent()
+        }
+
+        test("appears after 500 ms of buffering") {
+
+            val flow = bufferingVm()
+
+            flow.value = ready(isBuffering = true)
+            elapse(499L)
+            viewModel.overlays.value.isLoading shouldBe false
+
+            elapse(1L)
+            viewModel.overlays.value.isLoading shouldBe true
+
+        }
+
+        test("hidden as soon as buffering ends") {
+
+            val flow = bufferingVm()
+            flow.value = ready(isBuffering = true)
+            elapse(500L)
+
+            flow.value = ready(isBuffering = false)
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.overlays.value.isLoading shouldBe false
+
+        }
+
+        test("a short buffering never shows it") {
+
+            val flow = bufferingVm()
+
+            flow.value = ready(isBuffering = true)
+            elapse(300L)
+            flow.value = ready(isBuffering = false)
+            elapse(1_000L)
+
+            viewModel.overlays.value.isLoading shouldBe false
+
+        }
+
+        test("another player change does not restart the delay") {
+
+            val flow = bufferingVm()
+
+            flow.value = ready(isBuffering = true)
+            elapse(300L)
+            flow.value = PlayerManager.State.Ready(player = player, isBuffering = true, duration = 10_000L)
+            elapse(200L)
+
+            viewModel.overlays.value.isLoading shouldBe true
+
+        }
+
+        test("hidden when the player fails while loading") {
+
+            val flow = bufferingVm()
+            flow.value = ready(isBuffering = true)
+            elapse(500L)
+
+            flow.value = PlayerManager.State.Error()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.overlays.value.isLoading shouldBe false
+
+        }
+
+    }
+
     context("subtitles") {
 
         test("consecutive bitmap frames with distinct image references propagate through StateFlow") {
@@ -2040,6 +2169,59 @@ class PlayerViewModelTest : FunSpec({
                     coVerify(exactly = 0) { progressTracker.recordProgress(any(), any(), any()) }
                     cancelAndConsumeRemainingEvents()
                 }
+            }
+        }
+
+    }
+
+    context("decoder order") {
+
+        val order = listOf(DecoderMode.SW, DecoderMode.HW_PLUS, DecoderMode.HW)
+
+        test("the saved order starts the Media and the Next Episode") {
+            every { playerDataStore.flow } returns MutableStateFlow(PlayerDataStore.State(decoderOrder = order))
+            updateVm()
+
+            viewModel.session.test {
+                awaitItem()
+                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode1, any(), order) }
+
+                viewModel.handleIntent(PlayerIntent.OnMediaNext)
+
+                coVerify(timeout = 2000) { playerManager.playMedia(MediaMockups.episode2, any(), order) }
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+        test("setting the order saves it, then hands it to the player") {
+            viewModel.handleIntent(PlayerIntent.SetDecoderOrder(order))
+            testDispatcher.scheduler.runCurrent()
+
+            coVerifyOrder {
+                playerDataStore.setDecoderOrder(order)
+                playerManager.setDecoderOrder(order)
+            }
+        }
+
+        test("the session shows the saved order and the mode in use, and a fallback saves nothing") {
+            val playerFlow = MutableStateFlow(PlayerManager.State.Ready(player = player))
+            every { playerManager.flow } returns playerFlow
+            every { playerDataStore.flow } returns MutableStateFlow(PlayerDataStore.State(decoderOrder = order))
+            updateVm()
+
+            viewModel.session.test {
+                testDispatcher.scheduler.runCurrent()
+                (expectMostRecentItem() as State.Content).content.decoderMode shouldBe DecoderMode.HW
+
+                // The service falls back while SW stays first
+                playerFlow.value = playerFlow.value.copy(decoderMode = DecoderMode.HW_PLUS)
+                testDispatcher.scheduler.runCurrent()
+
+                val content = (expectMostRecentItem() as State.Content).content
+                content.decoderMode shouldBe DecoderMode.HW_PLUS
+                content.decoderOrder shouldBe order
+                coVerify(exactly = 0) { playerDataStore.setDecoderOrder(any()) }
+                cancelAndIgnoreRemainingEvents()
             }
         }
 

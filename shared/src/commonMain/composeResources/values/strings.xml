@@ -323,5 +323,16 @@
     <string name="auto_play_next_episode_desc">Automatically play the next episode when the current one ends</string>
     <string name="auto_play_countdown">Auto-play countdown</string>
     <string name="auto_play_countdown_none">None</string>
+
+    <string name="decoder_mode">Decoder mode</string>
+    <string name="decoder_mode_hw_desc">Android decoders</string>
+    <string name="decoder_mode_hw_plus_desc">Android decoders, file read with FFmpeg</string>
+    <string name="decoder_mode_sw_desc">FFmpeg decoder, uses more battery</string>
+    <string name="decoder_mode_fallback_note">Flux tries the modes in this order: if one does not work for a video, it switches to the next one.</string>
+    <string name="decoder_order">Decoder order</string>
+    <string name="decoder_order_move_up">Move up</string>
+    <string name="decoder_order_move_down">Move down</string>
+    <string name="decoder_order_drag_handle">Drag to reorder</string>
+    <string name="decoder_order_in_use">In use</string>
     <string name="next_episode_countdown">Next episode (%1$dsec)</string>
 </resources>

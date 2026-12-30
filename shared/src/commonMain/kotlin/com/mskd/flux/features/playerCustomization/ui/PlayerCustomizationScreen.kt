@@ -18,6 +18,7 @@ import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizati
 import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationIntent
 import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationUiState
 import com.mskd.flux.features.playerCustomization.presentation.PlayerCustomizationViewModel
+import com.mskd.flux.features.playerCustomization.ui.composables.DecoderOrderDialog
 import com.mskd.flux.features.playerCustomization.ui.composables.PlayerCustomizationAutoPlaySection
 import com.mskd.flux.features.playerCustomization.ui.composables.PlayerCustomizationBehaviorSection
 import com.mskd.flux.features.playerCustomization.ui.composables.PlayerCustomizationControlsSection
@@ -57,6 +58,14 @@ fun PlayerCustomizationScreen(
         FluxOptionsDialog(
             state = dialog,
             onValidate = { viewModel.handleIntent(it) },
+            onDismiss = { viewModel.handleIntent(PlayerCustomizationIntent.HideDialog) }
+        )
+    }
+
+    if (state.isDecoderOrderDialogVisible) {
+        DecoderOrderDialog(
+            order = state.decoderOrder,
+            onValidate = { viewModel.handleIntent(PlayerCustomizationIntent.SetDecoderOrder(it)) },
             onDismiss = { viewModel.handleIntent(PlayerCustomizationIntent.HideDialog) }
         )
     }

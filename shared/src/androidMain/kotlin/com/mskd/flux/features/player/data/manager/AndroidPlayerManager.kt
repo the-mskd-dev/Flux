@@ -26,8 +26,10 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.player.PlayerTrack
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.player.data.mapper.toSubtitleCue
+import com.mskd.flux.features.player.data.source.withDecoderOrder
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.MediaInfo
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.selection.ExternalSubtitleTrackId
@@ -35,6 +37,10 @@ import com.mskd.flux.features.player.domain.selection.SubtitleSelection
 import com.mskd.flux.features.player.domain.selection.SubtitleSelectionPolicy
 import com.mskd.flux.features.player.domain.selection.SubtitleTrackDescription
 import com.mskd.flux.features.player.domain.selection.SubtitleTrackFormat
+import com.mskd.flux.features.player.domain.selection.TrackIdentity
+import com.mskd.flux.features.player.domain.selection.TrackTraits
+import com.mskd.flux.features.player.domain.selection.identityOf
+import com.mskd.flux.features.player.domain.selection.indexMatching
 import com.mskd.flux.features.player.domain.usecase.SaveTrackLanguageUseCase
 import com.mskd.flux.report.Trace
 import com.mskd.flux.services.PlayerService
@@ -64,7 +70,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class AndroidPlayerManager(
     private val context: Context,
     private val saveTrackLanguageUseCase: SaveTrackLanguageUseCase,
-) : Player.Listener, PlayerManager<Player> {
+) : Player.Listener, MediaController.Listener, PlayerManager<Player> {
 
     private companion object {
         const val TAG = "AndroidPlayerManager"
@@ -97,6 +103,12 @@ class AndroidPlayerManager(
     private var defaultTrackLabel: String? = null
     private var externalTrackLabel: String? = null
 
+    /**
+     * The Tracks the viewer had at a switch of Decoder mode, put back on every Track list until the
+     * next Media: the player can prepare again at any time (fallback), so they are never used up.
+     */
+    private val heldTracks = mutableMapOf<PlayerTrack.Type, HeldTrack>()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var progressJob: Job? = null
 
@@ -118,7 +130,7 @@ class AndroidPlayerManager(
         _state.value = PlayerManager.State.Connecting
 
         val sessionToken = SessionToken(context, ComponentName(context, PlayerService::class.java))
-        val future = MediaController.Builder(context, sessionToken).buildAsync()
+        val future = MediaController.Builder(context, sessionToken).setListener(this).buildAsync()
         controllerFuture = future
 
         future.addListener({
@@ -132,7 +144,10 @@ class AndroidPlayerManager(
 
                 controller.addListener(this@AndroidPlayerManager)
                 lastSeekPrecision = SeekPrecision.FAST
-                _state.value = PlayerManager.State.Ready(player = controller)
+                _state.value = PlayerManager.State.Ready(
+                    player = controller,
+                    decoderMode = PlayerService.decoderModeFrom(controller.sessionExtras),
+                )
             } catch (e: Exception) {
                 Trace.error(tag = TAG, message = "Failed to connect", throwable = e)
                 _state.value = PlayerManager.State.Error()
@@ -157,6 +172,7 @@ class AndroidPlayerManager(
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         currentMediaId = -1L
+        heldTracks.clear()
         // The last cue of the previous Media would otherwise stay on screen until the next cue
         _subtitles.value = emptyList()
         _state.value = PlayerManager.State.Idle
@@ -214,7 +230,7 @@ class AndroidPlayerManager(
         return (newVolume * 100).roundToInt()
     }
 
-    override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>) {
+    override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>, decoderOrder: List<DecoderMode>) {
         val player = readyState?.player ?: return
 
         if (defaultTrackLabel == null) defaultTrackLabel = getString(Res.string.track)
@@ -245,8 +261,9 @@ class AndroidPlayerManager(
                 mediaItemBuilder.setSubtitleConfigurations(subtitleConfigurations)
             }
 
-            val mediaItem = mediaItemBuilder.build()
+            val mediaItem = mediaItemBuilder.build().withDecoderOrder(decoderOrder)
 
+            heldTracks.clear()
             player.stop()
             player.clearMediaItems()
             // Cues belong to the previous Media: none may show before the new file emits its own
@@ -261,6 +278,7 @@ class AndroidPlayerManager(
                     selectedAudio = null,
                     selectedSubtitles = null,
                     mediaInfo = null,
+                    keepsTrackSelection = false,
                 ) ?: state
             }
             (player as? MediaController)?.let { applySeekPrecision(it, SeekPrecision.FAST) }
@@ -284,6 +302,19 @@ class AndroidPlayerManager(
 
     }
 
+    // The service owns the mode in use and decides whether to switch, so the state only follows its report
+    override fun setDecoderOrder(order: List<DecoderMode>) {
+        val ready = readyState ?: return
+        val controller = ready.player as? MediaController ?: return
+        // Before the service stops the player: a reload replaces the Tracks and their IDs. Nothing is
+        // held when the mode in use comes first, as nothing is reloaded. A first mode that cannot apply
+        // holds Tracks without a reload, which does no harm. The command is sent anyway, as the service
+        // needs the order for later fallbacks and the state can lag behind it; a second change in quick
+        // succession still finds the first hold.
+        if (order.first() != ready.decoderMode) holdSelectedTracks()
+        controller.sendCustomCommand(PlayerService.setDecoderOrderCommand(order), Bundle.EMPTY)
+    }
+
     override fun selectTrack(track: PlayerTrack) {
         val player = readyState?.player ?: return
         val currentTracks = player.currentTracks
@@ -304,6 +335,8 @@ class AndroidPlayerManager(
         }
 
         selectedTrack?.let { t ->
+            // A pick made after a switch is the one to keep from now on
+            if (heldTracks.isNotEmpty()) hold(t, currentTracks)
             _state.update { state ->
                 val ready = state as? PlayerManager.State.Ready ?: return@update state
                 when (t.type) {
@@ -335,6 +368,13 @@ class AndroidPlayerManager(
 
     //region Player events
 
+    // Sent by the service whenever the mode in use changes, fallbacks included
+    override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+        _state.update { state ->
+            (state as? PlayerManager.State.Ready)?.copy(decoderMode = PlayerService.decoderModeFrom(extras)) ?: state
+        }
+    }
+
     override fun onEvents(player: Player, events: Player.Events) {
         if (_state.value !is PlayerManager.State.Ready) return
 
@@ -355,7 +395,8 @@ class AndroidPlayerManager(
                 ready.copy(
                     isPlaying = if (playingChanged) player.playWhenReady else ready.isPlaying,
                     isEnded = if (playbackStateChanged) player.playbackState == Player.STATE_ENDED else ready.isEnded,
-                    duration = duration ?: ready.duration
+                    duration = duration ?: ready.duration,
+                    isBuffering = if (playbackStateChanged) player.playbackState == Player.STATE_BUFFERING else ready.isBuffering,
                 )
             }
         }
@@ -440,7 +481,7 @@ class AndroidPlayerManager(
             } else {
                 (0 until group.length).map { index ->
                     val format = group.getTrackFormat(index)
-                    val id = "$groupIndex:$index:${format.id}"
+                    val id = trackId(groupIndex, index, format)
                     val isSelected = group.isTrackSelected(index)
 
                     val playerTrack = PlayerTrack(
@@ -473,12 +514,15 @@ class AndroidPlayerManager(
             .sortedWith(compareBy { it.externalOrder ?: Int.MIN_VALUE })
             .map { it.track }
 
+        val playerTracks = audioTracks + subtitleTracks
+        val restored = restoreHeldTracks(tracks, playerTracks)
+
         _state.update { state ->
             val ready = state as? PlayerManager.State.Ready ?: return@update state
             ready.copy(
-                tracks = audioTracks + subtitleTracks,
-                selectedAudio = selectedAudio ?: ready.selectedAudio,
-                selectedSubtitles = selectedSubtitles ?: ready.selectedSubtitles,
+                tracks = playerTracks,
+                selectedAudio = restored[PlayerTrack.Type.AUDIO] ?: selectedAudio ?: ready.selectedAudio,
+                selectedSubtitles = restored[PlayerTrack.Type.SUBTITLES] ?: selectedSubtitles ?: ready.selectedSubtitles,
                 mediaInfo = mediaInfo,
             )
         }
@@ -602,6 +646,109 @@ class AndroidPlayerManager(
         track.language?.let(::setPreferredTextLanguage)
         return null
     }
+
+    //region Keeping Tracks across a switch
+
+    /** A null [identity] stands for subtitles turned off. */
+    private data class HeldTrack(val identity: TrackIdentity?)
+
+    private data class TrackSlot(val groupIndex: Int, val trackIndex: Int, val group: Tracks.Group) {
+        val format: Format get() = group.getTrackFormat(trackIndex)
+    }
+
+    private val PlayerTrack.Type.trackType: Int
+        get() = if (this == PlayerTrack.Type.AUDIO) C.TRACK_TYPE_AUDIO else C.TRACK_TYPE_TEXT
+
+    private fun trackId(groupIndex: Int, trackIndex: Int, format: Format) = "$groupIndex:$trackIndex:${format.id}"
+
+    private fun Tracks.slotsOf(type: PlayerTrack.Type): List<TrackSlot> =
+        groups.flatMapIndexed { groupIndex, group ->
+            if (group.type != type.trackType) emptyList()
+            else (0 until group.length).map { TrackSlot(groupIndex, it, group) }
+        }
+
+    private fun List<TrackSlot>.traits(): List<TrackTraits> = map {
+        TrackTraits(
+            language = it.format.language,
+            label = it.format.label,
+            externalOrder = ExternalSubtitleTrackId.externalOrderOf(it.format.id),
+        )
+    }
+
+    private fun holdSelectedTracks() {
+        val ready = readyState ?: return
+        // Already held: from the Tracks the viewer chose on, which later lists only approximate.
+        // No Tracks yet: nothing to hold, and the saved languages must still apply.
+        if (heldTracks.isNotEmpty() || ready.tracks.isEmpty()) return
+
+        val parameters = ready.player.trackSelectionParameters
+        val tracks = ready.player.currentTracks
+
+        PlayerTrack.Type.entries.forEach { type ->
+            if (type.trackType in parameters.disabledTrackTypes) {
+                if (type == PlayerTrack.Type.SUBTITLES) heldTracks[type] = HeldTrack(identity = null)
+                return@forEach
+            }
+            val slots = tracks.slotsOf(type)
+            // An override comes first: a pick may not show in the Tracks yet
+            val chosen = slots
+                .indexOfFirst { parameters.overrides[it.group.mediaTrackGroup]?.trackIndices?.contains(it.trackIndex) == true }
+                .takeIf { it >= 0 }
+                ?: slots.indexOfFirst { it.group.isTrackSelected(it.trackIndex) }
+            if (chosen >= 0) heldTracks[type] = HeldTrack(slots.traits().identityOf(chosen))
+        }
+
+        if (heldTracks.isNotEmpty()) {
+            _state.update { state ->
+                (state as? PlayerManager.State.Ready)?.copy(keepsTrackSelection = true) ?: state
+            }
+        }
+    }
+
+    private fun hold(track: PlayerTrack, tracks: Tracks) {
+        if (track == PlayerTrack.NO_SUBTITLES) {
+            heldTracks[PlayerTrack.Type.SUBTITLES] = HeldTrack(identity = null)
+            return
+        }
+        val slots = tracks.slotsOf(track.type)
+        val index = slots.indexOfFirst { trackId(it.groupIndex, it.trackIndex, it.format) == track.id }
+        if (index >= 0) heldTracks[track.type] = HeldTrack(slots.traits().identityOf(index))
+    }
+
+    /** Selects the held Tracks among [tracks], and returns those found as listed in [playerTracks]. */
+    private fun restoreHeldTracks(tracks: Tracks, playerTracks: List<PlayerTrack>): Map<PlayerTrack.Type, PlayerTrack> {
+        val player = readyState?.player ?: return emptyMap()
+        // A reload reports an empty list before the new one
+        if (heldTracks.isEmpty() || tracks.groups.isEmpty()) return emptyMap()
+
+        val restored = heldTracks.mapNotNull { (type, held) ->
+            if (held.identity == null) return@mapNotNull type to PlayerTrack.NO_SUBTITLES
+            val slots = tracks.slotsOf(type)
+            val slot = slots.traits().indexMatching(held.identity)?.let(slots::get) ?: return@mapNotNull null
+            val id = trackId(slot.groupIndex, slot.trackIndex, slot.format)
+            playerTracks.find { it.type == type && it.id == id }?.let { type to it }
+        }.toMap()
+
+        val currentParameters = player.trackSelectionParameters
+        val newParameters = currentParameters
+            .buildUpon()
+            .apply {
+                restored.forEach { (type, track) ->
+                    clearOverridesOfType(type.trackType)
+                    setTrackTypeDisabled(type.trackType, track == PlayerTrack.NO_SUBTITLES)
+                    track.id?.let { applyTrackOverride(trackId = it, groups = tracks.groups) }
+                }
+            }
+            .build()
+        // Rewriting unchanged parameters could report the Tracks again, endlessly
+        if (newParameters != currentParameters) {
+            player.trackSelectionParameters = newParameters
+        }
+
+        return restored
+    }
+
+    //endregion
 
     private data class TrackWithExternalOrder(
         val track: PlayerTrack,

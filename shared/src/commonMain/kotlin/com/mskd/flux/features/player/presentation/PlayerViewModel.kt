@@ -16,6 +16,7 @@ import com.mskd.flux.features.player.domain.datastore.SubtitlesDataStore
 import com.mskd.flux.features.player.domain.manager.PlayerManager
 import com.mskd.flux.features.player.domain.manager.SeekPrecision
 import com.mskd.flux.features.player.domain.mapper.toPlayerTrack
+import com.mskd.flux.features.player.domain.model.DecoderMode
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.features.player.domain.model.SubtitleCue
 import com.mskd.flux.features.player.domain.model.VideoChapter
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -48,6 +50,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
@@ -182,6 +185,8 @@ class PlayerViewModel<out T>(
                     subtitleDelayMs = playerState.subtitleDelayMs,
                     subtitleStyle = subtitleStyle,
                     screenFormat = playerPrefs.screenFormat,
+                    decoderMode = playerState.decoderMode,
+                    decoderOrder = playerPrefs.decoderOrder,
                 )
             )
         }
@@ -211,13 +216,27 @@ class PlayerViewModel<out T>(
                     .collect { playMedia(it) }
             }
 
-            // Auto-select preferred language when tracks change
+            // Auto-select preferred language when tracks change, unless the manager holds the viewer's
             launch {
                 playerManager.flow
                     .filterIsInstance<PlayerManager.State.Ready<T>>()
-                    .map { it.tracks }
+                    .map { it.tracks to it.keepsTrackSelection }
                     .distinctUntilChanged()
-                    .collect { updateTracks() }
+                    // A switch cancels a selection still reading the saved languages
+                    .collectLatest { (_, keepsTrackSelection) ->
+                        if (!keepsTrackSelection) updateTracks()
+                    }
+            }
+
+            // Show the spinner once buffering lasts
+            launch {
+                playerManager.flow
+                    .map { (it as? PlayerManager.State.Ready)?.isBuffering == true }
+                    .distinctUntilChanged()
+                    .collectLatest { isBuffering ->
+                        if (isBuffering) delay(Constants.PLAYER.SPINNER_DELAY_MS.milliseconds)
+                        _overlays.update { it.copy(isLoading = isBuffering) }
+                    }
             }
 
             // Update progress
@@ -308,6 +327,7 @@ class PlayerViewModel<out T>(
             is PlayerIntent.SelectTrack -> selectTrack(track = intent.track)
             is PlayerIntent.SelectChapter -> selectChapter(chapter = intent.chapter)
             is PlayerIntent.SetPlaybackSpeed -> playerManager.setPlaybackSpeed(speed = intent.speed)
+            is PlayerIntent.SetDecoderOrder -> setDecoderOrder(order = intent.order)
             is PlayerIntent.OnVolumeChange -> onVolumeChange(delta = intent.delta)
             is PlayerIntent.OnChapterButtonTap -> onChapterButtonTap(button = intent.button)
             PlayerIntent.CancelNextEpisodeCountdown -> cancelNextEpisodeCountdown()
@@ -345,8 +365,14 @@ class PlayerViewModel<out T>(
         playerManager.setSubtitleDelay(delayMs = 0L)
         playerManager.playMedia(
             media = media,
-            externalSubtitles = externalSubtitles
+            externalSubtitles = externalSubtitles,
+            decoderOrder = playerDataStore.flow.first().decoderOrder,
         )
+    }
+
+    private suspend fun setDecoderOrder(order: List<DecoderMode>) {
+        playerDataStore.setDecoderOrder(order)
+        playerManager.setDecoderOrder(order)
     }
 
     private suspend fun changeSubtitleDelay(deltaMs: Long) {

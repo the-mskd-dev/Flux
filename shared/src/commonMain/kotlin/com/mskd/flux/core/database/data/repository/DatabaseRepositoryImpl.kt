@@ -73,6 +73,7 @@ class DatabaseRepositoryImpl(
         val entities = medias.map { it.toEntity() }
         val existingPaths = mediasDao.findByPaths(paths = entities.map { it.path }).mapTo(HashSet()) { it.path }
         val records = watchRecordDao.getByKeys(keys = entities.mapNotNull { watchKeying.keyOf(it) }).associateBy { it.key }
+        val previousByPath = mediasDao.findByPaths(paths = entities.map { it.path }).associateBy { it.path }
 
         mediasDao.upsertFromSync(
             medias = entities.map { entity ->
@@ -82,8 +83,18 @@ class DatabaseRepositoryImpl(
             }
         )
 
-        // A Media that carries a state without a record (renamed file keeping its path) gets one
+        // A Media whose identity changed (Manual identification, Identification reset) keeps its state under its new key:
+        // the record of the old key moves with it, and none stays behind to come back later
         val saved = mediasDao.findByPaths(paths = entities.map { it.path })
+        val newKeys = saved.mapNotNullTo(HashSet()) { watchKeying.keyOf(it) }
+        val rekeyed = saved.filter { media ->
+            val previousKey = previousByPath[media.path]?.let { watchKeying.keyOf(it) }
+            previousKey != null && previousKey != watchKeying.keyOf(media)
+        }
+        watchRecordDao.deleteByKeys(keys = rekeyed.mapNotNull { previousByPath[it.path]?.let(watchKeying::keyOf) }.filter { it !in newKeys })
+        watchRecordDao.upsert(records = rekeyed.mapNotNull { it.toWatchRecord() })
+
+        // A Media that carries a state without a record (renamed file keeping its path) gets one
         watchRecordDao.upsert(records = saved.filter { it.status != Status.TO_WATCH || it.currentTime != 0L }.mapNotNull { it.toWatchRecord() })
     }
 
@@ -331,6 +342,10 @@ class DatabaseRepositoryImpl(
     override suspend fun deleteArtworks(artworks: List<Artwork>) {
         val artworkIds = artworks.map { it.id }.distinct()
 
+        // Deliberate deletion: the records of the Missing files of these Artworks go too, and the Unknown Artwork has no shared prefix
+        watchRecordDao.deleteByKeys(keys = mediasDao.findByArtworkIds(artworkIds = artworkIds).mapNotNull { watchKeying.keyOf(it) })
+        artworkIds.mapNotNull { watchKeying.artworkKeyPrefix(it) }.forEach { watchRecordDao.deleteByKeyPrefix(prefix = it) }
+
         artworksDao.deleteArtworks(artworkIds = artworkIds)
         mediasDao.deleteMediasByArtworkIds(artworkIds = artworkIds)
         seasonsDao.deleteByArtworkIds(artworkIds = artworkIds)
@@ -362,6 +377,8 @@ class DatabaseRepositoryImpl(
 
     override suspend fun deleteMediasInFolder(folder: UserFolder) {
 
+        // Removing a Source with its Media is deliberate: the Watch records of these Media go too
+        watchRecordDao.deleteByKeys(keys = mediasDao.findInFolder(folderPath = folder.path).mapNotNull { watchKeying.keyOf(it) })
         mediasDao.deleteMediasInFolder(folderPath = folder.path)
 
         seasonsDao.deleteEmptySeasons()
@@ -370,6 +387,7 @@ class DatabaseRepositoryImpl(
     }
 
     override suspend fun deleteAll() {
+        watchRecordDao.deleteAll()
         artworksDao.deleteAllArtworks()
         mediasDao.deleteAllMedias()
         seasonsDao.deleteAll()

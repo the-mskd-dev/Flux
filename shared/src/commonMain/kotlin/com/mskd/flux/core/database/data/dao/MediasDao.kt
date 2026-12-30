@@ -110,6 +110,9 @@ interface MediasDao {
     @Query("SELECT * FROM medias WHERE artworkId IN (:artworkIds)")
     suspend fun findByArtworkIds(artworkIds: List<Long>): List<MediaEntity>
 
+    @Query("SELECT * FROM medias WHERE path LIKE :folderPath || '%' ESCAPE '\\'")
+    suspend fun findInFolder(folderPath: String): List<MediaEntity>
+
     @Query("SELECT * FROM medias WHERE path IN (:paths)")
     suspend fun findByPaths(paths: List<String>): List<MediaEntity>
 

@@ -19,4 +19,10 @@ interface WatchRecordDao {
     @Query("DELETE FROM watch_records WHERE `key` IN (:keys)")
     suspend fun deleteByKeys(keys: List<String>)
 
+    @Query("DELETE FROM watch_records WHERE `key` LIKE :prefix || '%'")
+    suspend fun deleteByKeyPrefix(prefix: String)
+
+    @Query("DELETE FROM watch_records")
+    suspend fun deleteAll()
+
 }

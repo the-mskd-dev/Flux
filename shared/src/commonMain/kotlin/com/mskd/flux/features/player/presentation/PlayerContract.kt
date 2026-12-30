@@ -33,6 +33,8 @@ data class PlayerSession<out T>(
     val decoderMode: DecoderMode = DecoderMode.HW,
     /** The saved Decoder order. */
     val decoderOrder: List<DecoderMode> = DecoderMode.entries,
+    /** Last user-adjusted brightness (`1..100`), or null before the first adjustment. */
+    val savedBrightness: Int? = null,
 ) {
     /** A single Chapter is the whole file: the Chapters row is only worth showing from 2. */
     val showChapters: Boolean get() = chapters.size >= 2
@@ -123,7 +125,9 @@ sealed class PlayerIntent {
 
     data class OnChapterButtonTap(val button: ChapterButton?) : PlayerIntent()
     data object CancelNextEpisodeCountdown : PlayerIntent()
+    data object StartVolumeDrag : PlayerIntent()
     data class OnVolumeChange(val delta: Float) : PlayerIntent()
+    data class SaveBrightness(val percent: Int) : PlayerIntent()
     data object GoToBackground : PlayerIntent()
     data object GoToForeground : PlayerIntent()
 

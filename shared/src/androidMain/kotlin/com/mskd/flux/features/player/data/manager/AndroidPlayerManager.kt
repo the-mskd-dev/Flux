@@ -223,11 +223,14 @@ class AndroidPlayerManager(
         }
     }
 
-    override fun changeVolume(delta: Float): Int {
-        val player = readyState?.player ?: return 0
-        val newVolume = (player.volume + delta).coerceIn(0f, 1f)
-        player.volume = newVolume
-        return (newVolume * 100).roundToInt()
+    override fun getVolumePercent(): Int {
+        return readyState?.player?.volume?.let { (it * 100f).roundToInt().coerceIn(0, 100) } ?: 100
+    }
+
+    override fun setVolumePercent(percent: Int): Int {
+        val clamped = percent.coerceIn(0, 100)
+        readyState?.player?.volume = clamped / 100f
+        return clamped
     }
 
     override suspend fun playMedia(media: Media, externalSubtitles: List<ExternalSubtitle>, decoderOrder: List<DecoderMode>) {

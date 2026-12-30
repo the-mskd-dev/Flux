@@ -35,6 +35,8 @@ interface PlayerDataStore {
 
     suspend fun setDecoderOrder(order: List<DecoderMode>)
 
+    suspend fun setBrightness(percent: Int)
+
     data class State(
         val rewindValue: Int = 10,
         val forwardValue: Int = 10,
@@ -48,6 +50,7 @@ interface PlayerDataStore {
         val waveProgress: Boolean = true,
         val screenFormat: ScreenFormat = ScreenFormat.FIT,
         val decoderOrder: List<DecoderMode> = DecoderMode.entries,
+        val brightness: Int? = null,
     )
 
 }

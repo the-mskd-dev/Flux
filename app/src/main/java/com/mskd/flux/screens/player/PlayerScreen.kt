@@ -10,9 +10,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.verticalDrag
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +44,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -51,6 +61,7 @@ import com.mskd.flux.core.model.enums.Side
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.features.player.domain.model.SubtitleCue
+import com.mskd.flux.features.player.presentation.AmbientLevelStepper
 import com.mskd.flux.features.player.presentation.AmbientOverlay
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.PlayerInterfaceState
@@ -61,6 +72,7 @@ import com.mskd.flux.features.player.presentation.WindowStateHolder
 import com.mskd.flux.features.player.presentation.calculatePlayerScale
 import com.mskd.flux.features.player.presentation.displayAspectRatio
 import com.mskd.flux.features.player.presentation.rememberWindowStateHolder
+import com.mskd.flux.features.player.presentation.resolveAmbientDragSide
 import com.mskd.flux.features.player.ui.PlayerBitmapSubtitles
 import com.mskd.flux.features.player.ui.PlayerTextSubtitles
 import com.mskd.flux.screens.player.composables.PlayerSideEffects
@@ -113,7 +125,29 @@ fun PlayerScreen(
     // Automatically hide interface after 5 seconds
     val showInterface by viewModel.interfaceState.collectSelectedAsState { it.showInterface }
     val hasSettingsSheet by viewModel.interfaceState.collectSelectedAsState { it.settingsSheet != null }
+    val isInPip by viewModel.interfaceState.collectSelectedAsState { it.isInPip }
     val hasContent = session is State.Content
+    val savedBrightness = (session as? State.Content)?.content?.savedBrightness
+    val brightnessState = remember { BrightnessGestureState() }
+    val currentIsInPip by rememberUpdatedState(isInPip)
+
+    LaunchedEffect(savedBrightness) {
+        if (brightnessState.active == null && !brightnessState.isDragging && savedBrightness != null) {
+            brightnessState.active = savedBrightness
+            if (!currentIsInPip) {
+                windowStateHolder.setBrightnessPercent(savedBrightness)
+            }
+        }
+    }
+
+    LaunchedEffect(isInPip) {
+        if (isInPip) {
+            windowStateHolder.resetBrightness()
+        } else {
+            brightnessState.active?.let { windowStateHolder.setBrightnessPercent(it) }
+        }
+    }
+
     LaunchedEffect(hasContent, showInterface, hasSettingsSheet) {
         if (hasContent && showInterface && !hasSettingsSheet) {
             while (interfaceVisibilityCountdown > 0) {
@@ -163,6 +197,7 @@ fun PlayerScreen(
                     isPlaying = viewModel.isPlaying,
                     volume = viewModel.volume,
                     windowStateHolder = windowStateHolder,
+                    brightnessState = brightnessState,
                     subtitles = { subtitles },
                     progress = { progress },
                     focusRequester = focusRequester,
@@ -178,15 +213,21 @@ fun PlayerScreen(
 
 }
 
-@OptIn(UnstableApi::class)
+private class BrightnessGestureState(
+    var active: Int? = null,
+    var isDragging: Boolean = false,
+)
+
+@OptIn(UnstableApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun PlayerContent(
+private fun PlayerContent(
     session: PlayerSession<Player>,
     interfaceState: StateFlow<PlayerInterfaceState>,
     overlays: StateFlow<PlayerOverlays>,
     isPlaying: StateFlow<Boolean>,
     volume: Flow<Int>,
     windowStateHolder: WindowStateHolder,
+    brightnessState: BrightnessGestureState,
     subtitles: () -> List<SubtitleCue>,
     progress: () -> Long,
     focusRequester: FocusRequester,
@@ -246,6 +287,11 @@ fun PlayerContent(
 
     val currentSendIntent by rememberUpdatedState(sendIntent)
     val currentWindowStateHolder by rememberUpdatedState(windowStateHolder)
+    val currentIsInPip by rememberUpdatedState(isInPip)
+    val verticalExclusionInsets = WindowInsets.systemBarsIgnoringVisibility
+        .union(WindowInsets.displayCutout)
+        .union(WindowInsets.mandatorySystemGestures)
+    val currentVerticalExclusionInsets by rememberUpdatedState(verticalExclusionInsets)
     val seekOverlay by overlays.collectSelectedAsState { it.seekOverlay }
     val isBoosting by overlays.collectSelectedAsState { it.isBoosting }
     val isLoading by overlays.collectSelectedAsState { it.isLoading }
@@ -344,17 +390,41 @@ fun PlayerContent(
             .pointerInput(Unit) {
                 var side: Side? = null
                 var pendingDelta = 0f
+                var brightnessStepper: AmbientLevelStepper? = null
+                var brightnessAdjusted = false
 
                 fun flush() {
                     val delta = pendingDelta
-                    if (delta == 0f) return
+                    if (delta == 0f || currentIsInPip) {
+                        pendingDelta = 0f
+                        return
+                    }
                     pendingDelta = 0f
                     when (side) {
-                        Side.LEFT -> currentWindowStateHolder.changeBrightness(delta)
-                            ?.let { currentShowAmbient(AmbientOverlay.Type.BRIGHTNESS, it) }
+                        Side.LEFT -> {
+                            val stepper = brightnessStepper ?: return
+                            val target = stepper.step(delta)
+                            val applied = currentWindowStateHolder.setBrightnessPercent(target) ?: target
+                            brightnessState.active = applied
+                            brightnessAdjusted = true
+                            currentShowAmbient(AmbientOverlay.Type.BRIGHTNESS, applied)
+                        }
                         Side.RIGHT -> currentSendIntent(PlayerIntent.OnVolumeChange(delta))
                         else -> {}
                     }
+                }
+
+                fun finishDrag() {
+                    flush()
+                    if (side == Side.LEFT && brightnessAdjusted) {
+                        brightnessStepper?.currentPercent?.let { percent ->
+                            currentSendIntent(PlayerIntent.SaveBrightness(percent))
+                        }
+                    }
+                    brightnessState.isDragging = false
+                    brightnessStepper = null
+                    brightnessAdjusted = false
+                    side = null
                 }
 
                 coroutineScope {
@@ -366,25 +436,60 @@ fun PlayerContent(
                             flush()
                         }
                     }
-                    detectVerticalDragGestures(
-                        onDragStart = { offset ->
-                            side = when {
-                                offset.x < size.width * .25f -> Side.LEFT
-                                offset.x > size.width * .75f -> Side.RIGHT
-                                else -> null
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        if (currentIsInPip) return@awaitEachGesture
+
+                        val resolvedSide = resolveAmbientDragSide(
+                            touchX = down.position.x,
+                            touchY = down.position.y,
+                            viewportWidth = size.width.toFloat(),
+                            viewportHeight = size.height.toFloat(),
+                            minVerticalMarginPx = AmbientVerticalExclusionMinMargin.toPx(),
+                            topInsetPx = currentVerticalExclusionInsets.getTop(this).toFloat(),
+                            bottomInsetPx = currentVerticalExclusionInsets.getBottom(this).toFloat(),
+                        ) ?: return@awaitEachGesture
+
+                        var overSlop = 0f
+                        val drag = awaitVerticalTouchSlopOrCancellation(down.id) { change, over ->
+                            change.consume()
+                            overSlop = over
+                        } ?: return@awaitEachGesture
+
+                        if (currentIsInPip) return@awaitEachGesture
+
+                        pendingDelta = 0f
+                        brightnessAdjusted = false
+                        side = resolvedSide
+                        when (resolvedSide) {
+                            Side.LEFT -> {
+                                brightnessState.isDragging = true
+                                brightnessStepper = AmbientLevelStepper(
+                                    initialPercent = currentWindowStateHolder.currentBrightnessPercent(),
+                                    minPercent = 1,
+                                    maxPercent = 100,
+                                )
                             }
-                            pendingDelta = 0f
-                        },
-                        onDragEnd = { flush() },
-                        onDragCancel = { flush() },
-                        onVerticalDrag = { change, dragAmount ->
-                            if (side != null) {
-                                pendingDelta += (-dragAmount / size.height) * 2
+                            Side.RIGHT -> currentSendIntent(PlayerIntent.StartVolumeDrag)
+                        }
+
+                        try {
+                            if (overSlop != 0f && size.height > 0 && !currentIsInPip) {
+                                pendingDelta += -overSlop / size.height
                                 frameRequests.trySend(Unit)
                             }
-                            change.consume()
-                        },
-                    )
+                            verticalDrag(drag.id) { change ->
+                                val dragAmount = change.positionChange().y
+                                if (dragAmount != 0f && size.height > 0 && !currentIsInPip) {
+                                    pendingDelta += -dragAmount / size.height
+                                    frameRequests.trySend(Unit)
+                                }
+                                change.consume()
+                            }
+                        } finally {
+                            finishDrag()
+                        }
+                    }
                 }
             },
         constraintSet = playerConstraintSet(
@@ -464,6 +569,8 @@ fun PlayerContent(
     )
 
 }
+
+private val AmbientVerticalExclusionMinMargin = 48.dp
 
 @OptIn(UnstableApi::class)
 @Composable

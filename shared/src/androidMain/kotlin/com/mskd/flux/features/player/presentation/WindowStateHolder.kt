@@ -4,12 +4,13 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import com.mskd.flux.utils.extensions.changeBrightness
+import com.mskd.flux.utils.extensions.currentBrightnessPercent
 import com.mskd.flux.utils.extensions.findActivity
 import com.mskd.flux.utils.extensions.forceScreenOn
 import com.mskd.flux.utils.extensions.hideSystemBars
 import com.mskd.flux.utils.extensions.resetBrightness
 import com.mskd.flux.utils.extensions.setAppOrientation
+import com.mskd.flux.utils.extensions.setBrightnessPercent
 import com.mskd.flux.utils.extensions.showSystemBars
 
 class WindowStateHolder(context: Context) {
@@ -30,8 +31,12 @@ class WindowStateHolder(context: Context) {
         if (show) activity?.showSystemBars() else activity?.hideSystemBars()
     }
 
-    fun changeBrightness(delta: Float) : Int? {
-        return activity?.changeBrightness(delta = delta)
+    fun currentBrightnessPercent(): Int {
+        return activity?.currentBrightnessPercent() ?: 50
+    }
+
+    fun setBrightnessPercent(percent: Int): Int? {
+        return activity?.setBrightnessPercent(percent = percent)
     }
 
     fun resetBrightness() {

@@ -1009,17 +1009,109 @@ class PlayerViewModelTest : FunSpec({
 
     }
 
-    test("on volume change applies the volume and emits the applied value") {
-        every { playerManager.changeVolume(.5f) } returns 60
+    context("volume") {
 
-        viewModel.volume.test {
+        test("StartVolumeDrag and OnVolumeChange step smoothly in 1% increments and emit applied values") {
+            every { playerManager.getVolumePercent() } returns 50
+            every { playerManager.setVolumePercent(any()) } answers { firstArg() }
 
-            viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = .5f))
+            viewModel.volume.test {
+                viewModel.handleIntent(PlayerIntent.StartVolumeDrag)
 
-            awaitItem() shouldBe 60
-            coVerify { playerManager.changeVolume(.5f) }
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.004f))
+                awaitItem() shouldBe 50
 
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.004f))
+                awaitItem() shouldBe 51
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.004f))
+                awaitItem() shouldBe 51
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.004f))
+                awaitItem() shouldBe 52
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.004f))
+                awaitItem() shouldBe 52
+            }
+
+            coVerify(exactly = 1) { playerManager.getVolumePercent() }
+            coVerifyOrder {
+                playerManager.setVolumePercent(50)
+                playerManager.setVolumePercent(51)
+                playerManager.setVolumePercent(51)
+                playerManager.setVolumePercent(52)
+                playerManager.setVolumePercent(52)
+            }
         }
+
+        test("volume drag clamps to 0..100 and reverses immediately at boundaries") {
+            every { playerManager.getVolumePercent() } returns 98
+            every { playerManager.setVolumePercent(any()) } answers { firstArg() }
+
+            viewModel.volume.test {
+                viewModel.handleIntent(PlayerIntent.StartVolumeDrag)
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.2f))
+                awaitItem() shouldBe 100
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = -0.01f))
+                awaitItem() shouldBe 99
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = -1.5f))
+                awaitItem() shouldBe 0
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.01f))
+                awaitItem() shouldBe 1
+            }
+
+            coVerifyOrder {
+                playerManager.setVolumePercent(100)
+                playerManager.setVolumePercent(99)
+                playerManager.setVolumePercent(0)
+                playerManager.setVolumePercent(1)
+            }
+        }
+
+        test("OnVolumeChange without prior StartVolumeDrag initializes from playerManager.getVolumePercent") {
+            every { playerManager.getVolumePercent() } returns 40
+            every { playerManager.setVolumePercent(any()) } answers { firstArg() }
+
+            viewModel.volume.test {
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.1f))
+                awaitItem() shouldBe 50
+
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.05f))
+                awaitItem() shouldBe 55
+            }
+
+            coVerify(exactly = 1) { playerManager.getVolumePercent() }
+            coVerifyOrder {
+                playerManager.setVolumePercent(50)
+                playerManager.setVolumePercent(55)
+            }
+        }
+
+        test("StartVolumeDrag re-initializes the stepper from current player volume") {
+            every { playerManager.getVolumePercent() } returnsMany listOf(50, 20)
+            every { playerManager.setVolumePercent(any()) } answers { firstArg() }
+
+            viewModel.volume.test {
+                viewModel.handleIntent(PlayerIntent.StartVolumeDrag)
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.1f))
+                awaitItem() shouldBe 60
+
+                viewModel.handleIntent(PlayerIntent.StartVolumeDrag)
+                viewModel.handleIntent(PlayerIntent.OnVolumeChange(delta = 0.05f))
+                awaitItem() shouldBe 25
+            }
+
+            coVerify(exactly = 2) { playerManager.getVolumePercent() }
+            coVerifyOrder {
+                playerManager.setVolumePercent(60)
+                playerManager.setVolumePercent(25)
+            }
+        }
+
     }
 
     test("go to background when playing") {
@@ -2269,6 +2361,51 @@ class PlayerViewModelTest : FunSpec({
             viewModel.handleIntent(PlayerIntent.CycleScreenFormat)
             testDispatcher.scheduler.runCurrent()
             coVerify { playerDataStore.setScreenFormat(ScreenFormat.FIT) }
+        }
+
+    }
+
+    context("brightness") {
+
+        test("session exposes savedBrightness from PlayerDataStore") {
+            val prefsFlow = MutableStateFlow(PlayerDataStore.State(brightness = null))
+            every { playerDataStore.flow } returns prefsFlow
+
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.session.test {
+                val item = awaitItem()
+                val content = if (item is State.Content) item else awaitItem() as State.Content
+                content.content.savedBrightness shouldBe null
+
+                prefsFlow.value = prefsFlow.value.copy(brightness = 73)
+                testDispatcher.scheduler.runCurrent()
+                (awaitItem() as State.Content).content.savedBrightness shouldBe 73
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("session exposes initial persisted savedBrightness from PlayerDataStore") {
+            val prefsFlow = MutableStateFlow(PlayerDataStore.State(brightness = 42))
+            every { playerDataStore.flow } returns prefsFlow
+
+            updateVm()
+            testDispatcher.scheduler.runCurrent()
+
+            viewModel.session.test {
+                val item = awaitItem()
+                val content = if (item is State.Content) item else awaitItem() as State.Content
+                content.content.savedBrightness shouldBe 42
+                cancelAndConsumeRemainingEvents()
+            }
+        }
+
+        test("SaveBrightness delegates to playerDataStore.setBrightness") {
+            viewModel.handleIntent(PlayerIntent.SaveBrightness(percent = 64))
+            testDispatcher.scheduler.runCurrent()
+
+            coVerify(exactly = 1) { playerDataStore.setBrightness(64) }
         }
 
     }

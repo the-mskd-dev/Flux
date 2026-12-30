@@ -61,7 +61,9 @@ interface PlayerManager<out T> {
 
     fun seekForward(value: Long)
 
-    fun changeVolume(delta: Float): Int
+    fun getVolumePercent(): Int
+
+    fun setVolumePercent(percent: Int): Int
 
     /**
      * Loads [media] and plays it following [decoderOrder]: it starts in the first mode that applies to the

@@ -35,6 +35,7 @@ class PlayerDataStoreImpl(
         val WAVE_PROGRESS = booleanPreferencesKey("wave_progress")
         val SCREEN_FORMAT = stringPreferencesKey("screen_format")
         val DECODER_ORDER = stringPreferencesKey("decoder_order")
+        val BRIGHTNESS = intPreferencesKey("brightness")
     }
 
     override val flow: Flow<PlayerDataStore.State> = playerDataStore.data
@@ -53,6 +54,7 @@ class PlayerDataStoreImpl(
                 waveProgress = preferences[Keys.WAVE_PROGRESS] ?: true,
                 screenFormat = ScreenFormat.fromName(preferences[Keys.SCREEN_FORMAT]),
                 decoderOrder = DecoderMode.orderFrom(preferences[Keys.DECODER_ORDER]),
+                brightness = preferences[Keys.BRIGHTNESS]?.coerceIn(1, 100),
             )
         }
 
@@ -106,6 +108,10 @@ class PlayerDataStoreImpl(
 
     override suspend fun setDecoderOrder(order: List<DecoderMode>) {
         playerDataStore.edit { it[Keys.DECODER_ORDER] = order.toStoredOrder() }
+    }
+
+    override suspend fun setBrightness(percent: Int) {
+        playerDataStore.edit { it[Keys.BRIGHTNESS] = percent.coerceIn(1, 100) }
     }
 
 }

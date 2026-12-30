@@ -28,7 +28,7 @@ import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
 import com.mskd.flux.ui.dimensions.itemWidthFor
-import com.mskd.flux.ui.dimensions.rememberScreenDimensions
+import com.mskd.flux.ui.dimensions.seasonsColumnsForWidth
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.seasons
@@ -39,15 +39,13 @@ fun SeasonsList(
     fullShow: FullArtwork.FullShow,
     startPadding: Dp = 0.dp,
     endPadding: Dp = 0.dp,
+    bleedStart: Boolean = true,
     sendIntent: (ShowIntent) -> Unit
 ) {
 
-    val screenDimensions = rememberScreenDimensions()
-    val isLargeScreen = screenDimensions.isLarge
-    val columns = if (isLargeScreen) 5 else Design.itemsPerRow.seasons
     var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
     val density = LocalDensity.current
-    val start = startPadding + Design.Space.medium
+    val start = if (bleedStart) startPadding + Design.Space.medium else 0.dp
     val end = endPadding + Design.Space.medium
 
     Column(
@@ -55,9 +53,14 @@ fun SeasonsList(
             .fillMaxWidth()
             .onSizeChanged { size ->
                 with(density) {
+                    val containerWidthDp = size.width.toDp()
+                    val columns = seasonsColumnsForWidth(
+                        containerWidthDp = containerWidthDp,
+                        defaultColumns = Design.itemsPerRow.seasons,
+                    )
                     itemWidth = itemWidthFor(
-                        screenWidthDp = size.width.toDp(),
-                        columns = columns
+                        screenWidthDp = containerWidthDp,
+                        columns = columns,
                     )
                 }
             },

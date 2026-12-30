@@ -13,6 +13,7 @@ import com.mskd.flux.core.model.artwork.Person
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.composables.ArtworkDialogs
 import com.mskd.flux.features.artwork.ui.composables.GenresList
+import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
 import com.mskd.flux.features.people.ui.components.people.PeopleList
 import com.mskd.flux.features.show.presentation.ShowDialog
@@ -24,6 +25,7 @@ import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.mockups.ShowMockups
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.UiCommon
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.OverviewItem
 import flux.shared.generated.resources.Res
@@ -62,12 +64,13 @@ fun ShowScreenContent(
             )
 
         }
-    ) { startPadding, endPadding ->
+    ) { isTwoPane, startPadding, endPadding ->
 
         item {
 
             GenresList(
                 genres = fullShow.genres,
+                isTwoPane = isTwoPane,
                 startPadding = startPadding,
                 endPadding = endPadding,
             )
@@ -79,6 +82,7 @@ fun ShowScreenContent(
             OverviewItem(
                 title = stringResource(Res.string.summary),
                 description = fullShow.artwork.description,
+                collapsedMaxLines = if (isTwoPane) 4 else 2,
             )
 
         }
@@ -89,6 +93,7 @@ fun ShowScreenContent(
                 fullShow = fullShow,
                 startPadding = startPadding,
                 endPadding = endPadding,
+                bleedStart = !isTwoPane,
                 sendIntent = sendIntent
             )
 
@@ -100,6 +105,7 @@ fun ShowScreenContent(
                 people = people,
                 startPadding = startPadding,
                 endPadding = endPadding,
+                bleedStart = !isTwoPane,
                 onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) }
             )
 
@@ -129,6 +135,24 @@ fun ShowScreenContent(
 @Composable
 fun ShowScreenContent_Preview() {
     FluxThemePreview {
+        ShowScreenContent(
+            fullShow = ShowMockups.fullFrieren,
+            people = PeopleMockup.forArtwork(ShowMockups.narutoShippudenArtwork.id),
+            dialog = null,
+            sendIntent = {}
+        )
+    }
+}
+
+@FluxPreview
+@Composable
+fun ShowScreenContent_Blurred_Preview() {
+    FluxThemePreview(
+        customization = CustomizationDataStore.State(
+            uiTheme = UiCommon.THEME.DARK,
+            oldBlurredHeader = true,
+        )
+    ) {
         ShowScreenContent(
             fullShow = ShowMockups.fullFrieren,
             people = PeopleMockup.forArtwork(ShowMockups.narutoShippudenArtwork.id),

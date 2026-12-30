@@ -16,6 +16,7 @@ import com.mskd.flux.features.artwork.ui.artworkKeyShortcuts
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
 import com.mskd.flux.features.artwork.ui.composables.ArtworkDialogs
 import com.mskd.flux.features.artwork.ui.composables.GenresList
+import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.features.movie.presentation.MovieContent
 import com.mskd.flux.features.movie.presentation.MovieIntent
 import com.mskd.flux.features.movie.presentation.MoviePageDialog
@@ -24,6 +25,7 @@ import com.mskd.flux.mockups.MovieMockups
 import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.UiCommon
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
 import com.mskd.flux.ui.media.MediaDetails
 import com.mskd.flux.ui.media.OverviewItem
@@ -51,7 +53,6 @@ fun MovieScreenContent(
     ) {
         ArtworkScaffold(
             fullArtwork = content.fullMovie,
-            selectedMedia = content.fullMovie.movie,
             pageType = ArtworkPageType.MOVIE,
             onBack = { sendIntent(MovieIntent.OnBackTap) },
             onImageClick = { sendIntent(MovieIntent.OnArtworkImageClick) },
@@ -70,19 +71,21 @@ fun MovieScreenContent(
                     sendIntent = sendIntent
                 )
             },
-            buttons = {
+            buttons = { modifier ->
                 ArtworkButtons(
+                    modifier = modifier,
                     media = content.fullMovie.movie,
                     onPlay = { sendIntent(MovieIntent.PlayMedia(media = it)) },
                     onChangeWatchStatus = { sendIntent(MovieIntent.ChangeWatchStatus(media = it)) },
                 )
             },
-        ) { startPadding, endPadding ->
+        ) { isTwoPane, startPadding, endPadding ->
 
             item {
 
                 GenresList(
                     genres = content.fullMovie.genres,
+                    isTwoPane = isTwoPane,
                     startPadding = startPadding,
                     endPadding = endPadding,
                 )
@@ -93,6 +96,7 @@ fun MovieScreenContent(
                 OverviewItem(
                     title = stringResource(Res.string.summary),
                     description = content.fullMovie.movie.description,
+                    collapsedMaxLines = if (isTwoPane) 4 else 2,
                     subtitle = { MediaDetails(content.fullMovie.movie) },
                 )
             }
@@ -103,6 +107,7 @@ fun MovieScreenContent(
                     people = content.people,
                     startPadding = startPadding,
                     endPadding = endPadding,
+                    bleedStart = !isTwoPane,
                     onClick = { sendIntent(MovieIntent.OnPersonClick(person = it)) }
                 )
 
@@ -129,6 +134,28 @@ fun MovieScreenContent_Preview() {
     val fullMovie = MovieMockups.fullSpiderManBrandNewDay
 
     FluxThemePreview {
+        MovieScreenContent(
+            content = MovieContent(
+                fullMovie = fullMovie,
+                people = PeopleMockup.forArtwork(fullMovie.artwork.id).toImmutableList(),
+            ),
+            sendIntent = {}
+        )
+    }
+}
+
+@FluxPreview
+@Composable
+fun MovieScreenContent_Blurred_Preview() {
+
+    val fullMovie = MovieMockups.fullSpiderManBrandNewDay
+
+    FluxThemePreview(
+        customization = CustomizationDataStore.State(
+            uiTheme = UiCommon.THEME.DARK,
+            oldBlurredHeader = true,
+        )
+    ) {
         MovieScreenContent(
             content = MovieContent(
                 fullMovie = fullMovie,

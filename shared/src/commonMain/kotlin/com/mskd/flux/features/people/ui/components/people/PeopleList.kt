@@ -33,6 +33,7 @@ fun PeopleList(
     people: List<Person>,
     startPadding: Dp = 0.dp,
     endPadding: Dp = 0.dp,
+    bleedStart: Boolean = true,
     onClick: (Person) -> Unit = {}
 ) {
 
@@ -40,7 +41,7 @@ fun PeopleList(
         return
 
     val placeholder = rememberIconPlaceholderPainter(icon = Res.drawable.ic_person)
-    val start = startPadding + Design.Space.medium
+    val start = if (bleedStart) startPadding + Design.Space.medium else 0.dp
     val end = endPadding + Design.Space.medium
 
     Column(

@@ -1,6 +1,9 @@
 package com.mskd.flux.features.artwork.ui.composables
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexDirection
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyRow
@@ -22,32 +25,52 @@ import com.mskd.flux.ui.components.InfoTag
 @Composable
 fun GenresList(
     genres: List<Genre>,
+    isTwoPane: Boolean = false,
     startPadding: Dp = 0.dp,
     endPadding: Dp = 0.dp,
 ) {
 
-    val start = startPadding + Design.Space.medium
-    val end = endPadding + Design.Space.medium
-
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .bleedHorizontal(start = start, end = end),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = Design.Space.small,
-            alignment = Alignment.CenterHorizontally
-        ),
-        contentPadding = PaddingValues(start = start, end = end)
-    ) {
-
-        items(items = genres, key = { it.id }) { genre ->
-            InfoTag(
-                text = genre.name,
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            )
+    if (isTwoPane) {
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                direction(FlexDirection.Row)
+                wrap(FlexWrap.Wrap)
+                gap(Design.Space.small)
+            }
+        ) {
+            genres.forEach { genre ->
+                InfoTag(
+                    text = genre.name,
+                    backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
         }
+    } else {
+        val start = startPadding + Design.Space.medium
+        val end = endPadding + Design.Space.medium
 
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .bleedHorizontal(start = start, end = end),
+            horizontalArrangement = Arrangement.spacedBy(
+                space = Design.Space.small,
+                alignment = Alignment.CenterHorizontally
+            ),
+            contentPadding = PaddingValues(start = start, end = end)
+        ) {
+
+            items(items = genres, key = { it.id }) { genre ->
+                InfoTag(
+                    text = genre.name,
+                    backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+
+        }
     }
 
 }

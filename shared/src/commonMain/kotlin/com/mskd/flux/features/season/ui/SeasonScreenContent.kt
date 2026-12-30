@@ -16,12 +16,14 @@ import com.mskd.flux.core.model.artwork.ArtworkPageType
 import com.mskd.flux.features.artwork.ui.ArtworkScaffold
 import com.mskd.flux.features.artwork.ui.artworkKeyShortcuts
 import com.mskd.flux.features.artwork.ui.composables.ArtworkButtons
+import com.mskd.flux.features.customization.domain.datastore.CustomizationDataStore
 import com.mskd.flux.features.season.presentation.SeasonContent
 import com.mskd.flux.features.season.presentation.SeasonIntent
 import com.mskd.flux.features.season.presentation.SeasonPageDialog
 import com.mskd.flux.mockups.ShowMockups
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.UiCommon
 import com.mskd.flux.ui.components.ResetProgressDialog
 import com.mskd.flux.ui.components.buttons.ButtonEntry
 import com.mskd.flux.ui.components.buttons.ScaffoldButton
@@ -65,10 +67,11 @@ fun SeasonScreenContent(
     ) {
         ArtworkScaffold(
             fullArtwork = content.fullShow,
-            selectedMedia = content.selectedEpisode,
             pageType = ArtworkPageType.SEASON,
+            posterPath = content.posterPath,
+            topBarTitle = content.title,
             onBack = { sendIntent(SeasonIntent.OnBackTap) },
-            hideSpoil = content.isArtworkImageBlurred,
+            onImageClick = { sendIntent(SeasonIntent.OnArtworkImageClick) },
             topBarActions = {
                 ScaffoldButton(
                     onClick = { showMenu = true },
@@ -82,14 +85,15 @@ fun SeasonScreenContent(
                     sendIntent = sendIntent
                 )
             },
-            buttons = {
+            buttons = { modifier ->
                 ArtworkButtons(
+                    modifier = modifier,
                     media = content.selectedEpisode,
                     onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
                     onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
                 )
             }
-        ) { startPadding, endPadding ->
+        ) { isTwoPane, startPadding, endPadding ->
 
             item {
 
@@ -99,6 +103,7 @@ fun SeasonScreenContent(
                     title = episode.title,
                     description = episode.description,
                     fixedCollapsedHeight = true,
+                    collapsedMaxLines = if (isTwoPane) 4 else 2,
                     contentKey = episode.id,
                     topDetails = { EpisodesDetails(episode = episode) },
                     subtitle = { MediaDetails(media = episode) },
@@ -119,6 +124,7 @@ fun SeasonScreenContent(
                     actions = seasonEpisodeActions(sendIntent),
                     startPadding = startPadding,
                     endPadding = endPadding,
+                    bleedStart = !isTwoPane,
                 )
 
             }
@@ -193,10 +199,40 @@ fun SeasonScreenContent_Preview() {
                 season = 1,
                 episodes = season1Episodes,
                 selectedEpisode = season1Episodes[2],
+                posterPath = fullShow.artwork.shownPosterPath,
                 isOverviewSpoiler = false,
                 isOverviewBlurred = false,
                 blurredEpisodeIds = persistentSetOf(),
-                isArtworkImageBlurred = false,
+                dialog = null
+            ),
+            sendIntent = {}
+        )
+    }
+}
+
+@FluxPreview
+@Composable
+fun SeasonScreenContent_Blurred_Preview() {
+
+    val fullShow = ShowMockups.fullNarutoShippudenWithStatus
+    val season1Episodes = fullShow.episodes.filter { it.season == 1 }.toImmutableList()
+
+    FluxThemePreview(
+        customization = CustomizationDataStore.State(
+            uiTheme = UiCommon.THEME.DARK,
+            oldBlurredHeader = true,
+        )
+    ) {
+        SeasonScreenContent(
+            content = SeasonContent(
+                fullShow = fullShow,
+                season = 1,
+                episodes = season1Episodes,
+                selectedEpisode = season1Episodes[2],
+                posterPath = fullShow.artwork.shownPosterPath,
+                isOverviewSpoiler = false,
+                isOverviewBlurred = false,
+                blurredEpisodeIds = persistentSetOf(),
                 dialog = null
             ),
             sendIntent = {}

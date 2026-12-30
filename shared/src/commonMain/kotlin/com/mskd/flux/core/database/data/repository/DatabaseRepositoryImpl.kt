@@ -262,6 +262,14 @@ class DatabaseRepositoryImpl(
         artworksDao.setArtworkLogo(artworkId = artworkId, logoPath = logoPath)
     }
 
+    override suspend fun setArtworkShowLogo(artworkId: Long, showLogo: Boolean) {
+        artworksDao.setArtworkShowLogo(artworkId = artworkId, showLogo = showLogo)
+    }
+
+    override suspend fun clearHiddenLogos() {
+        artworksDao.clearHiddenLogos()
+    }
+
     override suspend fun setArtworkPrivate(artworkId: Long, isPrivate: Boolean) {
         artworksDao.setArtworkPrivate(artworkId = artworkId, isPrivate = isPrivate)
     }
@@ -297,6 +305,8 @@ class DatabaseRepositoryImpl(
                 customBackdropPath = entity.customBackdropPath ?: existing[artwork.id]?.customBackdropPath,
                 customPosterPath = entity.customPosterPath ?: existing[artwork.id]?.customPosterPath,
                 customLogoPath = entity.customLogoPath ?: existing[artwork.id]?.customLogoPath,
+                // Nor Logo visibility: only an explicit toggle or clear does
+                showLogo = existing[artwork.id]?.showLogo ?: artwork.showLogo,
             )
         })
     }

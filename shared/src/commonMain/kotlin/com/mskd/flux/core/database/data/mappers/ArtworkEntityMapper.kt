@@ -22,6 +22,7 @@ fun ArtworkEntity.toDomain() : Artwork {
         customBackdropPath = this.customBackdropPath,
         customPosterPath = this.customPosterPath,
         customLogoPath = this.customLogoPath,
+        showLogo = this.showLogo,
     )
 }
 
@@ -42,5 +43,6 @@ fun Artwork.toEntity(overrideLastModification: Boolean = true) : ArtworkEntity {
         customBackdropPath = this.customBackdropPath,
         customPosterPath = this.customPosterPath,
         customLogoPath = this.customLogoPath,
+        showLogo = this.showLogo,
     )
 }

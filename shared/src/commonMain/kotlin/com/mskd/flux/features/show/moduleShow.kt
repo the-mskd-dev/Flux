@@ -15,6 +15,7 @@ val moduleShow = module {
             tokenDataStore = get(),
             catalogSyncCoordinator = get(),
             progressTracker = get(),
+            databaseRepository = get(),
         )
     }
 

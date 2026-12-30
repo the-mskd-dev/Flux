@@ -3,10 +3,13 @@ package com.mskd.flux.features.movie.ui
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.features.identification.presentation.IdentificationAvailability
 import com.mskd.flux.features.movie.presentation.MovieIntent
+import com.mskd.flux.ui.Design
+import com.mskd.flux.ui.components.items.CheckCase
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenu
 import com.mskd.flux.ui.modal.menu.FluxPopUpMenuItem
 import flux.shared.generated.resources.Res
@@ -17,6 +20,7 @@ import flux.shared.generated.resources.identification_select_data
 import flux.shared.generated.resources.more_info
 import flux.shared.generated.resources.open_in_file_explorer
 import flux.shared.generated.resources.reset_progress
+import flux.shared.generated.resources.show_logo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -104,6 +108,25 @@ fun MovieDropDownMenu(
                     },
                 )
             )
+
+            // Show logo
+            if (!Design.global.oldBlurredHeader) {
+                add(
+                    FluxPopUpMenuItem(
+                        text = stringResource(Res.string.show_logo),
+                        onClick = {
+                            sendIntent(MovieIntent.ToggleShowLogo)
+                            onDismissRequest()
+                        },
+                        leadingIcon = {
+                            CheckCase(
+                                selected = fullMovie.artwork.showLogo,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            )
+                        },
+                    )
+                )
+            }
         }
     )
 

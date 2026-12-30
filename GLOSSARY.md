@@ -75,11 +75,11 @@ Page of one Season of a Show, reached from the Show page, listing its Episode. I
 _Avoid_: Episodes page, Page saison
 
 **Logo**:
-TMDB image of an Artwork showing its stylised title, on a transparent background. It replaces the title text on the Artwork page when it is available. An Artwork has at most one shown Logo: the custom Logo if there is one, otherwise the one TMDB gives automatically.
+TMDB image of an Artwork showing its stylised title, on a transparent background. It replaces the title text in the header of Movie and Show pages when it is available. An Artwork has at most one shown Logo: the custom Logo if there is one, otherwise the one TMDB gives automatically. On Movie and Show pages (excluding blurred header mode), the user can hide or show the Logo and title in the header via the page menu; when hidden, the Logo and title are omitted from the header and the title remains accessible in the top bar on scroll. Like Custom images, this visibility choice is kept by Light sync and Language change, and reset to shown by Full sync.
 _Avoid_: Title image, Wordmark, Titre graphique
 
 **Artwork image**:
-Image shown at the top of an Artwork page (Movie page, Show page, or Season page): the Artwork Poster, or the Season Poster (falling back to the Show Poster) on a Season page. The blurred header is available on all three Artwork pages. On Movie and Show pages (and as fallback on a Season page), it is the custom Poster if there is one, otherwise the TMDB Poster. A tap opens it in the Gallery when a TMDB token is configured.
+Image shown at the top of an Artwork page (Movie page, Show page, or Season page): the Artwork Poster, or the Season Poster (falling back to the Show Poster) on a Season page. The blurred header is available on all three Artwork pages. On Movie and Show pages (and as fallback on a Season page), it is the custom Poster if there is one, otherwise the TMDB Poster. A tap opens it in the Gallery when a TMDB token is configured. On Movie and Show pages (excluding blurred header mode), the user can hide or show the Logo and title in the header via the page menu; when hidden, they are omitted from the header and the title remains accessible in the top bar on scroll.
 _Avoid_: Header image, banner, bannière
 
 **Custom image**:
@@ -250,7 +250,7 @@ A Sync that only processes the new files and removes the Missing files.
 _Avoid_: Synchro légère, incremental sync, onlyNew
 
 **Full sync**:
-An explicitly requested Sync that fetches the TMDB data of every file again.
+An explicitly requested Sync that fetches the TMDB data of every file again. It also resets any hidden Logo back to shown (while Light sync and Language change preserve that choice).
 _Avoid_: Synchro complète, resync
 
 **Language change**:

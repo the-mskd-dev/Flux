@@ -16,6 +16,7 @@ import kotlinx.collections.immutable.persistentListOf
  * @property customBackdropPath Backdrop chosen by the user in the Gallery (Custom image), null when none.
  * @property customLogoPath Logo chosen by the user in the Gallery (Custom image), stored apart from [logoPath], null when none.
  * @property customPosterPath Poster chosen by the user in the Gallery (Custom image), null when none.
+ * @property showLogo Whether the header Logo/title is shown on Movie and Show pages; when false, it is omitted from the header (not replaced by title text) and remains accessible in the top bar on scroll.
  */
 data class Artwork(
     val id: Long = 0,
@@ -32,6 +33,7 @@ data class Artwork(
     val customBackdropPath: String? = null,
     val customPosterPath: String? = null,
     val customLogoPath: String? = null,
+    val showLogo: Boolean = true,
 
     val lastModification: Long? = null,
 ) {

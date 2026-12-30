@@ -313,4 +313,5 @@
     <string name="decoder_order_drag_handle">Zum Sortieren ziehen</string>
     <string name="decoder_order_in_use">Aktiv</string>
     <string name="next_episode_countdown">Nächste Folge (%1$dsec)</string>
+    <string name="show_logo">Logo anzeigen</string>
 </resources>

@@ -2,6 +2,7 @@ package com.mskd.flux.features.show.presentation
 
 import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
+import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.model.artwork.Artwork
 import com.mskd.flux.core.model.artwork.ContentType
 import com.mskd.flux.core.model.artwork.Person
@@ -43,6 +44,7 @@ class ShowViewModelTest : FunSpec({
     lateinit var progressTracker: ProgressTracker
     lateinit var urlLauncher: UrlLauncher
     lateinit var tokenDataStore: TokenDataStore
+    lateinit var databaseRepository: DatabaseRepository
     lateinit var token: MutableStateFlow<String>
     lateinit var syncState: MutableStateFlow<SyncState>
 
@@ -54,6 +56,7 @@ class ShowViewModelTest : FunSpec({
         }
         progressTracker = mockk(relaxed = true)
         urlLauncher = mockk(relaxed = true)
+        databaseRepository = mockk(relaxed = true)
 
         viewModel = ShowViewModel(
             artworkId = MediaMockups.showArtwork.id,
@@ -62,6 +65,7 @@ class ShowViewModelTest : FunSpec({
             tokenDataStore = tokenDataStore,
             catalogSyncCoordinator = mockk<CatalogSyncCoordinator> { every { state } returns syncState },
             progressTracker = progressTracker,
+            databaseRepository = databaseRepository,
             urlLauncher = urlLauncher
         )
 
@@ -251,6 +255,7 @@ class ShowViewModelTest : FunSpec({
             tokenDataStore = tokenDataStore,
             catalogSyncCoordinator = mockk<CatalogSyncCoordinator> { every { state } returns syncState },
             progressTracker = progressTracker,
+            databaseRepository = databaseRepository,
             urlLauncher = urlLauncher
         )
 
@@ -269,6 +274,7 @@ class ShowViewModelTest : FunSpec({
             tokenDataStore = tokenDataStore,
             catalogSyncCoordinator = mockk<CatalogSyncCoordinator> { every { state } returns syncState },
             progressTracker = progressTracker,
+            databaseRepository = databaseRepository,
             urlLauncher = urlLauncher
         )
 
@@ -359,6 +365,41 @@ class ShowViewModelTest : FunSpec({
                     awaitItem() shouldBe ShowEvent.Identified(artworkId = 42L, type = ContentType.SHOW)
                 }
                 (awaitItem().state as State.Content).content.dialog shouldBe null
+            }
+        }
+
+    }
+
+    context("ToggleShowLogo") {
+
+        test("hides the Logo when showLogo is true") {
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.handleIntent(ShowIntent.ToggleShowLogo)
+
+                coVerify(exactly = 1) {
+                    databaseRepository.setArtworkShowLogo(artworkId = MediaMockups.showArtwork.id, showLogo = false)
+                }
+            }
+        }
+
+        test("shows the Logo when showLogo is false") {
+            observeArtworkUseCase = mockk {
+                every { this@mockk(any()) } returns flowOf(
+                    State.Content(MediaMockups.fullShow.copy(artwork = MediaMockups.showArtwork.copy(showLogo = false)))
+                )
+            }
+            updateVm()
+
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.handleIntent(ShowIntent.ToggleShowLogo)
+
+                coVerify(exactly = 1) {
+                    databaseRepository.setArtworkShowLogo(artworkId = MediaMockups.showArtwork.id, showLogo = true)
+                }
             }
         }
 

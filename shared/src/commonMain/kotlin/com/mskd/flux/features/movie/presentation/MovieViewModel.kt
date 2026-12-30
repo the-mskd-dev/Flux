@@ -1,6 +1,7 @@
 package com.mskd.flux.features.movie.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.model.artwork.ContentType
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Media
@@ -34,6 +35,7 @@ class MovieViewModel(
     getPeopleUseCase: GetPeopleUseCase,
     progressTracker: ProgressTracker,
     private val playbackLaunch: PlaybackLaunch,
+    private val databaseRepository: DatabaseRepository,
 ) : ArtworkViewModel<MovieUiState, MovieIntent, MovieEvent>(
     artworkId = artworkId,
     observeArtworkUseCase = observeArtworkUseCase,
@@ -114,6 +116,9 @@ class MovieViewModel(
             // Status
             is MovieIntent.ChangeWatchStatus -> changeWatchStatus(media = intent.media)
             MovieIntent.ResetProgress -> resetProgress()
+
+            // Display
+            MovieIntent.ToggleShowLogo -> toggleShowLogo()
         }
     }
 
@@ -152,6 +157,11 @@ class MovieViewModel(
         val artwork = movieContent?.fullMovie?.artwork ?: return
         resetProgress(artwork = artwork, season = null)
         dialog.value = null
+    }
+
+    private suspend fun toggleShowLogo() {
+        val artwork = movieContent?.fullMovie?.artwork ?: return
+        databaseRepository.setArtworkShowLogo(artworkId = artwork.id, showLogo = !artwork.showLogo)
     }
 
     //endregion

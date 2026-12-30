@@ -2,6 +2,7 @@ package com.mskd.flux.features.movie.presentation
 
 import app.cash.turbine.test
 import com.mskd.flux.configs.fluxExtensions
+import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.model.artwork.ContentType
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Person
@@ -50,6 +51,7 @@ class MovieViewModelTest : FunSpec({
     lateinit var getPeopleUseCase: GetPeopleUseCase
     lateinit var progressTracker: ProgressTracker
     lateinit var playbackLaunch: PlaybackLaunch
+    lateinit var databaseRepository: DatabaseRepository
     lateinit var token: MutableStateFlow<String>
     lateinit var syncState: MutableStateFlow<SyncState>
 
@@ -62,6 +64,7 @@ class MovieViewModelTest : FunSpec({
         urlLauncher = mockk(relaxed = true)
         progressTracker = mockk(relaxed = true)
         playbackLaunch = mockk(relaxed = true)
+        databaseRepository = mockk(relaxed = true)
 
         viewModel = MovieViewModel(
             artworkId = id,
@@ -71,6 +74,7 @@ class MovieViewModelTest : FunSpec({
             catalogSyncCoordinator = mockk<CatalogSyncCoordinator> { every { state } returns syncState },
             progressTracker = progressTracker,
             playbackLaunch = playbackLaunch,
+            databaseRepository = databaseRepository,
             filesLauncher = filesLauncher,
             urlLauncher = urlLauncher
         )
@@ -340,6 +344,41 @@ class MovieViewModelTest : FunSpec({
             viewModel.event.test {
                 viewModel.handleIntent(MovieIntent.OnIdentified(artworkId = 42L, type = ContentType.SHOW))
                 awaitItem() shouldBe MovieEvent.Identified(artworkId = 42L, type = ContentType.SHOW)
+            }
+        }
+
+    }
+
+    context("ToggleShowLogo") {
+
+        test("hides the Logo when showLogo is true") {
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.handleIntent(MovieIntent.ToggleShowLogo)
+
+                coVerify(exactly = 1) {
+                    databaseRepository.setArtworkShowLogo(artworkId = movieArtwork.id, showLogo = false)
+                }
+            }
+        }
+
+        test("shows the Logo when showLogo is false") {
+            observeArtworkUseCase = mockk {
+                every { this@mockk(any()) } returns flowOf(
+                    State.Content(MediaMockups.fullMovie.copy(artwork = movieArtwork.copy(showLogo = false)))
+                )
+            }
+            updateVm(movieArtwork.id)
+
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.handleIntent(MovieIntent.ToggleShowLogo)
+
+                coVerify(exactly = 1) {
+                    databaseRepository.setArtworkShowLogo(artworkId = movieArtwork.id, showLogo = true)
+                }
             }
         }
 

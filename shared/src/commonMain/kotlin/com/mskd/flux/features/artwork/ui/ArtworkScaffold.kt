@@ -40,7 +40,7 @@ fun ArtworkScaffold(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val isTwoPane = rememberIsTwoPaneArtworkLayout()
-    val isTitleVisibleInHeader = pageType != ArtworkPageType.SEASON && !Design.global.oldBlurredHeader
+    val isTitleVisibleInHeader = pageType != ArtworkPageType.SEASON && !Design.global.oldBlurredHeader && fullArtwork.artwork.showLogo
     val showTopBarTitle = !isTwoPane || !isTitleVisibleInHeader
     val resolvedTitle = topBarTitle?.takeIf { it.isNotBlank() } ?: fullArtwork.artwork.title
 

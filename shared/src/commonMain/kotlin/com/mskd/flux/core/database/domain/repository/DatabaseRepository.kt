@@ -62,6 +62,12 @@ interface DatabaseRepository {
     /** Writes only the Logo path of the Artwork (see [Artwork.logoPath]): its other data and its user state are kept. */
     suspend fun setArtworkLogo(artworkId: Long, logoPath: String?)
 
+    /** Sets whether the header Logo/title of the Artwork is shown; when false, it is omitted from the header (not replaced by title text) and remains accessible in the top bar on scroll. */
+    suspend fun setArtworkShowLogo(artworkId: Long, showLogo: Boolean)
+
+    /** Resets [Artwork.showLogo] to true for every Artwork whose header Logo/title was hidden (used by Full sync). */
+    suspend fun clearHiddenLogos()
+
     // Privacy
     suspend fun setArtworkPrivate(artworkId: Long, isPrivate: Boolean)
     suspend fun clearPrivateArtworks()

@@ -15,6 +15,7 @@ import com.mskd.flux.utils.extensions.sort
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -407,6 +408,28 @@ class DatabaseRepositoryImplTest {
 
         assertEquals("/new/real/path/1", dbMedia1?.realPath)
         assertEquals("/already/set/path", dbMedia2?.realPath)
+    }
+
+    @Test
+    fun setArtworkShowLogo_updates_showLogo_and_saveArtworks_preserves_it() = runTest {
+        // Given
+        val artwork = MediaMockups.movieArtwork
+        repository.saveArtworks(listOf(artwork), overrideLastModification = false)
+
+        // When
+        repository.setArtworkShowLogo(artworkId = artwork.id, showLogo = false)
+        assertFalse(repository.getArtwork(artwork.id)!!.showLogo)
+
+        repository.saveArtworks(listOf(artwork.copy(showLogo = true)), overrideLastModification = false)
+
+        // Then
+        assertFalse(repository.getArtwork(artwork.id)!!.showLogo)
+
+        // When
+        repository.clearHiddenLogos()
+
+        // Then
+        assertTrue(repository.getArtwork(artwork.id)!!.showLogo)
     }
 
     //endregion

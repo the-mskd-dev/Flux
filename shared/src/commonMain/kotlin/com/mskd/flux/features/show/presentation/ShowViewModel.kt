@@ -1,6 +1,7 @@
 package com.mskd.flux.features.show.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.model.artwork.ContentType
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Season
@@ -28,6 +29,7 @@ class ShowViewModel(
     tokenDataStore: TokenDataStore,
     catalogSyncCoordinator: CatalogSyncCoordinator,
     progressTracker: ProgressTracker,
+    private val databaseRepository: DatabaseRepository,
 ) : ArtworkViewModel<ShowUiState, ShowIntent, ShowEvent>(
     artworkId = artworkId,
     observeArtworkUseCase = observeArtworkUseCase,
@@ -104,6 +106,7 @@ class ShowViewModel(
             // Other
             ShowIntent.OpenShowInfo -> openShowInfo()
             ShowIntent.ResetProgress -> resetProgress()
+            ShowIntent.ToggleShowLogo -> toggleShowLogo()
         }
     }
 
@@ -153,6 +156,11 @@ class ShowViewModel(
 
         resetProgress(artwork = fullShow.artwork, season = null)
         _userState.update { null }
+    }
+
+    private suspend fun toggleShowLogo() {
+        val artwork = showContent?.fullShow?.artwork ?: return
+        databaseRepository.setArtworkShowLogo(artworkId = artwork.id, showLogo = !artwork.showLogo)
     }
 
     //endregion

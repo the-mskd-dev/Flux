@@ -66,7 +66,7 @@ fun ArtworkHeader(
     val startInset = safeInsets.calculateStartPadding(layoutDirection)
     val bottomInset = safeInsets.calculateBottomPadding()
 
-    val showTitle = pageType != ArtworkPageType.SEASON && !Design.global.oldBlurredHeader
+    val showTitle = pageType != ArtworkPageType.SEASON && !Design.global.oldBlurredHeader && fullArtwork.artwork.showLogo
     val hasOverlayContent = showTitle || buttons != null
 
     val blurredPosterPadding = PaddingValues(

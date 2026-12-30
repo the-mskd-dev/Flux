@@ -58,6 +58,7 @@ fun ShowScreenContent(
 
             ShowDropDownMenu(
                 isVisible = showMenu,
+                showLogo = fullShow.artwork.showLogo,
                 identification = identification,
                 onDismissRequest = { showMenu = false },
                 sendIntent = sendIntent

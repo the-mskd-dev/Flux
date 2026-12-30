@@ -55,6 +55,7 @@ import com.mskd.flux.screens.player.composables.collectSelectedAsState
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.components.InfoTag
 import com.mskd.flux.ui.components.InfoTagStyle
+import com.mskd.flux.ui.components.containers.ExpressiveRow
 import kotlinx.coroutines.flow.StateFlow
 
 private val EmptyShape = object : Shape {
@@ -256,16 +257,29 @@ private fun PlayerBottomControls(
                 duration = duration,
             )
 
-            Row(
+            ExpressiveRow(
                 horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+
+                val [format, settings] = createRefs()
+
                 PlayerScreenFormatButton(
+                    modifier = Modifier
+                        .expressiveSideBounce(
+                            ref = format,
+                            right = settings
+                        ),
                     enabled = topRowInteractive,
                     sendIntent = sendIntent,
                 )
 
                 PlayerSettingsButton(
+                    modifier = Modifier
+                        .expressiveSideBounce(
+                            ref = settings,
+                            left = format
+                        ),
                     enabled = topRowInteractive,
                     sendIntent = sendIntent,
                 )

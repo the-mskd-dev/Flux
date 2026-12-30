@@ -7,7 +7,7 @@ import com.mskd.flux.core.database.data.dao.ArtworkDao
 import com.mskd.flux.core.database.data.dao.MediasDao
 import com.mskd.flux.core.database.data.dao.SeasonsDao
 import com.mskd.flux.core.database.data.dao.WatchRecordDao
-import com.mskd.flux.core.database.data.model.IdentityWatchRecordKeying
+import com.mskd.flux.core.database.data.model.DefaultWatchRecordKeying
 import com.mskd.flux.core.database.data.model.MediaEntity
 import com.mskd.flux.core.database.data.model.WatchRecordEntity
 import com.mskd.flux.core.database.data.model.WatchRecordKeying
@@ -33,7 +33,7 @@ import com.mskd.flux.features.people.data.mapper.toEntity as toPersonEntity
 
 class DatabaseRepositoryImpl(
     private val database: FluxDatabase,
-    private val watchKeying: WatchRecordKeying = IdentityWatchRecordKeying,
+    private val watchKeying: WatchRecordKeying = DefaultWatchRecordKeying,
 ) : DatabaseRepository {
 
     private val artworksDao: ArtworkDao = database.artworkDao()

@@ -52,7 +52,7 @@ class Migration17To18Test : FunSpec({
         return getRoomDatabase(Room.databaseBuilder(context, FluxDatabase::class.java, file.name))
     }
 
-    test("the Status and Progress of every identified Media become Watch records, so none is lost") {
+    test("the Status and Progress of every Media, identified or of the Unknown Artwork, become Watch records, so none is lost") {
 
         // Given
         createDatabase(
@@ -73,12 +73,15 @@ class Migration17To18Test : FunSpec({
 
         // When
         val database = openDatabase()
-        val records = database.watchRecordDao().getByKeys(listOf("27205:27205", "${Artwork.UNKNOWN_ID}:-101"))
+        val records = database.watchRecordDao().getByKeys(listOf("27205:27205", "file:clip.mp4"))
         val medias = database.mediasDao().getAll()
         database.close()
 
         // Then
-        records.map { Triple(it.key, it.status, it.currentTime) } shouldBe listOf(Triple("27205:27205", Status.IS_WATCHING, 5_000L))
+        records.map { Triple(it.key, it.status, it.currentTime) } shouldBe listOf(
+            Triple("27205:27205", Status.IS_WATCHING, 5_000L),
+            Triple("file:clip.mp4", Status.IS_WATCHING, 9_000L),
+        )
         medias.size shouldBe 2
 
     }

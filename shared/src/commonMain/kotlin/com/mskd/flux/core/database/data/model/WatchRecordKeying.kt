@@ -13,10 +13,17 @@ interface WatchRecordKeying {
 
 }
 
-/** Identified Media are keyed on their Artwork and their Media identity. */
-object IdentityWatchRecordKeying : WatchRecordKeying {
+/**
+ * An identified Media is keyed on its Artwork and its Media identity, never on its file name.
+ * A Media of the Unknown Artwork is keyed on its file name, never on its identity (derived from its path).
+ * The two key formats cannot collide.
+ */
+object DefaultWatchRecordKeying : WatchRecordKeying {
 
-    override fun keyOf(media: MediaEntity): String? =
-        if (media.artworkId == Artwork.UNKNOWN_ID) null else "${media.artworkId}:${media.id}"
+    override fun keyOf(media: MediaEntity): String =
+        if (media.artworkId == Artwork.UNKNOWN_ID) "$FILE_NAME_PREFIX${media.fileName}" else "${media.artworkId}:${media.id}"
+
+    /** Same rule as the migration seed (MIGRATION_17_18), which writes it in SQL. */
+    const val FILE_NAME_PREFIX = "file:"
 
 }

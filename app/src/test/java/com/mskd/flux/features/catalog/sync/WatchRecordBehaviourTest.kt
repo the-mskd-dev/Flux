@@ -1,5 +1,6 @@
 package com.mskd.flux.features.catalog.sync
 
+import com.mskd.flux.core.model.artwork.Artwork
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Movie
@@ -44,6 +45,50 @@ class WatchRecordBehaviourTest : FunSpec({
         movie.file.path shouldBe "${SyncHarness.DEVICE_ROOT}2"
         movie.status shouldBe Status.IS_WATCHING
         movie.currentTime shouldBe 7_000L
+
+    }
+
+    test("a Media of the Unknown Artwork whose file returns under another path gets its Status and Progress back") {
+
+        // Given
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Holidays in Brittany.mkv", path = "${SyncHarness.DEVICE_ROOT}1"))
+        harness.lightSync()
+        harness.catalog.getMedias().single().artworkId shouldBe Artwork.UNKNOWN_ID
+        harness.catalog.saveMedias(harness.catalog.getMedias().map { it.withWatch(Status.IS_WATCHING, 9_000L) })
+
+        harness.deviceStorage.availableFiles = emptyList()
+        harness.lightSync()
+        harness.catalog.getMedias() shouldBe emptyList()
+
+        // When
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Holidays in Brittany.mkv", path = "${SyncHarness.DEVICE_ROOT}2"))
+        harness.lightSync()
+
+        // Then
+        val media = harness.catalog.getMedias().single()
+        media.file.path shouldBe "${SyncHarness.DEVICE_ROOT}2"
+        media.status shouldBe Status.IS_WATCHING
+        media.currentTime shouldBe 9_000L
+
+    }
+
+    test("a Media of the Unknown Artwork never takes the Watch record of another file name") {
+
+        // Given
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Holidays in Brittany.mkv", path = "${SyncHarness.DEVICE_ROOT}1"))
+        harness.lightSync()
+        harness.catalog.saveMedias(harness.catalog.getMedias().map { it.withWatch(Status.IS_WATCHING, 9_000L) })
+        harness.deviceStorage.availableFiles = emptyList()
+        harness.lightSync()
+
+        // When
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Another clip.mkv", path = "${SyncHarness.DEVICE_ROOT}2"))
+        harness.lightSync()
+
+        // Then
+        val media = harness.catalog.getMedias().single()
+        media.status shouldBe Status.TO_WATCH
+        media.currentTime shouldBe 0L
 
     }
 

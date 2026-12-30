@@ -19,7 +19,9 @@ class MissingFilesStep(private val database: DatabaseRepository) : SyncStep {
 
     override suspend fun run(context: SyncContext) {
         val existing = context.scan.existingFiles(knownFiles = context.knownFiles)
-        val removed = context.knownFiles.filter { known -> existing.none { it.path == known.path && it.name == known.name } }
+        // Same rule as DatabaseRepository.deleteMediasNotInFiles: a file is identified by its path
+        val existingPaths = existing.mapTo(HashSet()) { it.path }
+        val removed = context.knownFiles.filter { it.path !in existingPaths }
         if (removed.isNotEmpty()) {
             Trace.info(TAG, "Removing ${removed.size} Missing files: ${removed.joinToString { it.path }}")
         }

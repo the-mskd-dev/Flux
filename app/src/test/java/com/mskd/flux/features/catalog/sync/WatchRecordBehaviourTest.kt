@@ -288,4 +288,26 @@ class WatchRecordBehaviourTest : FunSpec({
 
     }
 
+    test("renaming an Unrecognized file on the same path moves its Watch record to the new name: the old name is forgotten") {
+
+        // Given
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Mystery Clip.mkv", path = "${SyncHarness.DEVICE_ROOT}1"))
+        harness.lightSync()
+        harness.catalog.saveMedias(harness.catalog.getMedias().map { it.withWatch(Status.IS_WATCHING, 4_000L) })
+
+        // When the file is renamed and keeps its path
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Renamed Clip.mkv", path = "${SyncHarness.DEVICE_ROOT}1"))
+        harness.lightSync()
+        harness.catalog.getMedias().single().currentTime shouldBe 4_000L
+
+        // Then the old name no longer gives anything back to a file of that name...
+        missingThenBackUnder("Mystery Clip.mkv", path = "${SyncHarness.DEVICE_ROOT}2")
+        harness.catalog.getMedias().single().currentTime shouldBe 0L
+
+        // ...and the new name keeps its record
+        missingThenBackUnder("Renamed Clip.mkv", path = "${SyncHarness.DEVICE_ROOT}3")
+        harness.catalog.getMedias().single().currentTime shouldBe 4_000L
+
+    }
+
 })

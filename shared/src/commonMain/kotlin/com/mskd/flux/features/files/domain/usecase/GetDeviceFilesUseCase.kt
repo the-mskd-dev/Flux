@@ -1,7 +1,6 @@
 package com.mskd.flux.features.files.domain.usecase
 
 import com.mskd.flux.core.model.files.UserFile
-import com.mskd.flux.features.files.domain.datasource.SourceScanFailedException
 import com.mskd.flux.features.sources.domain.provider.SourcesProvider
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -16,7 +15,7 @@ class GetDeviceFilesUseCaseImpl(
 ) : GetDeviceFilesUseCase {
     override suspend fun invoke(): List<UserFile> = coroutineScope {
         sourcesProvider.getSources()
-            .map { source -> async { try { source.getFiles() } catch (_: SourceScanFailedException) { emptyList() } } }
+            .map { source -> async { source.getFiles() } }
             .awaitAll()
             .flatten()
             .distinctBy { it.path }

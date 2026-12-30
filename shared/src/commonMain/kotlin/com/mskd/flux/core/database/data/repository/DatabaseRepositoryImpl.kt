@@ -11,7 +11,6 @@ import com.mskd.flux.core.database.data.model.DefaultWatchRecordKeying
 import com.mskd.flux.core.database.data.model.MediaEntity
 import com.mskd.flux.core.database.data.model.WatchRecordEntity
 import com.mskd.flux.core.database.data.model.WatchRecordKeying
-import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.database.data.mappers.toDomain
 import com.mskd.flux.core.database.data.mappers.toEntity
 import com.mskd.flux.core.database.domain.repository.DatabaseRepository
@@ -22,6 +21,7 @@ import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Movie
 import com.mskd.flux.core.model.artwork.Person
 import com.mskd.flux.core.model.artwork.Season
+import com.mskd.flux.core.model.artwork.Status
 import com.mskd.flux.core.model.core.ImagesPaths
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.features.history.data.model.HistoryEntity
@@ -61,42 +61,70 @@ class DatabaseRepositoryImpl(
         return seasonsDao.flow(artworkId = artworkId).map { entities ->  entities.map { it.toDomain() }.sortedBy { s -> s.season } }
     }
 
-    /** Progress recording: the Watch record is written with the Media. The row keeps a copy so that reads and flows stay on `medias`. */
+    /**
+     * Progress recording: the Watch record is written with the Media, in one transaction so that a concurrent Sync
+     * cannot interleave. The row keeps a copy so that reads and flows stay on `medias`.
+     */
     override suspend fun saveMedias(medias: List<Media>) {
-        val entities = medias.map { it.toEntity() }
-        mediasDao.insertOrUpdate(medias = entities)
-        watchRecordDao.upsert(records = entities.mapNotNull { it.toWatchRecord() })
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                val entities = medias.map { it.toEntity() }
+                mediasDao.insertOrUpdate(medias = entities)
+                watchRecordDao.upsert(records = entities.mapNotNull { it.toWatchRecord() })
+            }
+        }
     }
 
-    /** A Media created by a Sync takes its Watch record, if there is one, before being saved. */
+    /**
+     * Sync save, in one transaction: everything is read inside it, so the Watch records written at the end come from
+     * the rows as they are then, never from a state read before a concurrent Progress recording.
+     */
     override suspend fun saveSyncedMedias(medias: List<Media>) {
-        val entities = medias.map { it.toEntity() }
-        val existingPaths = mediasDao.findByPaths(paths = entities.map { it.path }).mapTo(HashSet()) { it.path }
-        val records = watchRecordDao.getByKeys(keys = entities.mapNotNull { watchKeying.keyOf(it) }).associateBy { it.key }
-        val previousByPath = mediasDao.findByPaths(paths = entities.map { it.path }).associateBy { it.path }
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                val entities = medias.map { it.toEntity() }
+                val paths = entities.map { it.path }
+                val previousByPath = mediasDao.findByPaths(paths = paths).associateBy { it.path }
+                val previousKeyByPath = previousByPath.mapNotNull { (path, media) -> watchKeying.keyOf(media)?.let { path to it } }.toMap()
 
-        mediasDao.upsertFromSync(
-            medias = entities.map { entity ->
-                // A row already on this path keeps its own state (see MediasDao.upsertFromSync)
-                val record = records[watchKeying.keyOf(entity)]
-                if (record != null && entity.path !in existingPaths) entity.copy(status = record.status, currentTime = record.currentTime) else entity
+                mediasDao.upsertFromSync(medias = restoreWatchRecords(entities = entities, previousByPath = previousByPath))
+
+                val saved = mediasDao.findByPaths(paths = paths)
+                moveRekeyedWatchRecords(saved = saved, previousKeyByPath = previousKeyByPath)
+                backfillWatchRecords(saved = saved)
             }
-        )
+        }
+    }
 
-        // A Media whose identity changed (Manual identification, Identification reset) keeps its state under its new key:
-        // the record of the old key moves with it, and none stays behind to come back later
-        val saved = mediasDao.findByPaths(paths = entities.map { it.path })
+    /** A Media created by a Sync takes its Watch record, if there is one. A row already on its path keeps its own state (see MediasDao.upsertFromSync). */
+    private suspend fun restoreWatchRecords(entities: List<MediaEntity>, previousByPath: Map<String, MediaEntity>): List<MediaEntity> {
+        val records = watchRecordDao.getByKeys(keys = entities.mapNotNull { watchKeying.keyOf(it) }).associateBy { it.key }
+        return entities.map { entity ->
+            val record = records[watchKeying.keyOf(entity)]
+            if (record != null && entity.path !in previousByPath) entity.copy(status = record.status, currentTime = record.currentTime) else entity
+        }
+    }
+
+    /**
+     * A Media whose key changed (Manual identification, Identification reset, renamed Unrecognized file) keeps its state
+     * under its new key: the record of the old key moves with it, and none stays behind to come back later.
+     */
+    private suspend fun moveRekeyedWatchRecords(saved: List<MediaEntity>, previousKeyByPath: Map<String, String>) {
         val newKeys = saved.mapNotNullTo(HashSet()) { watchKeying.keyOf(it) }
         val rekeyed = saved.filter { media ->
-            val previousKey = previousByPath[media.path]?.let { watchKeying.keyOf(it) }
+            val previousKey = previousKeyByPath[media.path]
             previousKey != null && previousKey != watchKeying.keyOf(media)
         }
-        watchRecordDao.deleteByKeys(keys = rekeyed.mapNotNull { previousByPath[it.path]?.let(watchKeying::keyOf) }.filter { it !in newKeys })
+        watchRecordDao.deleteByKeys(keys = rekeyed.mapNotNull { previousKeyByPath[it.path] }.filter { it !in newKeys })
         watchRecordDao.upsert(records = rekeyed.mapNotNull { it.toWatchRecord() })
-
-        // A Media that carries a state without a record (renamed file keeping its path) gets one
-        watchRecordDao.upsert(records = saved.filter { it.status != Status.TO_WATCH || it.currentTime != 0L }.mapNotNull { it.toWatchRecord() })
     }
+
+    /** A Media that carries a state without a record gets one. */
+    private suspend fun backfillWatchRecords(saved: List<MediaEntity>) {
+        watchRecordDao.upsert(records = saved.filter { it.hasWatchState() }.mapNotNull { it.toWatchRecord() })
+    }
+
+    private fun MediaEntity.hasWatchState(): Boolean = status != Status.TO_WATCH || currentTime != 0L
 
     private fun MediaEntity.toWatchRecord(): WatchRecordEntity? =
         watchKeying.keyOf(this)?.let { WatchRecordEntity(key = it, status = status, currentTime = currentTime) }

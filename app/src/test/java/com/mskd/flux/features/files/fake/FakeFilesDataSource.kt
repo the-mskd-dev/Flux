@@ -2,6 +2,7 @@ package com.mskd.flux.features.files.fake
 
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.features.files.domain.datasource.FilesDataSource
+import com.mskd.flux.features.files.domain.datasource.SourceScanFailedException
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.model.ExternalSubtitleMatcher
 import com.mskd.flux.features.files.domain.model.SubtitleCandidate
@@ -13,6 +14,8 @@ import com.mskd.flux.features.files.domain.model.SubtitleCandidate
 internal class FakeFilesDataSource(
     var availableFiles: List<UserFile>,
     var available: Boolean = true,
+    /** Makes the scan fail as a whole, like a device storage query that returns nothing. */
+    var scanFails: Boolean = false,
     private val root: String = "",
     var subtitleCandidates: List<SubtitleCandidate> = emptyList(),
 ) : FilesDataSource {
@@ -22,6 +25,7 @@ internal class FakeFilesDataSource(
     override fun contains(file: UserFile): Boolean = file.path.startsWith(root)
 
     override suspend fun getFiles(): List<UserFile> {
+        if (scanFails) throw SourceScanFailedException("Scan failed")
         return if (available) availableFiles else emptyList()
     }
 

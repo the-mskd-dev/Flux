@@ -11,12 +11,15 @@ import com.mskd.flux.core.database.data.dao.ArtworkDao
 import com.mskd.flux.core.database.data.dao.DetailsDao
 import com.mskd.flux.core.database.data.dao.MediasDao
 import com.mskd.flux.core.database.data.dao.SeasonsDao
+import com.mskd.flux.core.database.data.dao.WatchRecordDao
 import com.mskd.flux.core.database.data.migrations.MIGRATION_16_17
+import com.mskd.flux.core.database.data.migrations.MIGRATION_17_18
 import com.mskd.flux.core.database.data.migrations.MIGRATION_5_6
 import com.mskd.flux.core.database.data.model.ArtworkEntity
 import com.mskd.flux.core.database.data.model.GenreEntity
 import com.mskd.flux.core.database.data.model.MediaEntity
 import com.mskd.flux.core.database.data.model.SeasonEntity
+import com.mskd.flux.core.database.data.model.WatchRecordEntity
 import com.mskd.flux.features.history.data.dao.HistoryDao
 import com.mskd.flux.features.history.data.model.HistoryEntity
 import com.mskd.flux.features.people.data.dao.PersonDao
@@ -34,9 +37,10 @@ import kotlinx.coroutines.IO
         UserFolderEntity::class,
         GenreEntity::class,
         HistoryEntity::class,
-        PersonEntity::class
+        PersonEntity::class,
+        WatchRecordEntity::class
     ],
-    version = 17,
+    version = 18,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -64,6 +68,7 @@ abstract class FluxDatabase : RoomDatabase() {
     abstract fun detailsDao(): DetailsDao
     abstract fun historyDao(): HistoryDao
     abstract fun personDao(): PersonDao
+    abstract fun watchRecordDao(): WatchRecordDao
 }
 
 expect object FluxDatabaseConstructor : RoomDatabaseConstructor<FluxDatabase> {
@@ -74,7 +79,7 @@ fun getRoomDatabase(
     builder: RoomDatabase.Builder<FluxDatabase>
 ): FluxDatabase {
     return builder
-        .addMigrations(MIGRATION_5_6, MIGRATION_16_17)
+        .addMigrations(MIGRATION_5_6, MIGRATION_16_17, MIGRATION_17_18)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

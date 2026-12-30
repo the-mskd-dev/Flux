@@ -46,6 +46,10 @@ _Avoid_: State, watched/unwatched
 Playback position of a Media, updated during playback and remembered for resuming.
 _Avoid_: History, currentTime, Position
 
+**Watch record**:
+Status and Progress of a Media, remembered independently of the Media itself so that they survive the removal of a Missing file. If the file comes back, or is found again under a different location, its Media takes its Watch record back. It follows the Media through a Manual identification and an Identification reset. It is only forgotten when the user removes the Source with its Media, or deletes the Artwork.
+_Avoid_: History, Backup, Save
+
 **History**:
 List of resumable Media shown on the home screen, ordered with the most recent first, with at most one entry per Artwork. Excludes Private Artwork, the Unknown Artwork, and Media from an Unavailable source.
 _Avoid_: Resume list, Recently watched
@@ -234,11 +238,11 @@ A location the user's files come from (device storage or custom folder).
 _Avoid_: Provider, root folder
 
 **Unavailable source**:
-A custom Source that cannot be read for now; its data is kept.
+A Source that cannot be read for now, including when its scan fails or lacks the permission to read it; its data is kept. A failed scan is never read as a Source with no files.
 _Avoid_: Source indisponible, deleted Source
 
 **Missing file**:
-A file known to the Catalog that no longer exists while its Source is available; its data is deleted.
+A file known to the Catalog that no longer exists while its Source is available; its data is deleted, except its Watch record.
 _Avoid_: Fichier manquant, lost file, orphan file
 
 **Light sync**:

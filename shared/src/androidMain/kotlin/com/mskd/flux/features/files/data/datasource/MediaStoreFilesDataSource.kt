@@ -1,21 +1,27 @@
 package com.mskd.flux.features.files.data.datasource
 
+import android.Manifest
 import android.content.ContentUris
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.mskd.flux.core.datastore.domain.UserDataStore
 import com.mskd.flux.core.model.files.FileSource
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.features.files.data.FileExtensions
 import com.mskd.flux.features.files.domain.datasource.FilesDataSource
+import com.mskd.flux.features.files.domain.datasource.SourceScanFailedException
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.model.ExternalSubtitleMatcher
 import com.mskd.flux.features.files.domain.model.SubtitleCandidate
 import com.mskd.flux.report.Trace
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -35,8 +41,16 @@ class MediaStoreFilesDataSource(
         )
     }
 
-    // The device storage is always readable
-    override suspend fun isAvailable(): Boolean = true
+    // Without the video read permission, MediaStore returns no video: the device storage cannot be read
+    override suspend fun isAvailable(): Boolean = hasVideoPermission()
+
+    private fun hasVideoPermission(): Boolean {
+        val permission = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> Manifest.permission.READ_MEDIA_VIDEO
+            else -> Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    }
 
     override fun contains(file: UserFile): Boolean = file.source == FileSource.LOCAL
 
@@ -60,54 +74,58 @@ class MediaStoreFilesDataSource(
 
         val (selection, selectionArgs) = buildRelativePathSelection()
 
-        val query = context.contentResolver.query(
-            collection,
-            projection,
-            selection,
-            selectionArgs,
-            sortOrder
-        )
+        // A null cursor or a failing query is a failed scan, never "no files"
+        val query = try {
+            context.contentResolver.query(collection, projection, selection, selectionArgs, sortOrder)
+        } catch (e: Exception) {
+            throw SourceScanFailedException("MediaStore query failed", e)
+        } ?: throw SourceScanFailedException("MediaStore query returned no cursor")
 
         val retriever = MediaMetadataRetriever()
 
-        withContext(Dispatchers.IO) {
+        try {
 
-            query?.use { cursor ->
+            withContext(Dispatchers.IO) {
 
-                // Cache column indices.
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
-                val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
-                val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED)
-                val realPathColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.RELATIVE_PATH)
+                query.use { cursor ->
 
-                while (cursor.moveToNext()) {
+                    // Cache column indices.
+                    val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
+                    val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
+                    val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED)
+                    val realPathColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.RELATIVE_PATH)
 
-                    try {
+                    while (cursor.moveToNext()) {
 
-                        // Get values of columns for a given video.
-                        val id = cursor.getLong(idColumn)
-                        val name = cursor.getString(nameColumn)
-                        val date = cursor.getLong(dateColumn)
-                        val realPath = cursor.getString(realPathColumn)
+                        try {
 
-                        val contentPath = ContentUris.withAppendedId(
-                            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                            id
-                        ).toString()
+                            // Get values of columns for a given video.
+                            val id = cursor.getLong(idColumn)
+                            val name = cursor.getString(nameColumn)
+                            val date = cursor.getLong(dateColumn)
+                            val realPath = cursor.getString(realPathColumn)
 
-                        // Stores column values and the contentUri in a local object
-                        // that represents the media file.
-                        files += UserFile(
-                            name = name,
-                            addedDateTime = date,
-                            path = contentPath,
-                            realPath = realPath + name,
-                            source = FileSource.LOCAL
-                        )
+                            val contentPath = ContentUris.withAppendedId(
+                                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                id
+                            ).toString()
 
-                    } catch (e: Exception) {
+                            // Stores column values and the contentUri in a local object
+                            // that represents the media file.
+                            files += UserFile(
+                                name = name,
+                                addedDateTime = date,
+                                path = contentPath,
+                                realPath = realPath + name,
+                                source = FileSource.LOCAL
+                            )
 
-                        Trace.error(TAG, "Fail to get file", e)
+                        } catch (e: Exception) {
+
+                            // One unreadable row is skipped
+                            Trace.error(TAG, "Fail to get file", e)
+
+                        }
 
                     }
 
@@ -115,9 +133,14 @@ class MediaStoreFilesDataSource(
 
             }
 
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Any other failure of the cursor is a failed scan: a partial list must never read as "the whole Source"
+            throw SourceScanFailedException("MediaStore cursor read failed", e)
+        } finally {
+            retriever.release()
         }
-
-        retriever.release()
 
         Trace.info(TAG, "Found ${files.size} files")
         files.forEach {

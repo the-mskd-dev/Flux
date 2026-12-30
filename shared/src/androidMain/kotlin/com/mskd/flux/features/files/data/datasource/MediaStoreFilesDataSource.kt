@@ -1,15 +1,10 @@
 package com.mskd.flux.features.files.data.datasource
 
-import android.Manifest
 import android.content.ContentUris
 import android.content.Context
-import android.content.pm.PackageManager
-import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.mskd.flux.core.datastore.domain.UserDataStore
 import com.mskd.flux.core.model.files.FileSource
@@ -21,6 +16,8 @@ import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.model.ExternalSubtitleMatcher
 import com.mskd.flux.features.files.domain.model.SubtitleCandidate
 import com.mskd.flux.report.Trace
+import com.mskd.flux.system.Permission
+import com.mskd.flux.system.PermissionsManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -30,7 +27,8 @@ import kotlin.coroutines.resume
 
 class MediaStoreFilesDataSource(
     private val context: Context,
-    private val userDataStore: UserDataStore
+    private val userDataStore: UserDataStore,
+    private val permissionsManager: PermissionsManager,
 ) : FilesDataSource {
 
     companion object {
@@ -42,21 +40,19 @@ class MediaStoreFilesDataSource(
     }
 
     // Without the video read permission, MediaStore returns no video: the device storage cannot be read
-    override suspend fun isAvailable(): Boolean = hasVideoPermission()
-
-    private fun hasVideoPermission(): Boolean {
-        val permission = when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> Manifest.permission.READ_MEDIA_VIDEO
-            else -> Manifest.permission.READ_EXTERNAL_STORAGE
-        }
-        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-    }
+    override suspend fun isAvailable(): Boolean = permissionsManager.isGranted(Permission.STORAGE)
 
     override fun contains(file: UserFile): Boolean = file.source == FileSource.LOCAL
 
     override suspend fun getFiles(): List<UserFile> {
 
-        updateMediaFolders()
+        try {
+            updateMediaFolders()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw SourceScanFailedException("MediaStore folder refresh failed", e)
+        }
 
         val files = mutableListOf<UserFile>()
 
@@ -80,8 +76,6 @@ class MediaStoreFilesDataSource(
         } catch (e: Exception) {
             throw SourceScanFailedException("MediaStore query failed", e)
         } ?: throw SourceScanFailedException("MediaStore query returned no cursor")
-
-        val retriever = MediaMetadataRetriever()
 
         try {
 
@@ -138,8 +132,6 @@ class MediaStoreFilesDataSource(
         } catch (e: Exception) {
             // Any other failure of the cursor is a failed scan: a partial list must never read as "the whole Source"
             throw SourceScanFailedException("MediaStore cursor read failed", e)
-        } finally {
-            retriever.release()
         }
 
         Trace.info(TAG, "Found ${files.size} files")

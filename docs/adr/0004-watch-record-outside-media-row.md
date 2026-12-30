@@ -1,6 +1,6 @@
 # Keep the Watch record outside the Media row, and read a failed scan as an Unavailable source
 
-Status and Progress used to live only on the Media row. The Light sync removes every Missing file right after the scan, and that deletion took the progress with it. It happened when a scan came back incomplete or empty (`MediaStoreFilesDataSource` returned an empty list on a `null` cursor and always reported itself available), or when a file's `path` changed (a MediaStore `_ID` is part of the path and can change on reindexation). The recreated Media restarted at "to watch", at 0.
+Status and Progress used to live only on the Media row. The Light sync removes every Missing file right after the scan, and that deletion took the progress with it. It happened when a scan came back incomplete or empty (`MediaStoreFilesDataSource` returned an empty list on a `null` cursor and always reported itself available, and `SafFilesDataSource` swallowed traversal errors or `null` cursors), or when a file's `path` changed (a MediaStore `_ID` is part of the path and can change on reindexation). The recreated Media restarted at "to watch", at 0.
 
 Flux now stores the **Watch record** (Status and Progress) in its own table, keyed on `(artworkId, mediaId)`, or on the file name for the Unknown Artwork. A recreated Media takes its Watch record back. A Missing file no longer purges it: only removing a Source with its Media, or deleting an Artwork, does. A failed or unauthorised scan makes its Source an Unavailable source for that Sync, instead of a Source with no files.
 

@@ -66,11 +66,12 @@ class DatabaseRepositoryImpl(
      * cannot interleave. The row keeps a copy so that reads and flows stay on `medias`.
      */
     override suspend fun saveMedias(medias: List<Media>) {
+        if (medias.isEmpty()) return
         database.useWriterConnection { transactor ->
             transactor.immediateTransaction {
                 val entities = medias.map { it.toEntity() }
                 mediasDao.insertOrUpdate(medias = entities)
-                watchRecordDao.upsert(records = entities.mapNotNull { it.toWatchRecord() })
+                syncWatchRecords(entities = entities)
             }
         }
     }
@@ -80,6 +81,7 @@ class DatabaseRepositoryImpl(
      * the rows as they are then, never from a state read before a concurrent Progress recording.
      */
     override suspend fun saveSyncedMedias(medias: List<Media>) {
+        if (medias.isEmpty()) return
         database.useWriterConnection { transactor ->
             transactor.immediateTransaction {
                 val entities = medias.map { it.toEntity() }
@@ -98,7 +100,15 @@ class DatabaseRepositoryImpl(
 
     /** A Media created by a Sync takes its Watch record, if there is one. A row already on its path keeps its own state (see MediasDao.upsertFromSync). */
     private suspend fun restoreWatchRecords(entities: List<MediaEntity>, previousByPath: Map<String, MediaEntity>): List<MediaEntity> {
-        val records = watchRecordDao.getByKeys(keys = entities.mapNotNull { watchKeying.keyOf(it) }).associateBy { it.key }
+        val missingKeys = entities
+            .filter { it.path !in previousByPath }
+            .mapNotNull { watchKeying.keyOf(it) }
+            .distinct()
+        if (missingKeys.isEmpty()) return entities
+
+        val records = watchRecordDao.getByKeys(keys = missingKeys).associateBy { it.key }
+        if (records.isEmpty()) return entities
+
         return entities.map { entity ->
             val record = records[watchKeying.keyOf(entity)]
             if (record != null && entity.path !in previousByPath) entity.copy(status = record.status, currentTime = record.currentTime) else entity
@@ -110,18 +120,34 @@ class DatabaseRepositoryImpl(
      * under its new key: the record of the old key moves with it, and none stays behind to come back later.
      */
     private suspend fun moveRekeyedWatchRecords(saved: List<MediaEntity>, previousKeyByPath: Map<String, String>) {
-        val newKeys = saved.mapNotNullTo(HashSet()) { watchKeying.keyOf(it) }
         val rekeyed = saved.filter { media ->
             val previousKey = previousKeyByPath[media.path]
             previousKey != null && previousKey != watchKeying.keyOf(media)
         }
-        watchRecordDao.deleteByKeys(keys = rekeyed.mapNotNull { previousKeyByPath[it.path] }.filter { it !in newKeys })
-        watchRecordDao.upsert(records = rekeyed.mapNotNull { it.toWatchRecord() })
+        if (rekeyed.isEmpty()) return
+
+        val newKeys = saved.mapNotNullTo(HashSet()) { watchKeying.keyOf(it) }
+        val obsoleteKeys = rekeyed.mapNotNull { previousKeyByPath[it.path] }.filter { it !in newKeys }.distinct()
+        if (obsoleteKeys.isNotEmpty()) watchRecordDao.deleteByKeys(keys = obsoleteKeys)
+        syncWatchRecords(entities = rekeyed)
     }
 
     /** A Media that carries a state without a record gets one. */
     private suspend fun backfillWatchRecords(saved: List<MediaEntity>) {
-        watchRecordDao.upsert(records = saved.filter { it.hasWatchState() }.mapNotNull { it.toWatchRecord() })
+        val records = saved.filter { it.hasWatchState() }.mapNotNull { it.toWatchRecord() }
+        if (records.isNotEmpty()) watchRecordDao.upsert(records = records)
+    }
+
+    private suspend fun syncWatchRecords(entities: List<MediaEntity>) {
+        val latestByKey = entities
+            .mapNotNull { entity -> watchKeying.keyOf(entity)?.let { key -> key to entity } }
+            .toMap()
+        if (latestByKey.isEmpty()) return
+
+        val toUpsert = latestByKey.values.filter { it.hasWatchState() }.mapNotNull { it.toWatchRecord() }
+        val toDelete = latestByKey.filterValues { !it.hasWatchState() }.keys.toList()
+        if (toUpsert.isNotEmpty()) watchRecordDao.upsert(records = toUpsert)
+        if (toDelete.isNotEmpty()) watchRecordDao.deleteByKeys(keys = toDelete)
     }
 
     private fun MediaEntity.hasWatchState(): Boolean = status != Status.TO_WATCH || currentTime != 0L
@@ -369,14 +395,20 @@ class DatabaseRepositoryImpl(
 
     override suspend fun deleteArtworks(artworks: List<Artwork>) {
         val artworkIds = artworks.map { it.id }.distinct()
+        if (artworkIds.isEmpty()) return
 
-        // Deliberate deletion: the records of the Missing files of these Artworks go too, and the Unknown Artwork has no shared prefix
-        watchRecordDao.deleteByKeys(keys = mediasDao.findByArtworkIds(artworkIds = artworkIds).mapNotNull { watchKeying.keyOf(it) })
-        artworkIds.mapNotNull { watchKeying.artworkKeyPrefix(it) }.forEach { watchRecordDao.deleteByKeyPrefix(prefix = it) }
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                // Deliberate deletion: the records of the Missing files of these Artworks go too, and the Unknown Artwork has no shared prefix
+                val keys = mediasDao.findByArtworkIds(artworkIds = artworkIds).mapNotNull { watchKeying.keyOf(it) }.distinct()
+                if (keys.isNotEmpty()) watchRecordDao.deleteByKeys(keys = keys)
+                artworkIds.mapNotNull { watchKeying.artworkKeyPrefix(it) }.forEach { watchRecordDao.deleteByKeyPrefix(prefix = it) }
 
-        artworksDao.deleteArtworks(artworkIds = artworkIds)
-        mediasDao.deleteMediasByArtworkIds(artworkIds = artworkIds)
-        seasonsDao.deleteByArtworkIds(artworkIds = artworkIds)
+                artworksDao.deleteArtworks(artworkIds = artworkIds)
+                mediasDao.deleteMediasByArtworkIds(artworkIds = artworkIds)
+                seasonsDao.deleteByArtworkIds(artworkIds = artworkIds)
+            }
+        }
     }
 
     suspend fun deleteMedias(medias: List<Media>) {
@@ -404,14 +436,17 @@ class DatabaseRepositoryImpl(
     }
 
     override suspend fun deleteMediasInFolder(folder: UserFolder) {
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                // Removing a Source with its Media is deliberate: the Watch records of these Media go too
+                val keys = mediasDao.findInFolder(folderPath = folder.path).mapNotNull { watchKeying.keyOf(it) }.distinct()
+                if (keys.isNotEmpty()) watchRecordDao.deleteByKeys(keys = keys)
+                mediasDao.deleteMediasInFolder(folderPath = folder.path)
 
-        // Removing a Source with its Media is deliberate: the Watch records of these Media go too
-        watchRecordDao.deleteByKeys(keys = mediasDao.findInFolder(folderPath = folder.path).mapNotNull { watchKeying.keyOf(it) })
-        mediasDao.deleteMediasInFolder(folderPath = folder.path)
-
-        seasonsDao.deleteEmptySeasons()
-        artworksDao.deleteEmptyArtworks()
-
+                seasonsDao.deleteEmptySeasons()
+                artworksDao.deleteEmptyArtworks()
+            }
+        }
     }
 
     override suspend fun deleteAll() {

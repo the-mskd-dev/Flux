@@ -310,4 +310,20 @@ class WatchRecordBehaviourTest : FunSpec({
 
     }
 
+    test("resetting a Media to TO_WATCH at 0 deletes its Watch record") {
+
+        // Given
+        harness.deviceStorage.availableFiles = listOf(harness.deviceFile("Your Name (2016).mkv", path = "${SyncHarness.DEVICE_ROOT}1"))
+        harness.lightSync()
+        harness.catalog.saveMedias(harness.catalog.getMedias().map { it.withWatch(Status.IS_WATCHING, 7_000L) })
+        harness.watchRecords.getByKeys(listOf("$yourName:$yourName")).size shouldBe 1
+
+        // When
+        harness.catalog.saveMedias(harness.catalog.getMedias().map { it.withWatch(Status.TO_WATCH, 0L) })
+
+        // Then
+        harness.watchRecords.getByKeys(listOf("$yourName:$yourName")) shouldBe emptyList()
+
+    }
+
 })

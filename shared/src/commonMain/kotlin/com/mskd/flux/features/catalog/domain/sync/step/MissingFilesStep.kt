@@ -11,6 +11,7 @@ class MissingFilesStep(private val database: DatabaseRepository) : SyncStep {
 
     private companion object {
         const val TAG = "MissingFilesStep"
+        const val MAX_LOGGED_PATHS = 20
     }
 
     override val syncTypes = setOf(SyncType.LIGHT, SyncType.FULL)
@@ -23,7 +24,9 @@ class MissingFilesStep(private val database: DatabaseRepository) : SyncStep {
         val existingPaths = existing.mapTo(HashSet()) { it.path }
         val removed = context.knownFiles.filter { it.path !in existingPaths }
         if (removed.isNotEmpty()) {
-            Trace.info(TAG, "Removing ${removed.size} Missing files: ${removed.joinToString { it.path }}")
+            val preview = removed.take(MAX_LOGGED_PATHS).joinToString { it.path }
+            val suffix = if (removed.size > MAX_LOGGED_PATHS) ", ... (+${removed.size - MAX_LOGGED_PATHS} more)" else ""
+            Trace.info(TAG, "Removing ${removed.size} Missing files: $preview$suffix")
         }
         database.deleteMediasNotInFiles(existing)
         context.progress.complete()

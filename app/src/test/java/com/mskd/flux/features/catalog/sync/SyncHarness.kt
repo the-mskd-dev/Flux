@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.mskd.flux.core.database.data.FluxDatabase
+import com.mskd.flux.core.database.data.dao.WatchRecordDao
 import com.mskd.flux.core.database.domain.repository.DatabaseRepository
 import com.mskd.flux.core.database.domain.repository.DetailsRepository
 import com.mskd.flux.core.database.moduleDatabase
@@ -176,6 +177,8 @@ internal class SyncHarness(tmdbToken: String = "test-token", tmdbMaxRequests: In
     val identifyManually: IdentifyManuallyUseCase = koin.get()
 
     val history: HistoryDao = koin.get()
+
+    val watchRecords: WatchRecordDao = koin.get<FluxDatabase>().watchRecordDao()
 
     init {
         recorderScope.launch { useCase.state.collect { _states += it } }

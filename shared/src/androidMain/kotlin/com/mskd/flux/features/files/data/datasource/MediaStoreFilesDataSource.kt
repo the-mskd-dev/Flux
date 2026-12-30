@@ -1,17 +1,22 @@
 package com.mskd.flux.features.files.data.datasource
 
+import android.Manifest
 import android.content.ContentUris
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.mskd.flux.core.datastore.domain.UserDataStore
 import com.mskd.flux.core.model.files.FileSource
 import com.mskd.flux.core.model.files.UserFile
 import com.mskd.flux.features.files.data.FileExtensions
 import com.mskd.flux.features.files.domain.datasource.FilesDataSource
+import com.mskd.flux.features.files.domain.datasource.SourceScanFailedException
 import com.mskd.flux.features.files.domain.model.ExternalSubtitle
 import com.mskd.flux.features.files.domain.model.ExternalSubtitleMatcher
 import com.mskd.flux.features.files.domain.model.SubtitleCandidate
@@ -35,8 +40,16 @@ class MediaStoreFilesDataSource(
         )
     }
 
-    // The device storage is always readable
-    override suspend fun isAvailable(): Boolean = true
+    // Without the video read permission, MediaStore returns no video: the device storage cannot be read
+    override suspend fun isAvailable(): Boolean = hasVideoPermission()
+
+    private fun hasVideoPermission(): Boolean {
+        val permission = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> Manifest.permission.READ_MEDIA_VIDEO
+            else -> Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    }
 
     override fun contains(file: UserFile): Boolean = file.source == FileSource.LOCAL
 
@@ -60,19 +73,18 @@ class MediaStoreFilesDataSource(
 
         val (selection, selectionArgs) = buildRelativePathSelection()
 
-        val query = context.contentResolver.query(
-            collection,
-            projection,
-            selection,
-            selectionArgs,
-            sortOrder
-        )
+        // A null cursor or a failing query is a failed scan, never "no files"
+        val query = try {
+            context.contentResolver.query(collection, projection, selection, selectionArgs, sortOrder)
+        } catch (e: Exception) {
+            throw SourceScanFailedException("MediaStore query failed", e)
+        } ?: throw SourceScanFailedException("MediaStore query returned no cursor")
 
         val retriever = MediaMetadataRetriever()
 
         withContext(Dispatchers.IO) {
 
-            query?.use { cursor ->
+            query.use { cursor ->
 
                 // Cache column indices.
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)

@@ -76,6 +76,9 @@ class PlayerDataStoreImplTest : FunSpec({
             playerDataStore.setScreenFormat(ScreenFormat.STRETCH)
             awaitItem().screenFormat shouldBe ScreenFormat.STRETCH
 
+            playerDataStore.setBrightness(42)
+            awaitItem().brightness shouldBe 42
+
             cancelAndConsumeRemainingEvents()
         }
     }
@@ -135,6 +138,48 @@ class PlayerDataStoreImplTest : FunSpec({
             }
 
             playerDataStore.flow.first().decoderOrder shouldBe expected
+        }
+    }
+
+    test("brightness is null by default") {
+        playerDataStore.flow.first().brightness shouldBe null
+    }
+
+    test("setBrightness persists and reads back across store instances") {
+        playerDataStore.setBrightness(42)
+
+        val restartedStore = PlayerDataStoreImpl(playerDataStore = preferencesDataStore)
+        restartedStore.flow.first().brightness shouldBe 42
+    }
+
+    listOf(
+        0 to 1,
+        -10 to 1,
+        1 to 1,
+        100 to 100,
+        150 to 100,
+    ).forEach { (input, expected) ->
+        test("setBrightness($input) clamps written value to $expected") {
+            playerDataStore.setBrightness(input)
+
+            preferencesDataStore.data.first()[PlayerDataStoreImpl.Keys.BRIGHTNESS] shouldBe expected
+            playerDataStore.flow.first().brightness shouldBe expected
+        }
+    }
+
+    listOf(
+        0 to 1,
+        -10 to 1,
+        150 to 100,
+    ).forEach { (stored, expected) ->
+        test("stored brightness $stored is clamped to $expected on read") {
+            preferencesDataStore.updateData { prefs ->
+                prefs.toMutablePreferences().apply {
+                    this[PlayerDataStoreImpl.Keys.BRIGHTNESS] = stored
+                }
+            }
+
+            playerDataStore.flow.first().brightness shouldBe expected
         }
     }
 

@@ -10,27 +10,34 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.features.player.presentation.AmbientOverlay
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
+import com.mskd.flux.ui.motion.Motion
+import com.mskd.flux.ui.motion.RollingNumber
 import com.mskd.flux.ui.theme.FluxTheme
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.ic_brightness
@@ -45,10 +52,15 @@ fun PlayerAmbientOverlay(
     val overlay = ambientOverlay()
 
     var lastValue by remember { mutableIntStateOf(0) }
+    var lastType by remember { mutableStateOf(AmbientOverlay.Type.VOLUME) }
     val overlayValue = overlay?.value
-    LaunchedEffect(overlayValue) {
+    val overlayType = overlay?.type
+    LaunchedEffect(overlayValue, overlayType) {
         if (overlayValue != null) {
             lastValue = overlayValue
+        }
+        if (overlayType != null) {
+            lastType = overlayType
         }
     }
 
@@ -67,6 +79,7 @@ fun PlayerAmbientOverlay(
 
         Column(
             modifier = Modifier
+                .semantics(mergeDescendants = true) {}
                 .clip(shape = Design.shapes.corners)
                 .background(color = Color.Black.copy(alpha = .5f))
                 .padding(vertical = Design.Space.medium, horizontal = Design.Space.large),
@@ -75,7 +88,7 @@ fun PlayerAmbientOverlay(
         ) {
 
             Crossfade(
-                targetState = overlay?.type,
+                targetState = overlayType ?: lastType,
                 label = "Crossfade ambient overlay"
             ) {
                 when (it) {
@@ -105,6 +118,28 @@ fun PlayerAmbientOverlay(
                 drawStopIndicator = {}
             )
 
+            val displayValue = overlayValue ?: lastValue
+            val displayType = overlayType ?: lastType
+
+            Crossfade(
+                targetState = displayType,
+                animationSpec = Motion.fastEffects(),
+                label = "Crossfade ambient value"
+            ) { targetType ->
+                // Freeze the outgoing branch's value so a direct Brightness <-> Volume switch crossfades cleanly
+                var branchValue by remember { mutableIntStateOf(displayValue) }
+                if (targetType == displayType) {
+                    branchValue = displayValue
+                }
+
+                RollingNumber(
+                    value = branchValue,
+                    suffix = "%",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
         }
 
     }
@@ -118,12 +153,22 @@ fun PlayerAmbientOverlay(
 fun PlayerAmbientOverlay_Preview() {
     FluxTheme {
         Surface(color = Color.Gray) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                PlayerAmbientOverlay(
-                    ambientOverlay = { AmbientOverlay(value = 10, type = AmbientOverlay.Type.VOLUME) }
-                )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Design.Space.medium)) {
+                    PlayerAmbientOverlay(
+                        ambientOverlay = { AmbientOverlay(value = 5, type = AmbientOverlay.Type.BRIGHTNESS) }
+                    )
+                    PlayerAmbientOverlay(
+                        ambientOverlay = { AmbientOverlay(value = 42, type = AmbientOverlay.Type.BRIGHTNESS) }
+                    )
+                    PlayerAmbientOverlay(
+                        ambientOverlay = { AmbientOverlay(value = 100, type = AmbientOverlay.Type.VOLUME) }
+                    )
+                }
             }
-
         }
     }
 }

@@ -51,6 +51,7 @@ import com.mskd.flux.core.model.enums.Side
 import com.mskd.flux.features.player.domain.model.PlayerParams
 import com.mskd.flux.features.player.domain.model.ScreenFormat
 import com.mskd.flux.features.player.domain.model.SubtitleCue
+import com.mskd.flux.features.player.presentation.AmbientLevelStepper
 import com.mskd.flux.features.player.presentation.AmbientOverlay
 import com.mskd.flux.features.player.presentation.PlayerIntent
 import com.mskd.flux.features.player.presentation.PlayerInterfaceState
@@ -113,7 +114,29 @@ fun PlayerScreen(
     // Automatically hide interface after 5 seconds
     val showInterface by viewModel.interfaceState.collectSelectedAsState { it.showInterface }
     val hasSettingsSheet by viewModel.interfaceState.collectSelectedAsState { it.settingsSheet != null }
+    val isInPip by viewModel.interfaceState.collectSelectedAsState { it.isInPip }
     val hasContent = session is State.Content
+    val savedBrightness = (session as? State.Content)?.content?.savedBrightness
+    val brightnessState = remember { BrightnessGestureState() }
+    val currentIsInPip by rememberUpdatedState(isInPip)
+
+    LaunchedEffect(savedBrightness) {
+        if (brightnessState.active == null && !brightnessState.isDragging && savedBrightness != null) {
+            brightnessState.active = savedBrightness
+            if (!currentIsInPip) {
+                windowStateHolder.setBrightnessPercent(savedBrightness)
+            }
+        }
+    }
+
+    LaunchedEffect(isInPip) {
+        if (isInPip) {
+            windowStateHolder.resetBrightness()
+        } else {
+            brightnessState.active?.let { windowStateHolder.setBrightnessPercent(it) }
+        }
+    }
+
     LaunchedEffect(hasContent, showInterface, hasSettingsSheet) {
         if (hasContent && showInterface && !hasSettingsSheet) {
             while (interfaceVisibilityCountdown > 0) {
@@ -163,6 +186,7 @@ fun PlayerScreen(
                     isPlaying = viewModel.isPlaying,
                     volume = viewModel.volume,
                     windowStateHolder = windowStateHolder,
+                    brightnessState = brightnessState,
                     subtitles = { subtitles },
                     progress = { progress },
                     focusRequester = focusRequester,
@@ -178,15 +202,21 @@ fun PlayerScreen(
 
 }
 
+private class BrightnessGestureState(
+    var active: Int? = null,
+    var isDragging: Boolean = false,
+)
+
 @OptIn(UnstableApi::class)
 @Composable
-fun PlayerContent(
+private fun PlayerContent(
     session: PlayerSession<Player>,
     interfaceState: StateFlow<PlayerInterfaceState>,
     overlays: StateFlow<PlayerOverlays>,
     isPlaying: StateFlow<Boolean>,
     volume: Flow<Int>,
     windowStateHolder: WindowStateHolder,
+    brightnessState: BrightnessGestureState,
     subtitles: () -> List<SubtitleCue>,
     progress: () -> Long,
     focusRequester: FocusRequester,
@@ -246,6 +276,7 @@ fun PlayerContent(
 
     val currentSendIntent by rememberUpdatedState(sendIntent)
     val currentWindowStateHolder by rememberUpdatedState(windowStateHolder)
+    val currentIsInPip by rememberUpdatedState(isInPip)
     val seekOverlay by overlays.collectSelectedAsState { it.seekOverlay }
     val isBoosting by overlays.collectSelectedAsState { it.isBoosting }
     val isLoading by overlays.collectSelectedAsState { it.isLoading }
@@ -344,17 +375,41 @@ fun PlayerContent(
             .pointerInput(Unit) {
                 var side: Side? = null
                 var pendingDelta = 0f
+                var brightnessStepper: AmbientLevelStepper? = null
+                var brightnessAdjusted = false
 
                 fun flush() {
                     val delta = pendingDelta
-                    if (delta == 0f) return
+                    if (delta == 0f || currentIsInPip) {
+                        pendingDelta = 0f
+                        return
+                    }
                     pendingDelta = 0f
                     when (side) {
-                        Side.LEFT -> currentWindowStateHolder.changeBrightness(delta)
-                            ?.let { currentShowAmbient(AmbientOverlay.Type.BRIGHTNESS, it) }
+                        Side.LEFT -> {
+                            val stepper = brightnessStepper ?: return
+                            val target = stepper.step(delta)
+                            val applied = currentWindowStateHolder.setBrightnessPercent(target) ?: target
+                            brightnessState.active = applied
+                            brightnessAdjusted = true
+                            currentShowAmbient(AmbientOverlay.Type.BRIGHTNESS, applied)
+                        }
                         Side.RIGHT -> currentSendIntent(PlayerIntent.OnVolumeChange(delta))
                         else -> {}
                     }
+                }
+
+                fun finishDrag() {
+                    flush()
+                    if (side == Side.LEFT && brightnessAdjusted) {
+                        brightnessStepper?.currentPercent?.let { percent ->
+                            currentSendIntent(PlayerIntent.SaveBrightness(percent))
+                        }
+                    }
+                    brightnessState.isDragging = false
+                    brightnessStepper = null
+                    brightnessAdjusted = false
+                    side = null
                 }
 
                 coroutineScope {
@@ -368,18 +423,35 @@ fun PlayerContent(
                     }
                     detectVerticalDragGestures(
                         onDragStart = { offset ->
+                            pendingDelta = 0f
+                            brightnessAdjusted = false
+                            if (currentIsInPip) {
+                                side = null
+                                return@detectVerticalDragGestures
+                            }
                             side = when {
                                 offset.x < size.width * .25f -> Side.LEFT
                                 offset.x > size.width * .75f -> Side.RIGHT
                                 else -> null
                             }
-                            pendingDelta = 0f
+                            when (side) {
+                                Side.LEFT -> {
+                                    brightnessState.isDragging = true
+                                    brightnessStepper = AmbientLevelStepper(
+                                        initialPercent = currentWindowStateHolder.currentBrightnessPercent(),
+                                        minPercent = 1,
+                                        maxPercent = 100,
+                                    )
+                                }
+                                Side.RIGHT -> currentSendIntent(PlayerIntent.StartVolumeDrag)
+                                null -> {}
+                            }
                         },
-                        onDragEnd = { flush() },
-                        onDragCancel = { flush() },
+                        onDragEnd = { finishDrag() },
+                        onDragCancel = { finishDrag() },
                         onVerticalDrag = { change, dragAmount ->
-                            if (side != null) {
-                                pendingDelta += (-dragAmount / size.height) * 2
+                            if (side != null && size.height > 0 && !currentIsInPip) {
+                                pendingDelta += -dragAmount / size.height
                                 frameRequests.trySend(Unit)
                             }
                             change.consume()

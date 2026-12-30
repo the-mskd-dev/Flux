@@ -81,6 +81,8 @@ class PlayerViewModel<out T>(
     // Playback speed to restore when the Boost speed ends; null when no boost is active
     private var speedBeforeBoost: Float? = null
 
+    private var volumeStepper: AmbientLevelStepper? = null
+
     private val currentSession get() = (session.value as? State.Content<PlayerSession<T>>)?.content
 
     private var nextEpisodeCache: Pair<Long, Episode?>? = null
@@ -187,6 +189,7 @@ class PlayerViewModel<out T>(
                     screenFormat = playerPrefs.screenFormat,
                     decoderMode = playerState.decoderMode,
                     decoderOrder = playerPrefs.decoderOrder,
+                    savedBrightness = playerPrefs.brightness,
                 )
             )
         }
@@ -328,7 +331,9 @@ class PlayerViewModel<out T>(
             is PlayerIntent.SelectChapter -> selectChapter(chapter = intent.chapter)
             is PlayerIntent.SetPlaybackSpeed -> playerManager.setPlaybackSpeed(speed = intent.speed)
             is PlayerIntent.SetDecoderOrder -> setDecoderOrder(order = intent.order)
+            PlayerIntent.StartVolumeDrag -> startVolumeDrag()
             is PlayerIntent.OnVolumeChange -> onVolumeChange(delta = intent.delta)
+            is PlayerIntent.SaveBrightness -> playerDataStore.setBrightness(percent = intent.percent)
             is PlayerIntent.OnChapterButtonTap -> onChapterButtonTap(button = intent.button)
             PlayerIntent.CancelNextEpisodeCountdown -> cancelNextEpisodeCountdown()
             PlayerIntent.StartBoostSpeed -> startBoostSpeed()
@@ -414,8 +419,23 @@ class PlayerViewModel<out T>(
         updateSeekOverlay(type = SeekOverlay.Type.FORWARD, value = value)
     }
 
+    private fun startVolumeDrag() {
+        volumeStepper = AmbientLevelStepper(
+            initialPercent = playerManager.getVolumePercent(),
+            minPercent = 0,
+            maxPercent = 100,
+        )
+    }
+
     private fun onVolumeChange(delta: Float) {
-        _volume.tryEmit(playerManager.changeVolume(delta))
+        val stepper = volumeStepper ?: AmbientLevelStepper(
+            initialPercent = playerManager.getVolumePercent(),
+            minPercent = 0,
+            maxPercent = 100,
+        ).also { volumeStepper = it }
+        val target = stepper.step(delta)
+        val applied = playerManager.setVolumePercent(target)
+        _volume.tryEmit(applied)
     }
 
     private fun seekTo(progress: Long, precision: SeekPrecision) {

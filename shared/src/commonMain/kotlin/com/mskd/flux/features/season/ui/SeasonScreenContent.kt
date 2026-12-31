@@ -124,7 +124,6 @@ fun SeasonScreenContent(
                     actions = seasonEpisodeActions(sendIntent),
                     startPadding = startPadding,
                     endPadding = endPadding,
-                    bleedStart = !isTwoPane,
                 )
 
             }

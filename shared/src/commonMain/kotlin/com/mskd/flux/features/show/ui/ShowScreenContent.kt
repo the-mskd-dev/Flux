@@ -94,7 +94,6 @@ fun ShowScreenContent(
                 fullShow = fullShow,
                 startPadding = startPadding,
                 endPadding = endPadding,
-                bleedStart = !isTwoPane,
                 sendIntent = sendIntent
             )
 
@@ -106,7 +105,6 @@ fun ShowScreenContent(
                 people = people,
                 startPadding = startPadding,
                 endPadding = endPadding,
-                bleedStart = !isTwoPane,
                 onClick = { sendIntent(ShowIntent.OnPersonClick(person = it)) }
             )
 

@@ -107,7 +107,6 @@ fun MovieScreenContent(
                     people = content.people,
                     startPadding = startPadding,
                     endPadding = endPadding,
-                    bleedStart = !isTwoPane,
                     onClick = { sendIntent(MovieIntent.OnPersonClick(person = it)) }
                 )
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +28,7 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.horizontalFadingEdge
 import com.mskd.flux.ui.dimensions.itemWidthFor
 import com.mskd.flux.ui.dimensions.seasonsColumnsForWidth
 import com.mskd.flux.ui.text.Text
@@ -39,10 +41,10 @@ fun SeasonsList(
     fullShow: FullArtwork.FullShow,
     startPadding: Dp = 0.dp,
     endPadding: Dp = 0.dp,
-    bleedStart: Boolean = true,
     sendIntent: (ShowIntent) -> Unit
 ) {
 
+    val listState = rememberLazyListState()
     var containerWidthDp by remember { mutableStateOf<Dp?>(null) }
     val density = LocalDensity.current
     val defaultColumns = Design.itemsPerRow.seasons
@@ -56,7 +58,7 @@ fun SeasonsList(
             columns = columns,
         )
     } ?: Design.Dimension.itemWidth
-    val start = if (bleedStart) startPadding + Design.Space.medium else 0.dp
+    val start = startPadding + Design.Space.medium
     val end = endPadding + Design.Space.medium
 
     Column(
@@ -77,9 +79,11 @@ fun SeasonsList(
         )
 
         LazyRow(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .bleedHorizontal(start = start, end = end),
+                .bleedHorizontal(start = start, end = end)
+                .horizontalFadingEdge(listState = listState),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
             contentPadding = PaddingValues(start = start, end = end)
         ) {

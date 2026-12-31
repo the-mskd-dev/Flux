@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.horizontalFadingEdge
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.episodes
@@ -35,7 +36,6 @@ fun EpisodesList(
     actions: EpisodeActions,
     startPadding: Dp = 0.dp,
     endPadding: Dp = 0.dp,
-    bleedStart: Boolean = true,
 ) {
 
     if (episodes.isEmpty()) return
@@ -47,7 +47,7 @@ fun EpisodesList(
         listState.animateScrollToItem(selectedIndex)
     }
 
-    val start = if (bleedStart) startPadding + Design.Space.medium else 0.dp
+    val start = startPadding + Design.Space.medium
     val end = endPadding + Design.Space.medium
 
     Column(
@@ -66,7 +66,8 @@ fun EpisodesList(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .bleedHorizontal(start = start, end = end),
+                .bleedHorizontal(start = start, end = end)
+                .horizontalFadingEdge(listState = listState),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
             verticalAlignment = Alignment.Top,
             contentPadding = PaddingValues(start = start, end = end)

@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -50,6 +49,77 @@ import com.mskd.flux.utils.extensions.tmdbImage
 private const val MAX_BLURRED_POSTER_HEIGHT_FRACTION = 0.65f
 private const val MAX_BLURRED_POSTER_WIDTH_FRACTION = 0.55f
 private val MAX_BLURRED_POSTER_HEIGHT = 340.dp
+
+private val BOTTOM_FULL_FADE_STOPS = listOf(
+    0.75f to 0f,
+    0.83f to 0.12f,
+    0.90f to 0.38f,
+    0.95f to 0.72f,
+    1f to 1f,
+)
+
+/**
+ * Axis along which the full-bleed Artwork header fades into the page background.
+ */
+enum class ArtworkFadeOrientation {
+    VERTICAL,
+    HORIZONTAL,
+}
+
+/**
+ * Describes the fade gradient applied over [ArtworkImageFull]: its [orientation] and normalized
+ * `(stop, alpha)` pairs.
+ */
+data class ArtworkFadeSpec(
+    val orientation: ArtworkFadeOrientation,
+    val stops: List<Pair<Float, Float>>,
+)
+
+private fun trailingEdgeFadeStops(isRtl: Boolean): List<Pair<Float, Float>> = if (isRtl) {
+    listOf(
+        0f to 1f,
+        0.05f to 0.7f,
+        0.12f to 0.25f,
+        0.20f to 0f,
+    )
+} else {
+    listOf(
+        0.80f to 0f,
+        0.88f to 0.25f,
+        0.95f to 0.7f,
+        1f to 1f,
+    )
+}
+
+/**
+ * Resolves the fade gradient specification for [ArtworkImageFull] based on layout mode:
+ * portrait uses a bottom vertical ease-in fade starting at 75% height, while two-pane mode uses
+ * only the trailing-edge horizontal fade (right in LTR, left in RTL).
+ */
+fun fullArtworkFadeSpec(
+    isTwoPane: Boolean,
+    isRtl: Boolean = false,
+): ArtworkFadeSpec = if (isTwoPane) {
+    ArtworkFadeSpec(
+        orientation = ArtworkFadeOrientation.HORIZONTAL,
+        stops = trailingEdgeFadeStops(isRtl = isRtl),
+    )
+} else {
+    ArtworkFadeSpec(
+        orientation = ArtworkFadeOrientation.VERTICAL,
+        stops = BOTTOM_FULL_FADE_STOPS,
+    )
+}
+
+private fun ArtworkFadeSpec.toBrush(background: Color): Brush {
+    val colorStops = stops.map { (stop, alpha) ->
+        stop to if (alpha == 0f) Color.Transparent else background.copy(alpha = alpha)
+    }.toTypedArray()
+    return when (orientation) {
+        ArtworkFadeOrientation.VERTICAL -> Brush.verticalGradient(*colorStops)
+        ArtworkFadeOrientation.HORIZONTAL -> Brush.horizontalGradient(*colorStops)
+    }
+}
 
 /**
  * Computes the height of the frontal Poster in [ArtworkImageBlurred] for a container of
@@ -119,12 +189,11 @@ fun ArtworkImageFull(
     val imagePath = fullArtwork.artwork.headerPosterPath(seasonPosterPath = posterPath)
     val background = MaterialTheme.colorScheme.background
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fadeBrush = fullArtworkFadeSpec(isTwoPane = isTwoPane, isRtl = isRtl).toBrush(background)
 
     Box(modifier = modifier) {
         FluxImage(
-            modifier = Modifier
-                .matchParentSize()
-                .alpha(.8f),
+            modifier = Modifier.matchParentSize(),
             path = imagePath,
             contentDescription = fullArtwork.artwork.title,
         )
@@ -132,16 +201,8 @@ fun ArtworkImageFull(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .background(brush = bottomFullGradient(background))
+                .background(brush = fadeBrush)
         )
-
-        if (isTwoPane) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(brush = trailingEdgeGradient(background = background, isRtl = isRtl))
-            )
-        }
     }
 }
 
@@ -226,16 +287,6 @@ fun ArtworkImageBlurred(
     }
 }
 
-private fun bottomFullGradient(background: Color): Brush = Brush.verticalGradient(
-    0.60f to Color.Transparent,
-    0.67f to background.copy(alpha = .1f),
-    0.73f to background.copy(alpha = .3f),
-    0.80f to background.copy(alpha = .5f),
-    0.87f to background.copy(alpha = .7f),
-    0.93f to background.copy(alpha = .9f),
-    1f to background,
-)
-
 private fun bottomBlurredGradient(background: Color): Brush = Brush.verticalGradient(
     0.70f to Color.Transparent,
     0.80f to background.copy(alpha = .6f),
@@ -246,21 +297,10 @@ private fun bottomBlurredGradient(background: Color): Brush = Brush.verticalGrad
 private fun trailingEdgeGradient(
     background: Color,
     isRtl: Boolean,
-): Brush = if (isRtl) {
-    Brush.horizontalGradient(
-        0f to background,
-        0.05f to background.copy(alpha = .7f),
-        0.12f to background.copy(alpha = .25f),
-        0.20f to Color.Transparent,
-    )
-} else {
-    Brush.horizontalGradient(
-        0.80f to Color.Transparent,
-        0.88f to background.copy(alpha = .25f),
-        0.95f to background.copy(alpha = .7f),
-        1f to background,
-    )
-}
+): Brush = ArtworkFadeSpec(
+    orientation = ArtworkFadeOrientation.HORIZONTAL,
+    stops = trailingEdgeFadeStops(isRtl = isRtl),
+).toBrush(background)
 
 @FluxPreview
 @Composable

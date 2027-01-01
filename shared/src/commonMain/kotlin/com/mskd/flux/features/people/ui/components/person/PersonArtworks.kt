@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.horizontalFadingEdge
 import com.mskd.flux.ui.components.containers.FluxBox
 import com.mskd.flux.ui.dimensions.itemWidthFor
 import com.mskd.flux.ui.media.MediaItem
@@ -40,6 +42,7 @@ fun PersonArtworks(
     sendIntent: (PeopleIntent) -> Unit
 ) {
 
+    val listState = rememberLazyListState()
     var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
     val density = LocalDensity.current
 
@@ -57,6 +60,7 @@ fun PersonArtworks(
             )
 
             LazyRow(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .onSizeChanged { size ->
@@ -67,7 +71,8 @@ fun PersonArtworks(
                             )
                         }
                     }
-                    .bleedHorizontal(),
+                    .bleedHorizontal()
+                    .horizontalFadingEdge(listState = listState),
                 horizontalArrangement = Arrangement.spacedBy(Design.Space.small),
                 verticalAlignment = Alignment.Top,
                 contentPadding = PaddingValues(horizontal = Design.Space.medium)

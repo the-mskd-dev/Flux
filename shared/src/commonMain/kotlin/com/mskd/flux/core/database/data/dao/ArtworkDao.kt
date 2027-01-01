@@ -74,6 +74,12 @@ interface ArtworkDao {
     @Query("UPDATE artworks SET logoPath = :logoPath WHERE id = :artworkId")
     suspend fun setArtworkLogo(artworkId: Long, logoPath: String?)
 
+    @Query("UPDATE artworks SET showLogo = :showLogo WHERE id = :artworkId")
+    suspend fun setArtworkShowLogo(artworkId: Long, showLogo: Boolean)
+
+    @Query("UPDATE artworks SET showLogo = 1 WHERE showLogo = 0")
+    suspend fun clearHiddenLogos()
+
 //endregion
 
 //region Translation

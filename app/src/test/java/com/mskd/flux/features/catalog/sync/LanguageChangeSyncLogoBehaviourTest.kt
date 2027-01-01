@@ -221,6 +221,24 @@ class LanguageChangeSyncLogoBehaviourTest : FunSpec({
 
     }
 
+    test("a Language change preserves showLogo = false") {
+
+        // Given
+        englishCatalog("Your Name (2016).mkv", "Naruto Shippuden S01E01.mkv")
+        harness.catalog.setArtworkShowLogo(artworkId = 372058L, showLogo = false)
+
+        // When
+        harness.settings.setDataLanguage(Language.FRENCH)
+        harness.languageChangeSync()
+
+        // Then
+        val yourName = harness.catalog.getArtwork(artworkId = 372058L)!!
+        yourName.showLogo shouldBe false
+        yourName.logoPath shouldBe "/your-name-fr-best.png"
+        harness.catalog.getArtwork(artworkId = 31910L)!!.showLogo shouldBe true
+
+    }
+
     test("the new Logo is not overwritten by the translated Artwork saved during a Language change") {
 
         // Given

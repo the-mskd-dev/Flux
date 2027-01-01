@@ -48,6 +48,9 @@ sealed interface MovieIntent {
     // Status
     data object ResetProgress : MovieIntent
     data class ChangeWatchStatus(val media: Media) : MovieIntent
+
+    // Display
+    data object ToggleShowLogo : MovieIntent
 }
 
 sealed interface MovieEvent {

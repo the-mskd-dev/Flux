@@ -17,6 +17,7 @@ val moduleMovie = module {
             getPeopleUseCase = get(),
             progressTracker = get(),
             playbackLaunch = get(),
+            databaseRepository = get(),
         )
     }
 

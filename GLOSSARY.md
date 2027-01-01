@@ -71,19 +71,19 @@ Page of an Artwork, generic term for a Movie page, a Show page or a Season page.
 _Avoid_: Media page, Detail page, Fiche
 
 **Season page**:
-Page of one Season of a Show, reached from the Show page, listing its Episode. It shows the Season summary, the Episode actions and their Spoiler masking, and always the Backdrop as Artwork image.
+Page of one Season of a Show, reached from the Show page, listing its Episode. It shows the Season summary, the Episode actions and their Spoiler masking, and the Season Poster (or the Show Poster as fallback) as Artwork image, with blurred header support. Tapping the Artwork image opens the Show Gallery when a TMDB token is configured.
 _Avoid_: Episodes page, Page saison
 
 **Logo**:
-TMDB image of an Artwork showing its stylised title, on a transparent background. It replaces the title text on the Artwork page when it is available. An Artwork has at most one shown Logo: the custom Logo if there is one, otherwise the one TMDB gives automatically.
+TMDB image of an Artwork showing its stylised title, on a transparent background. It replaces the title text in the header of Movie and Show pages when it is available. An Artwork has at most one shown Logo: the custom Logo if there is one, otherwise the one TMDB gives automatically. On Movie and Show pages (excluding blurred header mode), the user can hide or show the Logo and title in the header via the page menu; when hidden, the Logo and title are omitted from the header and the title remains accessible in the top bar on scroll. Like Custom images, this visibility choice is kept by Light sync and Language change, and reset to shown by Full sync.
 _Avoid_: Title image, Wordmark, Titre graphique
 
 **Artwork image**:
-Image shown at the top of an Artwork page: its Backdrop, or its Poster when the blurred header is enabled. The blurred header is available for a Movie page and a Show page, not for a Season page, which always shows the Backdrop. It is the matching Custom image if there is one, otherwise the TMDB one. A tap opens it in the Gallery when a TMDB token is configured, except while it shows the selected Episode and that Episode is a Spoiler: the tap then reveals or hides the Episode.
+Image shown at the top of an Artwork page (Movie page, Show page, or Season page): the Artwork Poster, or the Season Poster (falling back to the Show Poster) on a Season page. The blurred header is available on all three Artwork pages. On Movie and Show pages (and as fallback on a Season page), it is the custom Poster if there is one, otherwise the TMDB Poster. A tap opens it in the Gallery when a TMDB token is configured. On Movie and Show pages (excluding blurred header mode), the user can hide or show the Logo and title in the header via the page menu; when hidden, they are omitted from the header and the title remains accessible in the top bar on scroll.
 _Avoid_: Header image, banner, bannière
 
 **Custom image**:
-Backdrop, Poster or Logo chosen by the user in the Gallery to replace the TMDB one. The custom Backdrop replaces the Backdrop of the Artwork image; the custom Poster replaces the Poster of the Artwork image (blurred header) and the Artwork thumbnail in the Catalog, the search and the Private Folder; the custom Logo replaces the Logo of the Artwork page. An Artwork, Movie or Show, has at most one custom Backdrop, one custom Poster and one custom Logo. It is kept by the Light sync and the Language change (while a custom Logo is set, Sync skips TMDB Logo lookups for that Artwork), and cleared by the Full sync and the Identification reset. A Manual identification does not carry over the one of the source Artwork; the target Artwork keeps its own if it was already in the Catalog.
+Backdrop, Poster or Logo chosen by the user in the Gallery to replace the TMDB one. The custom Poster replaces the Artwork image on Movie and Show pages (and as fallback on Season pages), as well as the Artwork thumbnail in the Catalog, the search and the Private Folder; the custom Logo replaces the Logo of the Artwork page; the custom Backdrop remains selectable and stored in the Gallery. An Artwork, Movie or Show, has at most one custom Backdrop, one custom Poster and one custom Logo. It is kept by the Light sync and the Language change (while a custom Logo is set, Sync skips TMDB Logo lookups for that Artwork), and cleared by the Full sync and the Identification reset. A Manual identification does not carry over the one of the source Artwork; the target Artwork keeps its own if it was already in the Catalog.
 _Avoid_: Image personnalisée, Affiche personnalisée, override
 
 **Gallery**:
@@ -250,7 +250,7 @@ A Sync that only processes the new files and removes the Missing files.
 _Avoid_: Synchro légère, incremental sync, onlyNew
 
 **Full sync**:
-An explicitly requested Sync that fetches the TMDB data of every file again.
+An explicitly requested Sync that fetches the TMDB data of every file again. It also resets any hidden Logo back to shown (while Light sync and Language change preserve that choice).
 _Avoid_: Synchro complète, resync
 
 **Language change**:

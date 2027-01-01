@@ -6,6 +6,7 @@ import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.FullArtwork
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Season
+import com.mskd.flux.core.model.artwork.shownPosterPath
 import com.mskd.flux.core.model.core.State
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -21,12 +22,13 @@ data class SeasonContent(
     val isOverviewSpoiler: Boolean = false,
     val isOverviewBlurred: Boolean = false,
     val blurredEpisodeIds: ImmutableSet<Long> = persistentSetOf(),
-    /** The Artwork image shows the selected Episode: it is hidden while that Episode is. */
-    val isArtworkImageBlurred: Boolean = false,
     val dialog: SeasonPageDialog? = null,
 ) {
     /** Title of the Season, or of the Show when the Season has none. */
     val title: String get() = fullShow.season(season)?.title?.ifBlank { null } ?: fullShow.artwork.title
+
+    /** Poster of the Season, or of the Show when the Season has none. */
+    val posterPath: String get() = fullShow.season(season)?.imagePath?.takeIf { it.isNotBlank() } ?: fullShow.artwork.shownPosterPath
 }
 
 /** The Season [number] of this Show, when TMDB knows it: an Episode can exist without a matching Season. */

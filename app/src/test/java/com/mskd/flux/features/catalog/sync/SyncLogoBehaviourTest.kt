@@ -111,4 +111,55 @@ class SyncLogoBehaviourTest : FunSpec({
 
     }
 
+    test("a Light sync preserves showLogo = false on existing Artworks and when adding a new Episode to a Show") {
+
+        // Given
+        harness.settings.setDataLanguage(Language.ENGLISH)
+        harness.deviceStorage.availableFiles = listOf(
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+        )
+        harness.lightSync()
+        val yourName = harness.catalog.getArtworks(includePrivates = true).single { it.title == "Your Name." }
+        val show = harness.catalog.getArtworks(includePrivates = true).single { it.title == "Naruto Shippūden" }
+        yourName.showLogo shouldBe true
+        show.showLogo shouldBe true
+        harness.catalog.setArtworkShowLogo(artworkId = yourName.id, showLogo = false)
+        harness.catalog.setArtworkShowLogo(artworkId = show.id, showLogo = false)
+
+        // When
+        harness.deviceStorage.availableFiles += harness.deviceFile("Naruto Shippuden S01E02.mkv")
+        harness.lightSync()
+
+        // Then
+        harness.catalog.getEpisodes(artworkId = show.id).size shouldBe 2
+        harness.catalog.getArtwork(artworkId = yourName.id)!!.showLogo shouldBe false
+        harness.catalog.getArtwork(artworkId = show.id)!!.showLogo shouldBe false
+
+    }
+
+    test("a Full sync resets showLogo to true for every Artwork") {
+
+        // Given
+        harness.settings.setDataLanguage(Language.ENGLISH)
+        harness.deviceStorage.availableFiles = listOf(
+            harness.deviceFile("Your Name (2016).mkv"),
+            harness.deviceFile("Naruto Shippuden S01E01.mkv"),
+        )
+        harness.lightSync()
+        val yourName = harness.catalog.getArtworks(includePrivates = true).single { it.title == "Your Name." }
+        val show = harness.catalog.getArtworks(includePrivates = true).single { it.title == "Naruto Shippūden" }
+        harness.catalog.setArtworkShowLogo(artworkId = yourName.id, showLogo = false)
+        harness.catalog.setArtworkShowLogo(artworkId = show.id, showLogo = false)
+
+        // When
+        harness.fullSync()
+
+        // Then
+        harness.catalog.getArtworks(includePrivates = true).forEach { artwork ->
+            artwork.showLogo shouldBe true
+        }
+
+    }
+
 })

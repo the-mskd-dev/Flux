@@ -98,7 +98,37 @@ class SeasonViewModelTest : FunSpec({
                 content.episodes shouldBe listOf(MediaMockups.episode1, MediaMockups.episode2)
                 content.selectedEpisode shouldBe MediaMockups.episode1
                 content.title shouldBe MediaMockups.season1.title
+                content.posterPath shouldBe MediaMockups.season1.imagePath
                 content.dialog shouldBe null
+            }
+        }
+
+        test("posterPath falls back to the Show poster when the season has no poster") {
+            val showWithBlankSeasonPoster = MediaMockups.fullShow.copy(
+                artwork = MediaMockups.showArtwork.copy(customPosterPath = "/custom_show_poster.jpg"),
+                seasons = MediaMockups.seasons.map {
+                    if (it.season == 1) it.copy(imagePath = "  ") else it
+                }.toImmutableList(),
+            )
+            observeArtworkUseCase = mockk { every { this@mockk(any()) } returns flowOf(State.Content(showWithBlankSeasonPoster)) }
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                val content = (awaitItem().state as State.Content).content
+                content.posterPath shouldBe "/custom_show_poster.jpg"
+            }
+        }
+
+        test("posterPath falls back to the Show TMDB poster when season metadata is missing") {
+            val showWithoutSeasonMetadata = MediaMockups.fullShow.copy(
+                seasons = emptyList<Season>().toImmutableList(),
+            )
+            observeArtworkUseCase = mockk { every { this@mockk(any()) } returns flowOf(State.Content(showWithoutSeasonMetadata)) }
+            updateVm(MediaMockups.showArtwork.id, 1)
+
+            viewModel.uiState.test {
+                val content = (awaitItem().state as State.Content).content
+                content.posterPath shouldBe MediaMockups.showArtwork.imagePath
             }
         }
 
@@ -209,27 +239,23 @@ class SeasonViewModelTest : FunSpec({
             viewModel.uiState.test {
                 val initial = content()
                 initial.isOverviewBlurred shouldBe true
-                initial.isArtworkImageBlurred shouldBe true
                 initial.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
 
                 viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
                 val revealed = content()
                 revealed.isOverviewBlurred shouldBe false
-                revealed.isArtworkImageBlurred shouldBe false
                 revealed.blurredEpisodeIds shouldBe setOf(MediaMockups.episode2.id)
 
                 viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode2))
                 val updated = content()
                 updated.selectedEpisode shouldBe MediaMockups.episode2
                 updated.isOverviewBlurred shouldBe true
-                updated.isArtworkImageBlurred shouldBe true
                 updated.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
 
                 viewModel.handleIntent(SeasonIntent.SelectEpisode(episode = MediaMockups.episode1))
                 val backToFirst = content()
                 backToFirst.selectedEpisode shouldBe MediaMockups.episode1
                 backToFirst.isOverviewBlurred shouldBe true
-                backToFirst.isArtworkImageBlurred shouldBe true
                 backToFirst.blurredEpisodeIds shouldBe setOf(MediaMockups.episode1.id, MediaMockups.episode2.id)
             }
         }
@@ -575,26 +601,19 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
-        test("the artwork image of the selected episode to watch is masked with it") {
+        test("tapping the artwork image opens the gallery without revealing the masked episode") {
             open()
             viewModel.uiState.test {
-                content().isArtworkImageBlurred shouldBe true
-                viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
-                content().isArtworkImageBlurred shouldBe false
-            }
-        }
-
-        test("tapping the artwork image of a masked episode reveals then hides it, without opening the gallery") {
-            open()
-            viewModel.uiState.test {
-                content().isArtworkImageBlurred shouldBe true
+                content().isOverviewBlurred shouldBe true
                 viewModel.event.test {
                     viewModel.handleIntent(SeasonIntent.OnArtworkImageClick)
-                    expectNoEvents()
+                    awaitItem() shouldBe SeasonEvent.NavigateToGallery(
+                        artworkId = MediaMockups.showArtwork.id,
+                        contentType = ContentType.SHOW,
+                    )
                 }
-                content().isArtworkImageBlurred shouldBe false
-                viewModel.handleIntent(SeasonIntent.OnArtworkImageClick)
-                content().isArtworkImageBlurred shouldBe true
+                current().isOverviewBlurred shouldBe true
+                current().blurredEpisodeIds shouldBe seasonIds
             }
         }
 
@@ -637,17 +656,13 @@ class SeasonViewModelTest : FunSpec({
             }
         }
 
-        test("a started season shows the next episode to watch, masked with its artwork image until revealed") {
+        test("a started season shows the next episode to watch, masked until revealed") {
             open(episodes = started)
             viewModel.uiState.test {
-                var content = content()
-                content.isOverviewBlurred shouldBe true
-                content.isArtworkImageBlurred shouldBe true
+                content().isOverviewBlurred shouldBe true
 
                 viewModel.handleIntent(SeasonIntent.ToggleOverviewSpoiler)
-                content = content()
-                content.isOverviewBlurred shouldBe false
-                content.isArtworkImageBlurred shouldBe false
+                content().isOverviewBlurred shouldBe false
             }
         }
 

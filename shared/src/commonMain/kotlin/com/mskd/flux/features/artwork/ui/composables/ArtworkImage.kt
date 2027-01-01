@@ -2,34 +2,29 @@ package com.mskd.flux.features.artwork.ui.composables
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -37,16 +32,16 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.mskd.flux.core.model.artwork.ArtworkHeaderMode
 import com.mskd.flux.core.model.artwork.ArtworkPageType
-import com.mskd.flux.core.model.artwork.Episode
 import com.mskd.flux.core.model.artwork.FullArtwork
-import com.mskd.flux.core.model.artwork.Media
-import com.mskd.flux.core.model.artwork.artworkImagePath
+import com.mskd.flux.core.model.artwork.headerPosterPath
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
-import com.mskd.flux.ui.blurContent
+import com.mskd.flux.ui.dimensions.portraitArtworkHeaderHeight
+import com.mskd.flux.ui.dimensions.rememberIsTwoPaneArtworkLayout
 import com.mskd.flux.ui.dimensions.rememberScreenDimensions
+import com.mskd.flux.ui.dimensions.twoPaneArtworkHeaderWidth
 import com.mskd.flux.ui.image.FluxImage
 import com.mskd.flux.ui.image.Image
 import com.mskd.flux.utils.extensions.tmdbImage
@@ -54,6 +49,77 @@ import com.mskd.flux.utils.extensions.tmdbImage
 private const val MAX_BLURRED_POSTER_HEIGHT_FRACTION = 0.65f
 private const val MAX_BLURRED_POSTER_WIDTH_FRACTION = 0.55f
 private val MAX_BLURRED_POSTER_HEIGHT = 340.dp
+
+private val BOTTOM_FULL_FADE_STOPS = listOf(
+    0.75f to 0f,
+    0.83f to 0.12f,
+    0.90f to 0.38f,
+    0.95f to 0.72f,
+    1f to 1f,
+)
+
+/**
+ * Axis along which the full-bleed Artwork header fades into the page background.
+ */
+enum class ArtworkFadeOrientation {
+    VERTICAL,
+    HORIZONTAL,
+}
+
+/**
+ * Describes the fade gradient applied over [ArtworkImageFull]: its [orientation] and normalized
+ * `(stop, alpha)` pairs.
+ */
+data class ArtworkFadeSpec(
+    val orientation: ArtworkFadeOrientation,
+    val stops: List<Pair<Float, Float>>,
+)
+
+private fun trailingEdgeFadeStops(isRtl: Boolean): List<Pair<Float, Float>> = if (isRtl) {
+    listOf(
+        0f to 1f,
+        0.05f to 0.7f,
+        0.12f to 0.25f,
+        0.20f to 0f,
+    )
+} else {
+    listOf(
+        0.80f to 0f,
+        0.88f to 0.25f,
+        0.95f to 0.7f,
+        1f to 1f,
+    )
+}
+
+/**
+ * Resolves the fade gradient specification for [ArtworkImageFull] based on layout mode:
+ * portrait uses a bottom vertical ease-in fade starting at 75% height, while two-pane mode uses
+ * only the trailing-edge horizontal fade (right in LTR, left in RTL).
+ */
+fun fullArtworkFadeSpec(
+    isTwoPane: Boolean,
+    isRtl: Boolean = false,
+): ArtworkFadeSpec = if (isTwoPane) {
+    ArtworkFadeSpec(
+        orientation = ArtworkFadeOrientation.HORIZONTAL,
+        stops = trailingEdgeFadeStops(isRtl = isRtl),
+    )
+} else {
+    ArtworkFadeSpec(
+        orientation = ArtworkFadeOrientation.VERTICAL,
+        stops = BOTTOM_FULL_FADE_STOPS,
+    )
+}
+
+private fun ArtworkFadeSpec.toBrush(background: Color): Brush {
+    val colorStops = stops.map { (stop, alpha) ->
+        stop to if (alpha == 0f) Color.Transparent else background.copy(alpha = alpha)
+    }.toTypedArray()
+    return when (orientation) {
+        ArtworkFadeOrientation.VERTICAL -> Brush.verticalGradient(*colorStops)
+        ArtworkFadeOrientation.HORIZONTAL -> Brush.horizontalGradient(*colorStops)
+    }
+}
 
 /**
  * Computes the height of the frontal Poster in [ArtworkImageBlurred] for a container of
@@ -87,107 +153,79 @@ fun blurredArtworkPosterHeight(
 fun ArtworkImage(
     modifier: Modifier,
     fullArtwork: FullArtwork,
-    selectedMedia: Media? = null,
-    orientation: Orientation = Orientation.Vertical,
-    hideSpoil: Boolean = false,
+    posterPath: String? = null,
+    isTwoPane: Boolean = false,
     blurredPosterPadding: PaddingValues = PaddingValues(Design.Space.large),
     /** Page showing the image: with the user setting, it decides whether the blurred header is used. */
     pageType: ArtworkPageType,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
 ) {
-
     val clickableModifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier
 
     when (ArtworkHeaderMode.of(pageType = pageType, blurredHeader = Design.global.oldBlurredHeader)) {
         ArtworkHeaderMode.BLURRED -> ArtworkImageBlurred(
             modifier = clickableModifier,
             fullArtwork = fullArtwork,
+            posterPath = posterPath,
+            isTwoPane = isTwoPane,
             posterPadding = blurredPosterPadding,
         )
         ArtworkHeaderMode.NORMAL -> ArtworkImageFull(
             modifier = clickableModifier,
             fullArtwork = fullArtwork,
-            selectedMedia = selectedMedia,
-            orientation = orientation,
-            hideSpoil = hideSpoil
+            posterPath = posterPath,
+            isTwoPane = isTwoPane,
         )
     }
-
 }
 
 @Composable
 fun ArtworkImageFull(
     modifier: Modifier,
     fullArtwork: FullArtwork,
-    selectedMedia: Media? = null,
-    orientation: Orientation = Orientation.Vertical,
-    hideSpoil: Boolean = false
+    posterPath: String? = null,
+    isTwoPane: Boolean = false,
 ) {
+    val imagePath = fullArtwork.artwork.headerPosterPath(seasonPosterPath = posterPath)
+    val background = MaterialTheme.colorScheme.background
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fadeBrush = fullArtworkFadeSpec(isTwoPane = isTwoPane, isRtl = isRtl).toBrush(background)
 
-    val episode = selectedMedia as? Episode
-    val imagePath = episode?.imagePath ?: fullArtwork.artwork.artworkImagePath(ArtworkHeaderMode.NORMAL)
-    var imageSize by remember { mutableIntStateOf(0) }
-
-    Box(modifier = modifier.onSizeChanged { imageSize = if (orientation == Orientation.Vertical) it.height else it.width }) {
-
+    Box(modifier = modifier) {
         FluxImage(
-            modifier = Modifier
-                .matchParentSize()
-                // Stronger than the Episode thumbnails: the image is much larger, a light blur still shows the scene.
-                .blurContent(blurred = hideSpoil, radius = 24.dp)
-                .alpha(.8f),
+            modifier = Modifier.matchParentSize(),
             path = imagePath,
-            contentDescription = "background ${fullArtwork.artwork.title}"
+            contentDescription = fullArtwork.artwork.title,
         )
 
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .then(
-                    if (orientation == Orientation.Vertical) {
-                        Modifier.background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    MaterialTheme.colorScheme.background.copy(alpha = .1f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = .3f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = .5f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = .7f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = .9f),
-                                    MaterialTheme.colorScheme.background,
-                                ),
-                                startY = imageSize * .6f,
-                                endY = Float.POSITIVE_INFINITY
-                            )
-                        )
-                    } else {
-                        Modifier
-                    }
-                )
+                .background(brush = fadeBrush)
         )
-
     }
-
 }
 
 @Composable
 fun ArtworkImageBlurred(
     modifier: Modifier,
     fullArtwork: FullArtwork,
+    posterPath: String? = null,
+    isTwoPane: Boolean = false,
     ratio: Float = Design.Dimension.itemRatio,
     posterPadding: PaddingValues = PaddingValues(Design.Space.large),
 ) {
-
-    val imageUrl = fullArtwork.artwork.artworkImagePath(ArtworkHeaderMode.BLURRED).tmdbImage
+    val imageUrl = fullArtwork.artwork.headerPosterPath(seasonPosterPath = posterPath).tmdbImage
     val layoutDirection = LocalLayoutDirection.current
+    val background = MaterialTheme.colorScheme.background
+    val isRtl = layoutDirection == LayoutDirection.Rtl
 
-    var imageHeight by remember { mutableIntStateOf(0) }
     val imageRequest = ImageRequest.Builder(LocalPlatformContext.current)
         .data(imageUrl)
         .crossfade(true)
         .build()
 
-    BoxWithConstraints(modifier = modifier.onSizeChanged { imageHeight = it.height }) {
+    BoxWithConstraints(modifier = modifier) {
         val horizontalPadding =
             posterPadding.calculateStartPadding(layoutDirection) +
                 posterPadding.calculateEndPadding(layoutDirection)
@@ -209,25 +247,22 @@ fun ArtworkImageBlurred(
             placeholder = Image.placeholder,
             error = Image.error,
             alpha = .9f,
-            contentDescription = "background ${fullArtwork.artwork.title}"
+            contentDescription = null,
         )
 
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            MaterialTheme.colorScheme.background.copy(alpha = .6f),
-                            MaterialTheme.colorScheme.background.copy(alpha = .9f),
-                            MaterialTheme.colorScheme.background,
-                        ),
-                        startY = imageHeight * .7f,
-                        endY = Float.POSITIVE_INFINITY
-                    )
-                )
+                .background(brush = bottomBlurredGradient(background))
         )
+
+        if (isTwoPane) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(brush = trailingEdgeGradient(background = background, isRtl = isRtl))
+            )
+        }
 
         Box(
             modifier = Modifier
@@ -245,47 +280,88 @@ fun ArtworkImageBlurred(
                     contentScale = ContentScale.Crop,
                     placeholder = Image.placeholder,
                     error = Image.error,
-                    contentDescription = fullArtwork.artwork.title
+                    contentDescription = fullArtwork.artwork.title,
                 )
             }
         }
-
     }
-
 }
+
+private fun bottomBlurredGradient(background: Color): Brush = Brush.verticalGradient(
+    0.70f to Color.Transparent,
+    0.80f to background.copy(alpha = .6f),
+    0.90f to background.copy(alpha = .9f),
+    1f to background,
+)
+
+private fun trailingEdgeGradient(
+    background: Color,
+    isRtl: Boolean,
+): Brush = ArtworkFadeSpec(
+    orientation = ArtworkFadeOrientation.HORIZONTAL,
+    stops = trailingEdgeFadeStops(isRtl = isRtl),
+).toBrush(background)
 
 @FluxPreview
 @Composable
 fun ArtworkImage_Full_Preview() {
     FluxThemePreview {
+        val screenDimensions = rememberScreenDimensions()
+        val isTwoPane = rememberIsTwoPaneArtworkLayout()
         ArtworkImageFull(
-            modifier = Modifier.aspectRatio(6f / 5f),
+            modifier = if (isTwoPane) {
+                Modifier
+                    .width(
+                        twoPaneArtworkHeaderWidth(
+                            containerWidth = screenDimensions.widthDp,
+                            containerHeight = screenDimensions.heightDp,
+                        )
+                    )
+                    .fillMaxHeight()
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .height(
+                        portraitArtworkHeaderHeight(
+                            widthDp = screenDimensions.widthDp,
+                            heightDp = screenDimensions.heightDp,
+                        )
+                    )
+            },
             fullArtwork = MediaMockups.fullShow,
-            selectedMedia = MediaMockups.fullShow.episodes.first(),
+            isTwoPane = isTwoPane,
         )
     }
 }
 
 @FluxPreview
-@Preview(
-    name = "4. Phone Landscape",
-    group = "Devices",
-    device = "spec:parent=pixel_9_pro_xl,orientation=landscape",
-    showBackground = true
-)
 @Composable
 fun ArtworkImage_Blurred_Preview() {
     FluxThemePreview {
         val screenDimensions = rememberScreenDimensions()
-        val imageAspectRatio = artworkHeaderAspectRatio(
-            widthDp = screenDimensions.widthDp,
-            heightDp = screenDimensions.heightDp,
-        )
+        val isTwoPane = rememberIsTwoPaneArtworkLayout()
         ArtworkImageBlurred(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(imageAspectRatio),
+            modifier = if (isTwoPane) {
+                Modifier
+                    .width(
+                        twoPaneArtworkHeaderWidth(
+                            containerWidth = screenDimensions.widthDp,
+                            containerHeight = screenDimensions.heightDp,
+                        )
+                    )
+                    .fillMaxHeight()
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .height(
+                        portraitArtworkHeaderHeight(
+                            widthDp = screenDimensions.widthDp,
+                            heightDp = screenDimensions.heightDp,
+                        )
+                    )
+            },
             fullArtwork = MediaMockups.fullShow,
+            isTwoPane = isTwoPane,
         )
     }
 }

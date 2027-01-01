@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImagePainter
@@ -32,8 +33,12 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxPreview
 import com.mskd.flux.ui.FluxThemePreview
+import com.mskd.flux.ui.dimensions.rememberScreenDimensions
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.utils.extensions.tmdbLogo
+
+private val COMPACT_LOGO_MAX_HEIGHT = 80.dp
+private val DEFAULT_LOGO_MAX_HEIGHT = 140.dp
 
 /**
  * Title of an [Artwork]: its Logo when it has one, its title text otherwise.
@@ -66,9 +71,15 @@ fun ArtworkTitle(
     if (state is AsyncImagePainter.State.Error) {
         ArtworkTitleText(modifier = modifier, title = artwork.title)
     } else {
+        val logoMaxHeight =
+            if (rememberScreenDimensions().heightDp < WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND.dp) {
+                COMPACT_LOGO_MAX_HEIGHT
+            } else {
+                DEFAULT_LOGO_MAX_HEIGHT
+            }
         Image(
             modifier = modifier
-                .heightIn(max = 140.dp)
+                .heightIn(max = logoMaxHeight)
                 .fillMaxWidth(),
             painter = painter,
             contentDescription = artwork.title,

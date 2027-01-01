@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ComposeUiFlags
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,15 +70,24 @@ import org.jetbrains.compose.resources.painterResource
     showBackground = true,
     showSystemUi = true
 )
+@Preview(
+    name = "8. Tablet 10\" portrait",
+    group = "Devices",
+    device = "spec:height=1280dp,width=720dp,dpi=320",
+    showBackground = true,
+    showSystemUi = true
+)
 annotation class FluxPreview
 
 
-@OptIn(ExperimentalCoilApi::class)
+@OptIn(ExperimentalCoilApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun FluxThemePreview(
     customization: CustomizationDataStore.State = CustomizationDataStore.State(uiTheme = UiCommon.THEME.DARK),
     content: @Composable () -> Unit
 ) {
+
+    ComposeUiFlags.isMediaQueryIntegrationEnabled = true
 
     val previewHandler = rememberPreviewImageHandler()
 

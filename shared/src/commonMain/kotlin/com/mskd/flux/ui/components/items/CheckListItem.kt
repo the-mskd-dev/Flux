@@ -49,7 +49,8 @@ fun CheckListItem(
 @Composable
 fun CheckCase(
     modifier: Modifier = Modifier,
-    selected: Boolean
+    selected: Boolean,
+    color: Color = MaterialTheme.colorScheme.primary
 ) {
 
     val shape = RoundedCornerShape(percent = 30)
@@ -66,7 +67,7 @@ fun CheckCase(
             .size(20.dp)
             .border(
                 width = 1.5.dp,
-                color = MaterialTheme.colorScheme.primary,
+                color = color,
                 shape = shape
             )
             .background(Color.Transparent),
@@ -77,7 +78,7 @@ fun CheckCase(
             modifier = Modifier
                 .clip(shape)
                 .size(boxAnim.coerceAtLeast(0.dp))
-                .background(MaterialTheme.colorScheme.primary)
+                .background(color)
         )
 
     }

@@ -40,7 +40,7 @@ import kotlinx.coroutines.IO
         PersonEntity::class,
         WatchRecordEntity::class
     ],
-    version = 18,
+    version = 19,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -56,6 +56,7 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 13, to = 14),
         AutoMigration(from = 14, to = 15),
         AutoMigration(from = 15, to = 16),
+        AutoMigration(from = 18, to = 19),
     ]
 )
 @TypeConverters(Converters::class)

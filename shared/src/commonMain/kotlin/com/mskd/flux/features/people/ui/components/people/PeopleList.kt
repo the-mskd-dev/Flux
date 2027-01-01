@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +22,7 @@ import com.mskd.flux.mockups.PeopleMockup
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.horizontalFadingEdge
 import com.mskd.flux.ui.image.rememberIconPlaceholderPainter
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
@@ -39,6 +41,7 @@ fun PeopleList(
     if (people.isEmpty())
         return
 
+    val listState = rememberLazyListState()
     val placeholder = rememberIconPlaceholderPainter(icon = Res.drawable.ic_person)
     val start = startPadding + Design.Space.medium
     val end = endPadding + Design.Space.medium
@@ -56,9 +59,11 @@ fun PeopleList(
         )
 
         LazyRow(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .bleedHorizontal(start = start, end = end),
+                .bleedHorizontal(start = start, end = end)
+                .horizontalFadingEdge(listState = listState),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
             verticalAlignment = Alignment.Top,
             contentPadding = PaddingValues(start = start, end = end)

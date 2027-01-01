@@ -312,4 +312,5 @@
     <string name="decoder_order_drag_handle">드래그하여 순서 변경</string>
     <string name="decoder_order_in_use">사용 중</string>
     <string name="next_episode_countdown">다음 에피소드 (%1$d초)</string>
+    <string name="show_logo">로고 표시</string>
 </resources>

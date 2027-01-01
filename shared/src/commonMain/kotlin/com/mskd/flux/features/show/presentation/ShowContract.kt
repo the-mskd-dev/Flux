@@ -48,6 +48,7 @@ sealed class ShowIntent {
     // Other
     data object OpenShowInfo: ShowIntent()
     data object ResetProgress: ShowIntent()
+    data object ToggleShowLogo : ShowIntent()
 }
 
 sealed class ShowEvent {

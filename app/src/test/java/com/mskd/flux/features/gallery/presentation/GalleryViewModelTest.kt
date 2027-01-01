@@ -484,6 +484,24 @@ class GalleryViewModelTest : FunSpec({
 
     }
 
+    test("using a logo leaves showLogo unchanged") {
+
+        storedArtwork.value = artwork.copy(showLogo = false)
+        coEvery { apiRepository.getMovieImages(artwork.id) } returns listOf(lowBackdrop, topLogo)
+        updateVm()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val images = contentImages()
+        viewModel.handleIntent(GalleryIntent.OnImageTap(index = images.indexOf(topLogo)))
+        viewModel.handleIntent(GalleryIntent.OnUseImageTap)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        storedArtwork.value?.customLogoPath shouldBe topLogo.path
+        storedArtwork.value?.showLogo shouldBe false
+        coVerify(exactly = 0) { databaseRepository.setArtworkShowLogo(any(), any()) }
+
+    }
+
     test("the automatic Logo is the current Logo") {
 
         storedArtwork.value = artwork.copy(logoPath = topLogo.path)
@@ -641,6 +659,18 @@ class GalleryViewModelTest : FunSpec({
         storedArtwork.value?.customBackdropPath shouldBe lowBackdrop.path
         buttonOf(highPoster.path) shouldBe ArtworkImageButton.CURRENT
         buttonOf(lowBackdrop.path) shouldBe ArtworkImageButton.CURRENT
+
+    }
+
+    test("using a Poster leaves showLogo unchanged") {
+
+        storedArtwork.value = artwork.copy(showLogo = false)
+
+        useImage(highPoster.path)
+
+        storedArtwork.value?.customPosterPath shouldBe highPoster.path
+        storedArtwork.value?.showLogo shouldBe false
+        coVerify(exactly = 0) { databaseRepository.setArtworkShowLogo(any(), any()) }
 
     }
 

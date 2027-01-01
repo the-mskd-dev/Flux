@@ -28,4 +28,6 @@ data class ArtworkEntity(
     val customBackdropPath: String? = null,
     val customPosterPath: String? = null,
     val customLogoPath: String? = null,
+    @ColumnInfo(defaultValue = "1")
+    val showLogo: Boolean = true,
 )

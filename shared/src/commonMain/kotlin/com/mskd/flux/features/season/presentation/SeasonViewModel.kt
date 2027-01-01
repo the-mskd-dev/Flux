@@ -99,7 +99,7 @@ class SeasonViewModel(
             SeasonIntent.OpenSeasonInfo -> openSeasonInfo()
             is SeasonIntent.OpenEpisodeInfo -> urlLauncher.open(url = intent.episode.infoUrl)
             is SeasonIntent.OpenFileExplorer -> filesLauncher.open(file = intent.media.file)
-            SeasonIntent.OnArtworkImageClick -> onArtworkImageClick()
+            SeasonIntent.OnArtworkImageClick -> navigateToGallery()
 
             // Dialogs
             SeasonIntent.CloseDialog -> setDialog(null)
@@ -165,7 +165,6 @@ class SeasonViewModel(
                 isOverviewSpoiler = isOverviewSpoiler,
                 isOverviewBlurred = isOverviewBlurred,
                 blurredEpisodeIds = blurredIds,
-                isArtworkImageBlurred = selectedEpisode.id in blurredIds,
                 dialog = userState.dialog,
             )
         )
@@ -177,13 +176,6 @@ class SeasonViewModel(
             .filter { it.status == Status.TO_WATCH && !it.isUnknown }
             .map { it.id }
             .toSet()
-    }
-
-    /** While the selected Episode is a Spoiler, its Artwork image reveals / hides it instead of opening the Gallery. */
-    private suspend fun onArtworkImageClick() {
-        val content = seasonContent ?: return
-        if (content.isOverviewSpoiler) toggleEpisodeSpoiler(episode = content.selectedEpisode)
-        else navigateToGallery()
     }
 
     /** The Gallery shows the images of the Show itself, not those of the Season. */
@@ -270,7 +262,7 @@ class SeasonViewModel(
         }
     }
 
-    /** An Episode shown in ArtworkOverview is revealed as the Episode itself, Artwork image included. */
+    /** An Episode shown in ArtworkOverview is revealed alongside its Episode item. */
     private fun toggleOverviewSpoiler() {
         seasonContent?.selectedEpisode?.let {
             toggleEpisodeSpoiler(episode = it)

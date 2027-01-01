@@ -13,24 +13,28 @@ import com.mskd.flux.features.sources.domain.model.UserFolder
 import com.mskd.flux.mockups.MediaMockups
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 class FakeDatabaseRepository : DatabaseRepository {
+
+    private val artworks = MutableStateFlow(MediaMockups.artworks)
 
     override suspend fun deleteMediasInFolder(folder: UserFolder) {}
 
     override fun flowArtworks(includePrivates: Boolean): Flow<List<Artwork>> {
-        return MutableStateFlow(
-            if (includePrivates) MediaMockups.artworks
-            else MediaMockups.artworks.filter { !it.isPrivate }
-        )
+        return artworks.map { list ->
+            if (includePrivates) list
+            else list.filter { !it.isPrivate }
+        }
     }
 
     override fun flowPrivateArtworks(): Flow<List<Artwork>> {
-        return MutableStateFlow(MediaMockups.artworks.filter { it.isPrivate })
+        return artworks.map { list -> list.filter { it.isPrivate } }
     }
 
     override fun flowArtwork(artworkId: Long): Flow<Artwork?> {
-        return MutableStateFlow(MediaMockups.artworks.find { it.id == artworkId })
+        return artworks.map { list -> list.find { it.id == artworkId } }
     }
 
     override fun flowMedias(artworkId: Long): Flow<List<Media>> {
@@ -43,16 +47,16 @@ class FakeDatabaseRepository : DatabaseRepository {
     }
 
     override suspend fun getArtwork(artworkId: Long): Artwork? {
-        return MediaMockups.artworks.find { it.id == artworkId }
+        return artworks.value.find { it.id == artworkId }
     }
 
     override suspend fun getArtworks(includePrivates: Boolean): List<Artwork> {
-        return if (includePrivates) MediaMockups.artworks
-        else MediaMockups.artworks.filter { !it.isPrivate }
+        return if (includePrivates) artworks.value
+        else artworks.value.filter { !it.isPrivate }
     }
 
     override suspend fun getArtworks(artworkIds: List<Long>): List<Artwork> {
-        return MediaMockups.artworks.filter { artworkIds.contains(it.id) }
+        return artworks.value.filter { artworkIds.contains(it.id) }
     }
 
     override suspend fun setArtworkCustomBackdrop(artworkId: Long, path: String?) {}
@@ -65,22 +69,34 @@ class FakeDatabaseRepository : DatabaseRepository {
 
     override suspend fun setArtworkLogo(artworkId: Long, logoPath: String?) {}
 
+    override suspend fun setArtworkShowLogo(artworkId: Long, showLogo: Boolean) {
+        artworks.update { list ->
+            list.map { if (it.id == artworkId) it.copy(showLogo = showLogo) else it }
+        }
+    }
+
+    override suspend fun clearHiddenLogos() {
+        artworks.update { list ->
+            list.map { if (!it.showLogo) it.copy(showLogo = true) else it }
+        }
+    }
+
     override suspend fun setArtworkPrivate(artworkId: Long, isPrivate: Boolean) {}
 
     override suspend fun clearPrivateArtworks() {}
 
     override suspend fun getPrivateArtworkIds(): List<Long> {
-        return MediaMockups.artworks.filter { it.isPrivate }.map { it.id }
+        return artworks.value.filter { it.isPrivate }.map { it.id }
     }
 
     override suspend fun setNsfwArtworksPrivate() {}
 
     override suspend fun getNsfwArtworkIds(): List<Long> {
-        return MediaMockups.artworks.filter { it.nsfw }.map { it.id }
+        return artworks.value.filter { it.nsfw }.map { it.id }
     }
 
     override suspend fun getManuallyIdentifiedMedias(): List<Media> {
-        val artworkIds = MediaMockups.artworks.filter { it.isManuallyIdentified }.map { it.id }
+        val artworkIds = artworks.value.filter { it.isManuallyIdentified }.map { it.id }
         return MediaMockups.allMedias.filter { it.artworkId in artworkIds }
     }
 
@@ -137,7 +153,25 @@ class FakeDatabaseRepository : DatabaseRepository {
 
     override suspend fun updateRealPaths(files: List<UserFile>) {}
 
-    override suspend fun saveArtworks(artworks: List<Artwork>, overrideLastModification: Boolean) {}
+    override suspend fun saveArtworks(artworks: List<Artwork>, overrideLastModification: Boolean) {
+        this.artworks.update { current ->
+            val existing = current.associateBy { it.id }
+            val savedById = artworks.associate { artwork ->
+                val saved = existing[artwork.id]
+                artwork.id to artwork.copy(
+                    isPrivate = artwork.isPrivate || (saved?.isPrivate == true),
+                    isManuallyIdentified = artwork.isManuallyIdentified || (saved?.isManuallyIdentified == true),
+                    customBackdropPath = artwork.customBackdropPath ?: saved?.customBackdropPath,
+                    customPosterPath = artwork.customPosterPath ?: saved?.customPosterPath,
+                    customLogoPath = artwork.customLogoPath ?: saved?.customLogoPath,
+                    showLogo = saved?.showLogo ?: artwork.showLogo,
+                )
+            }
+            val updated = current.map { savedById[it.id] ?: it }
+            val added = artworks.filter { it.id !in existing }.mapNotNull { savedById[it.id] }
+            updated + added
+        }
+    }
     override suspend fun updateArtworksTranslations(artworks: List<Artwork>) {}
     override suspend fun saveMedias(medias: List<Media>) {}
 

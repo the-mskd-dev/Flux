@@ -53,16 +53,17 @@ fun FluxScaffold(
     floatingActionButtonPosition: FabPosition = FabPosition.End,
     containerColor: Color = MaterialTheme.colorScheme.background,
     scrollBehavior: TopAppBarScrollBehavior? = TopAppBarDefaults.pinnedScrollBehavior(),
+    blurTopBar: Boolean = true,
     content: @Composable (PaddingValues) -> Unit
 ) {
 
     val hazeState = rememberHazeState()
-    val isScrolled by remember {
+    val isScrolled by remember(scrollBehavior) {
         derivedStateOf {
             scrollBehavior?.let { if (it.state.contentOffset < -10f) 1f else 0f } ?: 1f
         }
     }
-    val animatedAlpha by animateAlphaState(targetValue = isScrolled,)
+    val animatedAlpha by animateAlphaState(targetValue = isScrolled)
 
     Scaffold(
         modifier = Modifier.then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
@@ -74,11 +75,15 @@ fun FluxScaffold(
         topBar = {
 
             FluxTopAppBar(
-                modifier = Modifier.blurForeground(
-                    state = hazeState,
-                    alpha = animatedAlpha,
-                    progressive = ProgressiveBlur.TO_BOTTOM
-                ),
+                modifier = if (blurTopBar) {
+                    Modifier.blurForeground(
+                        state = hazeState,
+                        alpha = animatedAlpha,
+                        progressive = ProgressiveBlur.TO_BOTTOM
+                    )
+                } else {
+                    Modifier
+                },
                 title = title,
                 titleGraphicsLayer = { alpha = if (animatedTitle) animatedAlpha else 1f },
                 actions = actions,
@@ -91,7 +96,7 @@ fun FluxScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .blurBackground(hazeState)
+                .then(if (blurTopBar) Modifier.blurBackground(hazeState) else Modifier)
         ) {
             content(innerPadding)
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +28,9 @@ import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.FluxThemePreview
 import com.mskd.flux.ui.bleedHorizontal
+import com.mskd.flux.ui.horizontalFadingEdge
 import com.mskd.flux.ui.dimensions.itemWidthFor
-import com.mskd.flux.ui.dimensions.rememberScreenDimensions
+import com.mskd.flux.ui.dimensions.seasonsColumnsForWidth
 import com.mskd.flux.ui.text.Text
 import flux.shared.generated.resources.Res
 import flux.shared.generated.resources.seasons
@@ -42,11 +44,20 @@ fun SeasonsList(
     sendIntent: (ShowIntent) -> Unit
 ) {
 
-    val screenDimensions = rememberScreenDimensions()
-    val isLargeScreen = screenDimensions.isLarge
-    val columns = if (isLargeScreen) 5 else Design.itemsPerRow.seasons
-    var itemWidth by remember { mutableStateOf(Design.Dimension.itemWidth) }
+    val listState = rememberLazyListState()
+    var containerWidthDp by remember { mutableStateOf<Dp?>(null) }
     val density = LocalDensity.current
+    val defaultColumns = Design.itemsPerRow.seasons
+    val itemWidth = containerWidthDp?.let { widthDp ->
+        val columns = seasonsColumnsForWidth(
+            containerWidthDp = widthDp,
+            defaultColumns = defaultColumns,
+        )
+        itemWidthFor(
+            screenWidthDp = widthDp,
+            columns = columns,
+        )
+    } ?: Design.Dimension.itemWidth
     val start = startPadding + Design.Space.medium
     val end = endPadding + Design.Space.medium
 
@@ -55,10 +66,7 @@ fun SeasonsList(
             .fillMaxWidth()
             .onSizeChanged { size ->
                 with(density) {
-                    itemWidth = itemWidthFor(
-                        screenWidthDp = size.width.toDp(),
-                        columns = columns
-                    )
+                    containerWidthDp = size.width.toDp()
                 }
             },
         verticalArrangement = Arrangement.spacedBy(Design.Space.medium)
@@ -71,9 +79,11 @@ fun SeasonsList(
         )
 
         LazyRow(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .bleedHorizontal(start = start, end = end),
+                .bleedHorizontal(start = start, end = end)
+                .horizontalFadingEdge(listState = listState),
             horizontalArrangement = Arrangement.spacedBy(Design.Space.medium),
             contentPadding = PaddingValues(start = start, end = end)
         ) {

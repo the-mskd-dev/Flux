@@ -314,4 +314,5 @@
     <string name="decoder_order_drag_handle">Trascina per riordinare</string>
     <string name="decoder_order_in_use">In uso</string>
     <string name="next_episode_countdown">Prossimo episodio (%1$dsec)</string>
+    <string name="show_logo">Mostra logo</string>
 </resources>

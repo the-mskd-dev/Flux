@@ -83,7 +83,6 @@ fun ShowScreenContent(
             OverviewItem(
                 title = stringResource(Res.string.summary),
                 description = fullShow.artwork.description,
-                collapsedMaxLines = if (isTwoPane) 4 else 2,
             )
 
         }

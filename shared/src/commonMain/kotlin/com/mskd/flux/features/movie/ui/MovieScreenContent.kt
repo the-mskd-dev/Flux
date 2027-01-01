@@ -96,7 +96,6 @@ fun MovieScreenContent(
                 OverviewItem(
                     title = stringResource(Res.string.summary),
                     description = content.fullMovie.movie.description,
-                    collapsedMaxLines = if (isTwoPane) 4 else 2,
                     subtitle = { MediaDetails(content.fullMovie.movie) },
                 )
             }

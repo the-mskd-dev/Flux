@@ -93,7 +93,7 @@ fun SeasonScreenContent(
                     onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
                 )
             }
-        ) { isTwoPane, startPadding, endPadding ->
+        ) { _, startPadding, endPadding ->
 
             item {
 
@@ -103,7 +103,6 @@ fun SeasonScreenContent(
                     title = episode.title,
                     description = episode.description,
                     fixedCollapsedHeight = true,
-                    collapsedMaxLines = if (isTwoPane) 4 else 2,
                     contentKey = episode.id,
                     topDetails = { EpisodesDetails(episode = episode) },
                     subtitle = { MediaDetails(media = episode) },

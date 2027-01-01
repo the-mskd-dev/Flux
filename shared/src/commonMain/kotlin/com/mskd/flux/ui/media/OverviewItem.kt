@@ -44,7 +44,6 @@ fun OverviewItem(
     description: String,
     fixedSize: Boolean = false,
     fixedCollapsedHeight: Boolean = false,
-    collapsedMaxLines: Int = COLLAPSED_DESCRIPTION_LINES,
     contentKey: Any? = null,
     isSpoiler: Boolean = false,
     isBlurred: Boolean = false,
@@ -109,8 +108,8 @@ fun OverviewItem(
                 text = description.ifBlank { stringResource(Res.string.no_summary) },
                 textAlign = TextAlign.Left,
                 color = MaterialTheme.colorScheme.onSurface,
-                minLines = if (fixedCollapsedHeight) collapsedMaxLines else 1,
-                maxLines = if (expanded) Int.MAX_VALUE else collapsedMaxLines,
+                minLines = if (fixedCollapsedHeight) COLLAPSED_DESCRIPTION_LINES else 1,
+                maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_DESCRIPTION_LINES,
                 overflow = if (expanded) TextOverflow.Clip else TextOverflow.Ellipsis,
                 onTextLayout = { result ->
                     if (!expanded) {

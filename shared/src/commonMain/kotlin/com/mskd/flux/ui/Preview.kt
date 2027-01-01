@@ -70,6 +70,13 @@ import org.jetbrains.compose.resources.painterResource
     showBackground = true,
     showSystemUi = true
 )
+@Preview(
+    name = "8. Tablet 10\" portrait",
+    group = "Devices",
+    device = "spec:height=1280dp,width=720dp,dpi=320",
+    showBackground = true,
+    showSystemUi = true
+)
 annotation class FluxPreview
 
 

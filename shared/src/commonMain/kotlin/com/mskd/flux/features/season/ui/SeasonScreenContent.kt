@@ -69,6 +69,7 @@ fun SeasonScreenContent(
             pageType = ArtworkPageType.SEASON,
             onBack = { sendIntent(SeasonIntent.OnBackTap) },
             hideSpoil = content.isArtworkImageBlurred,
+            onFloatingPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
             topBarActions = {
                 ScaffoldButton(
                     onClick = { showMenu = true },
@@ -82,11 +83,12 @@ fun SeasonScreenContent(
                     sendIntent = sendIntent
                 )
             },
-            buttons = {
+            buttons = { playButtonModifier ->
                 ArtworkButtons(
                     media = content.selectedEpisode,
                     onPlay = { sendIntent(SeasonIntent.PlayMedia(media = it)) },
                     onChangeWatchStatus = { sendIntent(SeasonIntent.ChangeWatchStatus(media = it)) },
+                    playButtonModifier = playButtonModifier,
                 )
             }
         ) { startPadding, endPadding ->

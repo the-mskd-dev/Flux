@@ -73,6 +73,7 @@ fun ArtworkHeader(
     pageType: ArtworkPageType,
     hideSpoil: Boolean = false,
     onImageClick: () -> Unit,
+    buttonsModifier: Modifier = Modifier,
     buttons: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val screenDimensions = rememberScreenDimensions()
@@ -133,7 +134,7 @@ fun ArtworkHeader(
                 )
             }
 
-            buttons?.invoke(Modifier)
+            buttons?.invoke(buttonsModifier)
 
         }
 

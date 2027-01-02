@@ -55,6 +55,7 @@ fun MovieScreenContent(
             pageType = ArtworkPageType.MOVIE,
             onBack = { sendIntent(MovieIntent.OnBackTap) },
             onImageClick = { sendIntent(MovieIntent.OnArtworkImageClick) },
+            onFloatingPlay = { sendIntent(MovieIntent.PlayMedia(media = it)) },
             topBarActions = {
                 ScaffoldButton(
                     onClick = { showMenu = true },
@@ -70,11 +71,12 @@ fun MovieScreenContent(
                     sendIntent = sendIntent
                 )
             },
-            buttons = {
+            buttons = { playButtonModifier ->
                 ArtworkButtons(
                     media = content.fullMovie.movie,
                     onPlay = { sendIntent(MovieIntent.PlayMedia(media = it)) },
                     onChangeWatchStatus = { sendIntent(MovieIntent.ChangeWatchStatus(media = it)) },
+                    playButtonModifier = playButtonModifier,
                 )
             },
         ) { startPadding, endPadding ->

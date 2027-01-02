@@ -1,15 +1,20 @@
 package com.mskd.flux.features.artwork.ui.composables
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.animateInt
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -27,10 +32,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mskd.flux.core.model.artwork.Media
 import com.mskd.flux.core.model.artwork.Status
+import com.mskd.flux.features.artwork.ui.ARTWORK_PLAY_BUTTON_SHARED_KEY
+import com.mskd.flux.features.artwork.ui.LocalArtworkPlayButtonTransition
 import com.mskd.flux.mockups.MediaMockups
 import com.mskd.flux.ui.Design
 import com.mskd.flux.ui.components.ProgressStatusBar
@@ -40,35 +48,28 @@ import com.mskd.flux.ui.motion.expressivePress
 import com.mskd.flux.ui.text.Text
 import com.mskd.flux.utils.extensions.timeDescription
 import flux.shared.generated.resources.Res
-import flux.shared.generated.resources.content_unavailable
 import flux.shared.generated.resources.ic_check
-import flux.shared.generated.resources.ic_play
-import flux.shared.generated.resources.ic_replay
 import flux.shared.generated.resources.ic_visibility
 import flux.shared.generated.resources.mark_as_not_watched
 import flux.shared.generated.resources.mark_as_watched
-import flux.shared.generated.resources.play
 import flux.shared.generated.resources.remaining_time
-import flux.shared.generated.resources.resume
-import flux.shared.generated.resources.rewatch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ArtworkButtons(
     modifier: Modifier = Modifier,
     media: Media,
     onPlay: (Media) -> Unit,
     onChangeWatchStatus: (Media) -> Unit,
+    playButtonModifier: Modifier = Modifier,
 ) {
 
     val buttonHeight = ButtonDefaults.MediumContainerHeight
-
-    val text = when (media.status) {
-        Status.WATCHED -> stringResource(Res.string.rewatch)
-        Status.IS_WATCHING -> stringResource(Res.string.resume)
-        else -> stringResource(if (media.isAvailable) Res.string.play else Res.string.content_unavailable)
-    }
+    val playState = media.toArtworkPlayButtonState()
+    val text = playState.action.label()
+    val transitionState = LocalArtworkPlayButtonTransition.current
 
     Column(
         modifier = modifier.width(300.dp),
@@ -89,45 +90,77 @@ fun ArtworkButtons(
 
             val [play, status] = createRefs()
 
-            ToggleButton(
+            Box(
                 modifier = Modifier
                     .height(buttonHeight)
                     .weight(1f)
+                    .then(playButtonModifier)
                     .expressiveSideBounce(ref = play),
-                checked = media.status == Status.WATCHED,
-                enabled = media.isAvailable,
-                onCheckedChange = { onPlay(media) },
-                colors = ToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    checkedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                shapes = ToggleButtonShapes(
-                    shape = CircleShape,
-                    pressedShape = MaterialTheme.shapes.large,
-                    checkedShape = MaterialTheme.shapes.large,
-                ),
-                content = {
+                contentAlignment = Alignment.Center,
+            ) {
+                val fastEffects = Motion.fastEffects<Float>()
+                val boundsSpec = Motion.defaultSpatial<Rect>()
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(ButtonDefaults.iconSpacingFor(buttonHeight))
-                    ) {
-                        if (media.isAvailable) {
-                            Icon(
-                                modifier = Modifier.size(ButtonDefaults.iconSizeFor(buttonHeight)),
-                                painter = painterResource(if (media.status == Status.WATCHED) Res.drawable.ic_replay else Res.drawable.ic_play),
-                                contentDescription = "Play button"
+                androidx.compose.animation.AnimatedVisibility(
+                    modifier = Modifier.fillMaxSize(),
+                    visible = !transitionState.isFloating,
+                    enter = fadeIn(animationSpec = fastEffects),
+                    exit = fadeOut(animationSpec = fastEffects),
+                    label = "HeaderPlayButtonVisibility",
+                ) {
+                    val sharedModifier = transitionState.sharedTransitionScope?.let { scope ->
+                        with(scope) {
+                            Modifier.sharedBounds(
+                                sharedContentState = rememberSharedContentState(key = ARTWORK_PLAY_BUTTON_SHARED_KEY),
+                                animatedVisibilityScope = this@AnimatedVisibility,
+                                enter = fadeIn(animationSpec = fastEffects),
+                                exit = fadeOut(animationSpec = fastEffects),
+                                boundsTransform = { _, _ -> boundsSpec },
+                                resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                             )
                         }
-                        Text.Button.Default(
-                            text = text,
-                        )
-                    }
+                    } ?: Modifier
 
+                    ToggleButton(
+                        modifier = Modifier
+                            .then(sharedModifier)
+                            .fillMaxSize(),
+                        checked = playState.isWatchedStyle,
+                        enabled = playState.enabled,
+                        onCheckedChange = { onPlay(media) },
+                        colors = ToggleButtonDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            checkedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        shapes = ToggleButtonShapes(
+                            shape = CircleShape,
+                            pressedShape = MaterialTheme.shapes.large,
+                            checkedShape = MaterialTheme.shapes.large,
+                        ),
+                        content = {
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(ButtonDefaults.iconSpacingFor(buttonHeight))
+                            ) {
+                                playState.icon?.let { icon ->
+                                    Icon(
+                                        modifier = Modifier.size(ButtonDefaults.iconSizeFor(buttonHeight)),
+                                        painter = icon.painter(),
+                                        contentDescription = null
+                                    )
+                                }
+                                Text.Button.Default(
+                                    text = text,
+                                )
+                            }
+
+                        }
+                    )
                 }
-            )
+            }
 
             ArtworkStatusButton(
                 modifier = Modifier.expressiveSideBounce(

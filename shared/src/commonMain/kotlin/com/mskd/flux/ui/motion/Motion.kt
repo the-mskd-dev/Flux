@@ -12,6 +12,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -20,6 +22,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.atan
 import kotlin.math.exp
@@ -158,6 +161,46 @@ object Motion {
     @Composable
     fun buttonExit(): ExitTransition =
         fadeOut(animationSpec = fastEffects()) + scaleOut(animationSpec = fastSpatial())
+
+    /** Bottom-end-anchored spring pop-in for floating play actions. */
+    @Composable
+    fun floatingButtonEnter(): EnterTransition {
+        val fadeSpec = fastEffects<Float>()
+        val scaleSpec = defaultSpatial<Float>()
+        val slideSpec = defaultSpatial<IntOffset>()
+        return remember(fadeSpec, scaleSpec, slideSpec) {
+            fadeIn(animationSpec = fadeSpec) +
+                scaleIn(
+                    initialScale = 0.75f,
+                    transformOrigin = TransformOrigin(0.85f, 1f),
+                    animationSpec = scaleSpec
+                ) +
+                slideInVertically(
+                    animationSpec = slideSpec,
+                    initialOffsetY = { it / 3 }
+                )
+        }
+    }
+
+    /** Snappy bottom-end-anchored spring retraction for floating play actions. */
+    @Composable
+    fun floatingButtonExit(): ExitTransition {
+        val fadeSpec = fastEffects<Float>()
+        val scaleSpec = fastSpatial<Float>()
+        val slideSpec = fastSpatial<IntOffset>()
+        return remember(fadeSpec, scaleSpec, slideSpec) {
+            fadeOut(animationSpec = fadeSpec) +
+                scaleOut(
+                    targetScale = 0.75f,
+                    transformOrigin = TransformOrigin(0.85f, 1f),
+                    animationSpec = scaleSpec
+                ) +
+                slideOutVertically(
+                    animationSpec = slideSpec,
+                    targetOffsetY = { it / 3 }
+                )
+        }
+    }
 
     @Composable
     fun buttonContentEnter(): EnterTransition {
